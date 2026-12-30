@@ -1,0 +1,26 @@
+AGENTS=[
+ {"id":"global_orchestrator","name":"Global Market Orchestrator","parent":None,"status":"IMPLEMENTED","description":"Coordinates the local scan pipeline and records an execution trace."},
+ {"id":"market_data_quality","name":"Market Data Quality","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Checks available bar count and input validation during import."},
+ {"id":"forex_intelligence","name":"Forex Intelligence","parent":"global_orchestrator","status":"PARTIAL","description":"Research-symbol grouping and basic currency-strength summary; not a trained agent."},
+ {"id":"gold_intelligence","name":"Gold Intelligence","parent":"global_orchestrator","status":"PARTIAL","description":"Treats XAUUSD as a separate research reference; no gold-specific macro model."},
+ {"id":"cross_market_intelligence","name":"Cross-Market Intelligence","parent":"global_orchestrator","status":"PARTIAL","description":"Computes simple common-window return correlations on imported bars."},
+ {"id":"feature_engine","name":"Feature Engine","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Computes EMA, RSI, ATR and recent return summaries."},
+ {"id":"regime_classifier","name":"Market Regime Classifier","parent":"global_orchestrator","status":"PARTIAL","description":"Simple EMA trend label; not HMM or online change-point detection."},
+ {"id":"strategy_pool","name":"Baseline Strategy Pool","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Generates transparent EMA-cross and RSI-extreme candidates."},
+ {"id":"opportunity_competition","name":"Opportunity Competition","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Ranks eligible candidates by expected net edge and confidence."},
+ {"id":"portfolio_allocator","name":"Portfolio Allocator","parent":"global_orchestrator","status":"PARTIAL","description":"Applies a simple paper-position count limit; no portfolio optimiser."},
+ {"id":"risk_governor","name":"Independent Risk Governor","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Deterministic hard-gate validation; no ML/LLM override path."},
+ {"id":"paper_execution","name":"Paper Execution","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Creates simplified simulated paper fills and position records."},
+ {"id":"market_memory","name":"Market Memory & Event Archive","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Persists imported bars, timestamped events, decisions, run traces and checkpoints."},
+ {"id":"news_intelligence","name":"News & Macro Intelligence","parent":"global_orchestrator","status":"PARTIAL","description":"Manual event capture only; no external feed, NLP or source verification."},
+ {"id":"recovery_replay","name":"Recovery & Replay","parent":"global_orchestrator","status":"PARTIAL","description":"Stores watermarks/checkpoints and offers read-only event replay; no provider gap-fill adapter."},
+ {"id":"backtester","name":"Historical Backtester","parent":"global_orchestrator","status":"IMPLEMENTED","description":"Bar-close baseline simulation with configurable cost/slippage assumptions."},
+ {"id":"research_lab","name":"Autonomous Research Laboratory","parent":None,"status":"RESEARCH_ONLY","description":"Experiment/model registry metadata only; isolated from execution."},
+ {"id":"evolutionary_search","name":"Evolutionary Strategy Search","parent":"research_lab","status":"NOT_IMPLEMENTED","description":"Future hypothesis/parameter evolution module."},
+ {"id":"reinforcement_learning","name":"Reinforcement Learning Trainer","parent":"research_lab","status":"NOT_IMPLEMENTED","description":"No RL training code or GPU job runner in this release."},
+ {"id":"meta_learning","name":"Meta-Learning Router","parent":"research_lab","status":"NOT_IMPLEMENTED","description":"Future research candidate; no model currently trained."},
+ {"id":"adversarial_simulation","name":"Adversarial Market Simulation","parent":"research_lab","status":"NOT_IMPLEMENTED","description":"Future simulation work; no market digital twin included."},
+ {"id":"live_execution","name":"Live Execution Adapter","parent":None,"status":"DISABLED","description":"Intentionally absent. No live order endpoint or broker credentials are supported."},
+]
+
+def get_agent_catalogue(): return [dict(x) for x in AGENTS]

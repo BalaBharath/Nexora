@@ -1,0 +1,101 @@
+import sqlite3
+from contextlib import contextmanager
+from .config import DATA_DIR, DB_PATH
+
+SCHEMA = """
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS instruments (
+ symbol TEXT PRIMARY KEY, name TEXT NOT NULL, asset_class TEXT NOT NULL,
+ base_currency TEXT, quote_currency TEXT, research_only INTEGER NOT NULL DEFAULT 1,
+ enabled INTEGER NOT NULL DEFAULT 1, metadata_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE TABLE IF NOT EXISTS bars (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, symbol TEXT NOT NULL, timeframe TEXT NOT NULL,
+ timestamp TEXT NOT NULL, open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL,
+ close REAL NOT NULL, volume REAL NOT NULL DEFAULT 0, source TEXT NOT NULL DEFAULT 'unknown',
+ quality TEXT NOT NULL DEFAULT 'VALID', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(symbol,timeframe,timestamp)
+);
+CREATE INDEX IF NOT EXISTS idx_bars_symbol_tf_time ON bars(symbol,timeframe,timestamp);
+CREATE TABLE IF NOT EXISTS data_imports (
+ import_id TEXT PRIMARY KEY, uploaded_at TEXT NOT NULL, symbol TEXT NOT NULL, timeframe TEXT NOT NULL,
+ source TEXT NOT NULL, sha256 TEXT NOT NULL, raw_archive_path TEXT NOT NULL,
+ rows_received INTEGER NOT NULL, rows_inserted INTEGER NOT NULL, first_timestamp TEXT NOT NULL,
+ last_timestamp TEXT NOT NULL, validation_state TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, event_type TEXT NOT NULL,
+ symbol TEXT, event_time TEXT NOT NULL, observed_at TEXT NOT NULL, source TEXT NOT NULL,
+ severity TEXT NOT NULL DEFAULT 'INFO', payload_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_events_time ON events(event_time);
+CREATE TABLE IF NOT EXISTS agent_runs (
+ run_id TEXT PRIMARY KEY, agent_id TEXT NOT NULL, parent_run_id TEXT, status TEXT NOT NULL,
+ started_at TEXT NOT NULL, finished_at TEXT, duration_ms REAL, input_json TEXT NOT NULL DEFAULT '{}',
+ output_json TEXT NOT NULL DEFAULT '{}', error TEXT
+);
+CREATE TABLE IF NOT EXISTS opportunities (
+ candidate_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, symbol TEXT NOT NULL, timeframe TEXT NOT NULL,
+ horizon TEXT NOT NULL, strategy_id TEXT NOT NULL, direction TEXT NOT NULL, entry_price REAL NOT NULL,
+ stop_price REAL, target_price REAL, expected_gross_bps REAL NOT NULL, estimated_cost_bps REAL NOT NULL,
+ expected_net_bps REAL NOT NULL, confidence REAL NOT NULL, status TEXT NOT NULL,
+ rejection_reason TEXT, trace_id TEXT NOT NULL, payload_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_opportunities_created ON opportunities(created_at);
+CREATE TABLE IF NOT EXISTS decisions (
+ decision_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, trace_id TEXT NOT NULL,
+ action TEXT NOT NULL, symbol TEXT, candidate_id TEXT, reason TEXT NOT NULL, payload_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS paper_orders (
+ order_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, candidate_id TEXT, symbol TEXT NOT NULL,
+ side TEXT NOT NULL, quantity REAL NOT NULL, order_type TEXT NOT NULL, status TEXT NOT NULL,
+ fill_price REAL, fill_time TEXT, estimated_cost REAL NOT NULL DEFAULT 0, notes TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS paper_positions (
+ position_id TEXT PRIMARY KEY, opened_at TEXT NOT NULL, closed_at TEXT, symbol TEXT NOT NULL,
+ side TEXT NOT NULL, quantity REAL NOT NULL, entry_price REAL NOT NULL, exit_price REAL,
+ realised_pnl REAL, status TEXT NOT NULL, source_order_id TEXT NOT NULL, notes TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS backtest_runs (
+ backtest_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, symbol TEXT NOT NULL, timeframe TEXT NOT NULL,
+ strategy_id TEXT NOT NULL, start_time TEXT, end_time TEXT, trades INTEGER NOT NULL,
+ net_return_pct REAL NOT NULL, max_drawdown_pct REAL NOT NULL, win_rate REAL NOT NULL,
+ profit_factor REAL NOT NULL, total_cost_bps REAL NOT NULL, config_json TEXT NOT NULL, result_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS research_experiments (
+ experiment_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, name TEXT NOT NULL,
+ hypothesis TEXT NOT NULL, status TEXT NOT NULL, metrics_json TEXT NOT NULL, notes TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS model_registry (
+ model_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, name TEXT NOT NULL, version TEXT NOT NULL,
+ model_type TEXT NOT NULL, status TEXT NOT NULL, artifact_path TEXT, metrics_json TEXT NOT NULL,
+ approval_note TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS stream_watermarks (
+ stream_id TEXT PRIMARY KEY, last_event_time TEXT, last_sequence TEXT, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS system_checkpoints (
+ checkpoint_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, component TEXT NOT NULL,
+ state_json TEXT NOT NULL, code_version TEXT NOT NULL, data_watermark TEXT
+);
+"""
+
+@contextmanager
+def db_session():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=30000")
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+def init_db():
+    with db_session() as conn:
+        conn.executescript(SCHEMA)

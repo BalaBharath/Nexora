@@ -1,0 +1,14 @@
+[project]
+name = "multi-market-quant"
+version = "0.1.0"
+description = "Local multi-market research and simulated paper-trading foundation"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

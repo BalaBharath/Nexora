@@ -1,0 +1,1288 @@
+MASTER PROJECT HANDOFF RECORD
+PROJECT: MULTI-MARKET QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
+Document name: Everythign about Project.txt
+Version: 0.2.0
+Created: 30 December 2026
+Status: Initial runnable local research/paper software foundation created; Windows setup and frontend production build not yet user-verified.
+
+======================================================================
+0. HOW TO USE THIS FILE IN EVERY NEW CHAT
+======================================================================
+
+This TXT is the single authoritative project handoff. At the beginning of
+every new project chat, read the newest uploaded copy before editing code.
+
+At the end of every substantial project update:
+1. Update this exact TXT file (do not create differently named master files).
+2. Update version, date, source-code state, tests, known limits and change log.
+3. Refresh the complete file/function inventory: every packaged file, every
+   named function/method and what it does, with exact counts.
+4. Provide a ZIP containing the updated source and this TXT at the documented
+   project folder path. The user extracts it into the existing project root
+   and selects Replace when Windows asks.
+5. Never claim implementation or a test passed unless it actually exists and
+   was run. Clearly identify code not implemented and user-machine checks not
+   performed.
+
+PDF generation is no longer requested. TXT is the only master document.
+Each software update is delivered as a ZIP plus a separate downloadable copy
+of this TXT. Do not create backup copies or extra versioned source folders.
+
+The project folder is interpreted as:
+  Project root: D:\Project - S
+  Documentation: D:\Project - S\Everything about project
+  Master TXT: D:\Project - S\Everything about project\Everythign about Project.txt
+
+The original user-typed path contained an extra colon/spacing around the
+folder delimiter. This practical Windows path interpretation is used unless
+the user corrects it.
+
+The ZIP is overlaid directly into the project root. It excludes `.data`,
+`.env`, `.venv`, `node_modules`, caches and user-specific runtime files.
+Do not delete `.data` during an update; it stores the local database and
+archived imports. No backup step is part of this user's requested workflow.
+
+
+1. PROJECT VISION
+======================================================================
+
+Working project name:
+Multi-Market Quantitative Research and Autonomous Trading System
+
+Core vision:
+Build a serious, extensible, research-driven automated trading platform
+that continuously monitors Forex major pairs and Gold, researches many
+trading strategies across multiple time horizons, compares opportunities,
+allocates risk and eventually executes approved trades automatically through
+an eligible and supported execution venue.
+
+The long-term goal is larger than a conventional single-strategy trading
+bot or a simple signal/alert application. The system should combine:
+- Multi-market intelligence.
+- Multi-timeframe and multi-horizon research.
+- Multiple specialist strategy agents.
+- Cross-market analysis.
+- Opportunity competition and portfolio allocation.
+- Independent risk control.
+- Automated order and position management.
+- A separate autonomous research laboratory.
+- Historical simulation, paper trading and controlled promotion of models.
+- Auditable decisions and reproducible experiments.
+
+The system should monitor all configured markets and seek the best
+validated opportunities. It should be allowed to trade no market when no
+candidate meets the evidence, cost and risk requirements.
+
+The project is not based on the assumption that Forex is always more
+volatile or more profitable than Gold. This must be measured using comparable
+data, time intervals, volatility measures and transaction costs.
+
+======================================================================
+2. CONFIRMED USER DECISIONS
+======================================================================
+
+2.1 Market universe
+- Forex major pairs plus Gold.
+- Initial Forex research universe:
+  EUR/USD
+  GBP/USD
+  USD/JPY
+  AUD/USD
+  USD/CAD
+  USD/CHF
+  NZD/USD
+- Gold is included as a separate market/instrument family.
+- The exact Gold product and venue mapping are not yet selected.
+- The initial instrument universe is a research scope, not confirmation
+  that every symbol is tradable through a particular Indian broker or venue.
+
+2.2 Operating mode
+- Monitor all configured markets.
+- Discover and compare opportunities across instruments.
+- Trade whichever eligible opportunity has the strongest validated
+  risk-adjusted, cost-adjusted portfolio contribution.
+- Multiple trades may be allowed when portfolio risk permits.
+- The system must also be able to choose no trade.
+
+2.3 Trading horizon
+- Multi-horizon research is required.
+- Short-term, intraday and swing opportunities must be evaluated.
+- Initial research timeframe groups:
+  Short-term: tick data where available, 1-minute and 5-minute bars.
+  Intraday: 5-minute, 15-minute and 1-hour bars.
+  Swing: 1-hour, 4-hour and daily bars.
+- These are research groups, not fixed holding-period rules.
+- Actual strategy holding periods must be learned/tested and recorded.
+
+2.4 Activity
+- User selected frequent opportunity discovery and active monitoring.
+- Frequent means continuously scanning and evaluating opportunities.
+- It does NOT mean forcing frequent orders or lowering quality standards.
+- Costs, uncertainty, market conditions and portfolio risk can reject an
+  otherwise attractive-looking trade.
+
+2.5 Execution route
+- Research first.
+- Begin with historical research, backtesting and paper trading.
+- Live trading must remain disabled until data, strategy, risk, execution,
+  venue eligibility and operational reliability gates are satisfied.
+- Do not select or assume an offshore broker at this stage.
+
+======================================================================
+3. WHAT WE WANT
+======================================================================
+
+3.1 A complete autonomous system, not only a signal provider
+The long-term target is a system that can analyse markets, select approved
+strategies, evaluate opportunities, size positions under risk limits,
+execute orders through an approved route, manage open positions, record
+results and feed evidence into research.
+
+3.2 Hierarchical specialist intelligence
+Use a central orchestrator and specialist agents/services. Different
+specialists should have distinct responsibilities and explicit interfaces.
+The system may eventually contain many agents, but agents must not be added
+without a unique responsibility and a measurable purpose.
+
+3.3 Strategy diversity
+Research multiple strategy families, including:
+- Trend following.
+- Momentum continuation.
+- Breakout.
+- Pullback entry.
+- Mean reversion.
+- Range trading.
+- Volatility expansion.
+- Event-aware strategies.
+- Statistical relative value.
+- Future specialist strategies supported by evidence.
+
+3.4 Dynamic market and horizon selection
+Compare opportunities across all instruments and horizons. Prefer the
+strongest expected net opportunity after costs, downside risk, uncertainty,
+correlation and portfolio impact. Do not select by raw volatility or model
+confidence alone.
+
+3.5 Continuous research and improvement
+Maintain a separate research laboratory that can propose hypotheses,
+discover features, test strategy variations, train models, simulate market
+conditions, challenge strategies and recommend candidates for promotion.
+
+3.6 Full traceability
+Every candidate, decision, order, simulated fill, position, model version,
+strategy version and research experiment should be traceable and auditable.
+The system should be able to explain why a candidate was accepted or
+rejected using recorded inputs and rules.
+
+3.7 Expandability
+The design should eventually support additional instruments, strategies,
+providers, venues and research methods without rewriting the whole system.
+
+======================================================================
+4. WHAT WE DO NOT WANT / NON-NEGOTIABLE PRINCIPLES
+======================================================================
+
+- Do not build a basic alert-only or advisor-only product as the final goal.
+- Do not depend blindly on a third-party bot or vendor profitability claim.
+- Do not use cracked trading software or assume it is safe, complete or
+  trustworthy.
+- Do not copy EA31337 and call it our own advanced system. EA31337 can be
+  studied as an engineering/reference project, but our architecture and
+  research must be independently designed and tested.
+- Do not assume more agents automatically mean better performance.
+- Do not allow unstructured agents to issue conflicting orders.
+- Do not allow LLM agents to bypass deterministic risk rules or directly
+  control unrestricted live execution.
+- Do not allow research agents to modify live models or place live orders.
+- Do not force trades simply to satisfy a frequent-trading preference.
+- Do not switch out of an open position only because another instrument's
+  candidate has a higher score.
+- Do not rank opportunities by raw volatility, gross return or win rate
+  alone.
+- Do not use future data in historical decisions (look-ahead leakage).
+- Do not ignore spread, commission, slippage, financing/swap, latency,
+  partial fills, rejected orders or other applicable costs.
+- Do not claim a strategy is profitable based only on an in-sample backtest.
+- Do not enable live execution before venue and product eligibility have
+  been checked for the user's jurisdiction.
+- Do not build a large distributed microservice system before the core
+  modules work and there is a measured need for distribution.
+
+No strategy or profit guarantee is established by the current design.
+
+======================================================================
+5. HIGH-LEVEL ARCHITECTURE
+======================================================================
+
+A. GLOBAL MARKET ORCHESTRATOR
+Coordinates data freshness, market monitoring, specialist services,
+candidate evaluation and system state. It is not a single all-powerful AI.
+
+B. DATA INTELLIGENCE
+- Market data collectors.
+- Data quality and gap detection.
+- Time synchronisation.
+- Instrument and contract mapping.
+- Spread and trading-cost estimates.
+- Trading session calendar.
+- Economic calendar and structured event data.
+- News classification (later phase).
+
+C. MARKET PERCEPTION
+- Trend and momentum detection.
+- Range and market-structure detection.
+- Realised volatility and ATR analysis.
+- Regime classification.
+- Online change-point detection.
+- Uncertainty estimation.
+- Data-quality-aware abstention.
+
+D. FOREX INTELLIGENCE
+- Currency strength research.
+- Pair selection.
+- Shared USD exposure detection.
+- Pair relationships and correlation.
+- Interest-rate and macro context.
+- Session-specific analysis.
+- Forex strategy specialists.
+
+E. GOLD INTELLIGENCE
+- Gold-specific trend and structure.
+- Gold volatility.
+- USD/gold relationship research.
+- Real-yield and macro context where data is available.
+- Safe-haven/risk-sentiment research.
+- Gold session analysis.
+- Gold strategy specialists.
+
+F. CROSS-MARKET INTELLIGENCE
+- Currency/gold relationships.
+- Rolling and regime-dependent correlations.
+- Common-factor and USD exposure estimation.
+- Relative-value research.
+- Volatility normalisation and ranking.
+- Conflicting signal and shared-evidence detection.
+
+G. MULTI-HORIZON STRATEGY POOLS
+- Short-term specialists.
+- Intraday specialists.
+- Swing specialists.
+- Forex and Gold strategy specialisation where evidence supports it.
+- Every strategy has a version, supported instruments, supported regimes,
+  entry/exit rules, holding period, costs, uncertainty and abstention rules.
+
+H. OPPORTUNITY DISCOVERY AND COMPETITION
+- Collect candidate trades from all specialists.
+- Check eligibility and freshness.
+- Estimate net expected edge and outcome distribution.
+- Evaluate downside, uncertainty and reliability.
+- Compare candidates across instruments and horizons.
+- Allow one trade, multiple trades or no trade.
+
+I. PORTFOLIO ALLOCATION AND RISK GOVERNOR
+- Position sizing.
+- Currency and instrument exposure.
+- Correlation and common-factor risk.
+- Drawdown and tail-risk controls.
+- Pre-trade risk approval.
+- Hard loss and exposure limits.
+- Emergency stop.
+- The risk governor has veto authority over every strategy.
+
+J. EXECUTION AND POSITION MANAGEMENT
+- Paper order routing initially.
+- Fill simulation and realistic costs.
+- Order lifecycle and idempotency.
+- Position monitoring.
+- Stop/exit management.
+- Partial fill and rejection handling.
+- Reconciliation and audit records.
+- A later live adapter only for an eligible, supported venue.
+
+K. TRADE ATTRIBUTION AND MONITORING
+- Expected versus actual execution.
+- Net trade P&L and all costs.
+- Strategy and regime performance.
+- Drawdown and risk monitoring.
+- Slippage and fill quality.
+- Model and performance drift.
+- System-health monitoring.
+
+L. SEPARATE AUTONOMOUS RESEARCH LABORATORY
+- Hypothesis generation.
+- Feature discovery.
+- Strategy evolution and genetic search.
+- Reinforcement-learning research.
+- Meta-learning research.
+- Simulation and market digital-twin research.
+- Adversarial testing.
+- Walk-forward and out-of-sample evaluation.
+- Experiment registry and model evaluation.
+- Controlled promotion recommendation.
+
+Research is isolated from live execution. No research agent can directly
+change the live strategy registry or place live orders.
+
+======================================================================
+6. MULTI-HORIZON DESIGN
+======================================================================
+
+SHORT-TERM POOL
+Research timeframes: tick data if available, 1m, 5m.
+Potential focus: short-term momentum, microstructure, breakout behaviour,
+spread-aware entry and execution quality.
+This horizon must not be claimed as validated without sufficiently detailed
+bid/ask or tick data and realistic execution simulation.
+
+INTRADAY POOL
+Research timeframes: 5m, 15m, 1h.
+Potential focus: session trends, pullbacks, breakouts, momentum continuation,
+volatility expansion and intraday market regimes.
+
+SWING POOL
+Research timeframes: 1h, 4h, 1d.
+Potential focus: larger trend, macro regimes, structure, relative value and
+longer holding-period risk.
+
+CROSS-HORIZON RULES
+- Each strategy owns its candidate and position lifecycle.
+- A higher-level controller detects conflicting signals.
+- Portfolio risk evaluates all positions together.
+- Positions are not automatically closed just because another candidate
+  ranks higher.
+- Switching uses evidence thresholds, costs, cooldowns and hysteresis.
+- Different horizon positions in the same instrument must be evaluated for
+  overlap, offsetting exposure and unnecessary transaction costs.
+
+======================================================================
+7. OPPORTUNITY SELECTION LOGIC
+======================================================================
+
+Every strategy submits a candidate, not a direct order.
+
+Candidate fields should include:
+- Candidate ID and timestamp.
+- Instrument and actual research symbol.
+- Strategy ID and immutable strategy version.
+- Horizon and timeframe.
+- Direction and entry condition.
+- Invalidation/exit condition.
+- Expected holding period.
+- Expected gross return distribution.
+- Spread, commission, slippage and financing/funding estimates.
+- Expected net edge.
+- Market regime.
+- Confidence and uncertainty.
+- Data-quality state.
+- Candidate expiry time.
+
+Decision stages:
+1. Eligibility: reject stale/invalid data, expired candidates, unapproved
+   strategies, unsupported instruments or failed operating conditions.
+2. Cost model: calculate expected net edge after all applicable costs.
+3. Risk model: estimate downside, tail exposure and uncertainty.
+4. Portfolio model: measure shared USD exposure, correlation and combined
+   portfolio risk.
+5. Competition: rank eligible candidates using a common framework.
+6. Allocation: choose permitted positions and sizes.
+7. Risk governor: independently approve or reject.
+8. Execution: submit paper orders, then monitor and record fills.
+
+Expected net edge is conceptually:
+Expected gross edge minus spread, commissions, slippage, financing/swap
+and other applicable trading costs.
+
+No fixed scoring weights, risk limits, lot sizes, stop distances or account
+size have been decided yet. These must be researched and configured, not
+invented as defaults.
+
+======================================================================
+8. RESEARCH PLAN AND METHODS
+======================================================================
+
+Initial research experiments:
+R1. Comparable realised-volatility and transaction-cost comparison across
+    Forex majors and Gold.
+R2. Session and time-of-day behaviour by instrument and horizon.
+R3. Market-regime detection and regime-aware strategy selection.
+R4. Currency-strength-based pair selection.
+R5. Gold/Forex and common USD-factor relationships.
+R6. Specialist strategy competition versus fixed-strategy baselines.
+R7. Portfolio allocation and correlation-aware exposure.
+R8. Online adaptation versus static models, with overfitting controls.
+
+Methods to investigate progressively:
+- Classical time-series statistics and volatility models.
+- Hidden Markov Models for regime classification.
+- Online change-point detection.
+- Contextual/multi-armed bandits for selecting validated strategies.
+- Hierarchical reinforcement learning with specialist policies and a
+  higher-level policy router.
+- Meta-reinforcement learning.
+- Evolutionary strategy search.
+- Causal and invariant representation learning.
+- Distributional reinforcement learning.
+- CVaR and other downside-risk optimisation.
+- Agent-based market simulation and adversarial testing.
+
+Research references to examine, not blindly adopt:
+- ABIDES: agent-based discrete-event market simulation research.
+- FinRL-Meta: financial reinforcement-learning research framework.
+- EarnHFT: specialist policy / hierarchical policy routing research.
+- EA31337: multi-strategy MetaTrader engineering reference only.
+
+All research claims must be independently verified and tested on our own
+market data. A published paper or open-source repository is not proof of
+profitability in our instruments or execution environment.
+
+======================================================================
+9. DATA AND STORAGE REQUIREMENTS
+======================================================================
+
+Required in priority order:
+1. Historical OHLC bars for all instruments and horizons.
+2. Bid/ask quotes and spread history.
+3. Instrument/contract specifications and trading calendars.
+4. Historical tick or quote data where short-term research requires it.
+5. Economic calendar and relevant macro series.
+6. Gold/USD and cross-market explanatory data.
+7. Order-book data only if later research justifies it.
+8. News feeds/classification only after reliable structured price research.
+
+Data integrity requirements:
+- Preserve raw immutable data.
+- Store source timestamps and arrival timestamps.
+- Keep timezone and daylight-saving conventions explicit.
+- Detect gaps, duplicates, out-of-order records and stale prices.
+- Keep raw and cleaned datasets separate.
+- Never use future information to repair historical data.
+- Record symbol mapping and contract changes.
+- Version feature transformations.
+
+Storage plan:
+Initial lightweight development:
+- SQLite for local metadata, configuration, experiment records and prototype
+  trade records.
+- Parquet for historical market data and feature datasets.
+- Local files with a clear directory convention and backups.
+
+Later scale-up:
+- PostgreSQL for concurrent structured application data.
+- Redis or another event/cache layer when measured concurrency requires it.
+- Object storage for large datasets, models and experiment artefacts.
+- Partitioned time-series storage if the data volume warrants it.
+
+Do not install every infrastructure component on day one.
+
+======================================================================
+10. TECHNOLOGY PLAN
+======================================================================
+
+Initial technology direction:
+- Python for research, data and orchestration.
+- NumPy and Polars for numerical and tabular processing.
+- pandas when library compatibility requires it.
+- scikit-learn and statsmodels for classical models.
+- PyTorch for later deep-learning/RL research.
+- FastAPI for a future API layer.
+- SQLite and Parquet initially.
+- PostgreSQL and Redis later when justified.
+- MLflow or an equivalent experiment registry when experiments begin.
+- pytest for automated testing.
+- React + Vite may be used for a monitoring dashboard.
+- C++ only for components where profiling demonstrates a meaningful need.
+
+Deployment approach:
+- Start as a modular monolith with clear module boundaries.
+- Use an in-process event mechanism initially.
+- Separate processes/services only when performance, isolation or reliability
+  requirements justify it.
+- Avoid Kubernetes and large distributed infrastructure in the first phase.
+- Keep research and execution permissions isolated.
+
+======================================================================
+11. USER HARDWARE AND COMPUTE PLAN
+======================================================================
+
+Known user hardware:
+- Xiaomi / MI laptop.
+- Intel Core i5 processor.
+- 8 GB RAM.
+- Exact i5 generation/model is not yet known.
+- SSD/HDD type and capacity are not yet confirmed.
+- RAM upgradeability and maximum supported RAM are not yet confirmed.
+- GPU details are not yet confirmed.
+
+What this laptop can reasonably do:
+- Python development and VS Code.
+- Configuration, API and dashboard development.
+- Small to moderate OHLC dataset processing.
+- Basic strategy research and serial/small-parallel backtests.
+- Unit and integration tests.
+- Lightweight multi-instrument paper simulation.
+
+What should not be expected from the current laptop:
+- Large tick-data research at scale.
+- Many simultaneous heavy agents/services.
+- Large parallel backtests.
+- Large neural-network or RL training jobs.
+- Reliable permanent 24/7 live execution.
+
+Upgrade direction, only after checking exact laptop model:
+- 16 GB RAM as a practical minimum for a more comfortable development setup.
+- 32 GB RAM preferred for heavier research if supported.
+- 1 TB SSD recommended for datasets and development.
+- SSD upgrade can materially improve responsiveness if the machine currently
+  uses a mechanical HDD, but drive compatibility must be checked.
+- Do not buy RAM/SSD until exact model and supported specifications are known.
+
+Future dedicated research computer target:
+- Modern 8-core or better CPU.
+- 32 GB RAM minimum; 64 GB preferred.
+- 1-2 TB NVMe SSD.
+- GPU optional initially; add or rent GPU compute only when deep-learning
+  experiments demonstrate a need.
+- Separate backup storage.
+
+Compute strategy:
+- Current laptop = development and lightweight research.
+- Stronger local machine or cloud = intensive training and large simulations.
+- Separate stable host = future approved live execution, only after validation
+  and venue eligibility.
+- Keep expensive cloud/GPU usage off until a measurable need exists.
+
+======================================================================
+12. INDIA / EXECUTION VENUE SAFETY GATE
+======================================================================
+
+The project is research-first. Data access and legal permission to execute
+are separate questions.
+
+Before enabling any live instrument, verify:
+- Exact product type: spot, CFD, futures, options or another derivative.
+- Actual symbol and contract specification.
+- Broker or intermediary authorisation.
+- Trading venue and electronic platform eligibility.
+- Applicable RBI/FEMA/exchange rules for an Indian resident.
+- Margin, leverage, settlement and permitted-purpose rules where applicable.
+- API availability, order rules and data permissions.
+
+Do not assume offshore leveraged retail Forex or XAUUSD CFD access is
+permitted for an Indian resident. Do not assume a price feed symbol is the
+same as a permitted tradable contract. Obtain current authoritative
+regulatory/exchange confirmation before live deployment.
+
+The initial system must remain in research/paper mode and must not require
+an offshore broker account.
+
+======================================================================
+13. TESTING AND PROMOTION GATES
+======================================================================
+
+Every strategy must go through:
+1. Training/development data.
+2. Validation data.
+3. Untouched out-of-sample data.
+4. Walk-forward testing.
+5. Cost and slippage stress tests.
+6. Regime-specific evaluation.
+7. Paper trading with live data.
+8. Controlled approval before any live deployment.
+
+Required performance reporting:
+- Net expectancy.
+- Profit factor.
+- Maximum drawdown.
+- Sharpe and Sortino ratios where appropriate.
+- Calmar ratio where appropriate.
+- CVaR / tail-loss measures.
+- Turnover and cost per trade.
+- Slippage and fill quality.
+- Performance by instrument, strategy, horizon, session and regime.
+- Live-versus-backtest performance gap.
+
+Testing must control for:
+- Look-ahead bias.
+- Data snooping and multiple testing.
+- Overfitting and parameter instability.
+- Survivorship bias where relevant.
+- Unrealistic fill assumptions.
+- Missing costs and financing.
+- Latency, partial fills and rejected orders.
+- Market gaps and spread shocks.
+
+Promotion policy:
+A research result is not a production strategy. Model/strategy promotion
+requires reproducible evidence, an immutable version, evaluation reports,
+explicit approval and a rollback path.
+
+======================================================================
+14. IMPLEMENTATION STATUS - BUILD 0.1.0 (30 DECEMBER 2026)
+======================================================================
+
+STATUS SUMMARY
+- A distributable local software package has been generated at build
+  0.1.0. It contains a Python/FastAPI backend, React/TypeScript/Vite
+  dashboard, SQLite persistence, deterministic synthetic datasets,
+  data import, indicators, baseline strategies, scan/risk pipeline,
+  historical baseline backtester, paper simulator, event archive,
+  checkpoint/watermark primitives, read-only replay, research metadata,
+  runtime agent traces, automated tests and a complete file/function
+  inventory.
+- Backend automated test result in the build environment: 14 passed.
+- Frontend npm package installation was attempted but timed out because
+  package downloads were unavailable in the build environment. Therefore
+  the Vite/TypeScript production build is NOT verified here. The user must
+  run setup on the Windows laptop with internet access and then build/test.
+- The user has not yet extracted or run the ZIP on Windows. Local Windows
+  installation, browser rendering and persistence across a real reboot are
+  NOT user-verified.
+
+IMPLEMENTED IN CODE
+- FastAPI API on local loopback, API schema docs at /docs.
+- React dashboard with ten areas: Overview, Market Monitor, Agent
+  Observatory, Decision Flow, Opportunity Board, Portfolio & Risk,
+  News & Events, Research Lab, Backtest & Paper, System Health.
+- Eight research identifiers: seven Forex majors plus XAUUSD reference.
+- Allowed timeframe registry for 1m, 5m, 15m, 1h, 4h, 1d.
+- SQLite WAL archive and schemas for bars, raw import batches, events,
+  agent runs, candidates, decisions, paper orders/positions, backtests,
+  experiments/models, stream watermarks and checkpoints.
+- CSV input validation, UTC timestamp normalisation, duplicate protection,
+  immutable raw CSV files under `.data/raw_imports/`, and metadata registry.
+- EMA, RSI, RSI series, ATR and trend summary functions.
+- Two transparent research baselines: EMA crossover and RSI extremes.
+- Multi-market scan records per-symbol observations even when a market has
+  no signal/data; creates trace IDs, parent/child module runs and a final
+  NO_TRADE or CANDIDATES_AVAILABLE decision. Scan never places orders.
+- Deterministic risk eligibility gates and ranking by expected net edge then
+  confidence. Prototype assumptions only.
+- Baseline OHLC backtester with configurable cost/slippage basis points and
+  next-bar-open simulated entry/exit logic; stores trade details/metrics.
+- Paper simulator accepts only saved eligible candidates, creates abstract
+  immediate fills and paper positions; it is not connected to a broker.
+- Event capture/de-duplication, including system observations on scans.
+- Checkpoint/watermark metadata and read-only replay endpoint. Does not yet
+  recover missing upstream history.
+- Basic currency strength/correlation summaries.
+- Experiment hypothesis and model metadata records. No model training.
+- Agent hierarchy catalogue with truthful state plus per-run trace records.
+- Eight deterministic synthetic CSV fixtures, 700 hourly bars per symbol.
+- 14 automated Python tests passing in the creation environment.
+
+PARTIAL / PROTOTYPE ONLY
+- The agent hierarchy is partly represented by service modules and trace
+  records. It is not a large swarm of independent AI agents.
+- Gold intelligence, Forex strength and cross-market statistics are basic
+  proxies; no specialised macro/causal model.
+- Regime label is based on EMA trend, not HMM or online change-point model.
+- News and macro input is manual; no external feed, NLP extraction or source
+  verification.
+- Risk gate has a minimum net-edge threshold, entry/confidence validation
+  and simple open paper-position cap. No CVaR or full portfolio optimiser.
+- Backtesting and paper fills are simplified OHLC/abstract-unit models.
+- Recovery uses local persistence, watermark/checkpoint metadata and
+  archived event return; no provider gap-fill, full feed replay or automatic
+  reconnection reconciliation.
+- Dashboard UI source is present, but production build was not checked due
+  npm package download timeout in this environment.
+
+NOT IMPLEMENTED
+- Live FX/Gold feed connection, always-on market collector or provider API.
+- Licensed historical tick, bid/ask, order-book/depth or trade-flow feeds.
+- Automatic economic calendar/news ingestion and source credibility engine.
+- HMM, sophisticated change-point detection, causal learning or calibrated
+  probability model.
+- Specialist short/intraday/swing strategy library beyond two baselines.
+- Correlation-aware portfolio allocator, dynamic sizing, account currency,
+  contract multipliers, financing/swap, taxes and all instrument costs.
+- Full event-driven order-book broker simulator, partial fills, rejected
+  orders, latency model and broker reconciliation.
+- Autonomous strategy mutation, evolutionary generation, RL, meta-RL,
+  deep neural models, agent-based market digital twin, adversarial testing,
+  GPU job orchestration or model promotion.
+- User authentication, public/cloud hosting, monitoring alerts or live order
+  adapter. Live trading is disabled by design; no live route exists.
+
+TEST BOUNDARY
+The passing 14 tests cover current backend behaviours only. They do not prove
+strategy profitability, provider quality, legal tradability, browser UI build,
+long-term reliability or suitability for live capital.
+
+
+15. OPEN QUESTIONS / ITEMS TO VERIFY LATER
+======================================================================
+
+Hardware:
+- Exact Xiaomi laptop model and i5 generation.
+- RAM configuration, upgrade slots and maximum supported capacity.
+- Existing drive type, interface and capacity.
+- Whether there is a discrete GPU and its memory.
+
+Market/data:
+- Exact data provider(s), historical data coverage and cost.
+- Whether short-term bid/ask/tick data is available at usable quality.
+- Gold product and symbol mapping.
+- Timezone, session and holiday calendars for each venue.
+- Data licensing and redistribution restrictions.
+
+Execution/compliance:
+- Which products and venues are permitted and suitable for the user.
+- Broker/API availability and operational rules.
+- Exact instrument-specific contract and cost models.
+
+Research:
+- Initial baseline strategy definitions.
+- Exact holding-period targets and candidate expiry rules.
+- Evaluation thresholds and risk policy parameters.
+- Account size and capital constraints, if/when relevant.
+- Cloud budget, if intensive research becomes necessary.
+
+Do not invent answers to these items. Research and confirm them when the
+implementation reaches the relevant stage.
+
+======================================================================
+16. IMPLEMENTATION ROADMAP
+======================================================================
+
+STAGE 0 - PROJECT FOUNDATION
+- Create repository and README.
+- Establish Python environment and dependency management.
+- Create central configuration and logging.
+- Define shared schemas and enums.
+- Add pytest and basic CI checks.
+- Record architecture decisions.
+
+STAGE 1 - INSTRUMENT REGISTRY
+- Define the seven Forex pairs and Gold as research instruments.
+- Separate research symbols from tradable venue symbols.
+- Record base/quote currencies, product type, timezone, sessions and status.
+- Add horizon and timeframe configuration.
+
+STAGE 2 - DATA PIPELINE
+- Evaluate data providers.
+- Ingest historical OHLC and bid/ask data where available.
+- Store raw immutable data and validation results.
+- Build normalisation, timestamp alignment and quality checks.
+
+STAGE 3 - FEATURE ENGINE
+- Returns, volatility, range, trend and momentum features.
+- Multi-timeframe feature generation.
+- Feature versioning and leakage tests.
+
+STAGE 4 - MARKET PERCEPTION
+- Trend/range classification.
+- Volatility regimes.
+- Change-point research.
+- Confidence, uncertainty and abstention.
+
+STAGE 5 - BASELINE STRATEGY FRAMEWORK
+- Common strategy interface.
+- First simple, explainable baseline strategies.
+- Instrument/horizon/regime compatibility rules.
+- No unvalidated automated strategy generation yet.
+
+STAGE 6 - MULTI-HORIZON SPECIALISTS
+- Short-term, intraday and swing strategy pools.
+- Candidate schema and expiry.
+- Conflict detection across horizons.
+
+STAGE 7 - CROSS-MARKET INTELLIGENCE
+- Currency strength.
+- Shared USD exposure.
+- Gold/Forex relationships.
+- Rolling correlations and regime-dependent relationships.
+
+STAGE 8 - OPPORTUNITY COMPETITION
+- Candidate eligibility.
+- Cost-adjusted edge estimation.
+- Risk and uncertainty evaluation.
+- Cross-market and cross-horizon ranking.
+- No-trade capability.
+
+STAGE 9 - PORTFOLIO RISK
+- Exposure limits.
+- Position sizing.
+- Correlation and common-factor risk.
+- Drawdown, tail-risk and emergency controls.
+
+STAGE 10 - EVENT-DRIVEN BACKTESTER
+- Timestamp-correct simulation.
+- Bid/ask and transaction costs.
+- Order lifecycle and realistic fills.
+- Portfolio-level accounting.
+
+STAGE 11 - PAPER EXECUTION
+- Paper order manager.
+- Fill simulator.
+- Position management and reconciliation.
+- Restart/recovery and idempotency tests.
+
+STAGE 12 - MONITORING DASHBOARD
+- Market state.
+- Candidate opportunities and rejection reasons.
+- Risk and simulated positions.
+- Strategy performance and system health.
+
+STAGE 13 - AUTONOMOUS RESEARCH LAB
+- Hypothesis and feature research.
+- Evolutionary strategy generation.
+- RL/meta-learning experiments.
+- Simulation and adversarial testing.
+- Experiment registry and promotion gates.
+
+STAGE 14 - ROBUSTNESS AND FUTURE LIVE READINESS
+- Walk-forward and out-of-sample tests.
+- Paper trading.
+- Reliability and failure-mode tests.
+- Venue and compliance confirmation.
+- Controlled deployment only after all gates pass.
+
+======================================================================
+17. IMMEDIATE USER ACTIONS FOR BUILD 0.1.0
+======================================================================
+
+1. Download `Multi-Market-Quant-Build-0.1.0.zip`.
+2. Extract its contents directly into `D:\Project - S` (the folder
+   interpretation recorded in Section 0). Do not create a nested duplicate
+   `Multi-Market-Quant\Multi-Market-Quant` folder.
+3. When Windows asks about matching files in later updates, choose Replace.
+   This project workflow intentionally has no backup-copy step.
+4. Open PowerShell in `D:\Project - S` and run:
+
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\scripts\setup-windows.ps1
+   .\scripts\start-local.ps1
+
+5. Open the dashboard at http://127.0.0.1:5173 and API docs at
+   http://127.0.0.1:8000/docs. Click Load demo dataset and then Run market
+   scan to verify the first local workflow. Demo data is synthetic only.
+6. Run `.\scripts\run-tests.ps1` to run backend tests and frontend build.
+7. If any install/build/run command fails, send the full error text and
+   current master TXT. Do not delete `.data`; it contains local runtime state.
+8. For the next code update, upload the latest master TXT. The assistant
+   should read it, modify the existing source package, update inventory and
+   provide a replacement ZIP plus the updated TXT. User extracts and chooses
+   Replace; no backup or manual merging workflow is intended.
+
+NODE REQUIREMENT
+Vite 8.4.6 / the selected React Vite plugin requires a supported recent
+Node release. The Windows setup script checks Node 22.12 or later in the
+22.x line (or a later major); Vite's documented support includes Node
+20.19+ or 22.12+. The user's previously reported Node 22.23.5 is suitable.
+
+
+18. CHANGE LOG
+======================================================================
+
+v0.1 - 30 December 2026
+- Created the first project handoff record and consolidated initial scope,
+  architecture, hardware assumptions and research roadmap.
+
+v0.2.0 - 30 December 2026
+- Reconciled earlier project discussions: permanent event/memory archive,
+  no-trade observations, raw/normalised separation, watermarks, checkpoints,
+  replay/recovery, isolated research lab, agent observability and dashboard.
+- Changed delivery rule per latest user instruction: TXT only, no PDF; each
+  substantial update ships a ZIP and this updated TXT; no backups.
+- Recorded project root as D:\Project - S and master documentation folder as
+  D:\Project - S\Everything about project.
+- Generated build 0.1.0 local project source: FastAPI backend, React
+  dashboard, SQLite, CSV raw import archive, baselines, risk gate,
+  backtester, paper simulator, event/recovery records, research metadata,
+  agent run traces, tests and synthetic data.
+- Backend tests: 14 passed. Frontend build remains unverified because npm
+  package installation timed out in the creation environment.
+- Added complete file-by-file and named function-by-function inventory.
+- Hardened the Windows setup script to check Python 3.11+ and Node 22.12+ before installing dependencies.
+
+
+19. SOURCE PACKAGE LAYOUT AND FILE COUNTS
+======================================================================
+
+The build ZIP contains the following major areas:
+- `apps/api/app`: FastAPI app, routes, core config/database, instrument and
+  request schemas, and services for agent runtime/catalogue, market data,
+  features, strategies, risk, orchestration, backtesting, paper, events,
+  research, cross-market and recovery.
+- `apps/dashboard`: React/TypeScript/Vite control room and styles.
+- `data/demo`: eight deterministic synthetic CSV examples.
+- `data/providers`: future provider adapter contract only; no connected API.
+- `research_lab`: isolated future research boundary and current limitation.
+- `scripts`: Windows setup/start/test scripts and demo-data generator.
+- `tests`: backend API, importer, indicators, risk/event and backtest tests.
+- `docs`: architecture, data formats, safety/limits, implementation status,
+  update process, and full file/function inventory.
+- `Everything about project`: this master TXT.
+
+The ZIP's exact file count is recorded in the accompanying inventory and
+will be stated in the update message. The inventory counts named function
+and method definitions; it excludes anonymous inline JSX callbacks.
+The source is modular but intentionally runs as one backend process. The
+agent hierarchy is a combination of implemented services, partial research
+proxies and explicitly not-implemented modules.
+
+20. UPDATE, REPLACE AND DATA-PRESERVATION CONTRACT
+======================================================================
+
+Project root on the user's Windows machine:
+  D:\Project - S
+Master handoff document:
+  D:\Project - S\Everything about project\Everythign about Project.txt
+
+For each new delivery, extract the ZIP directly into the root above. Select
+Replace when prompted for existing source/documentation files. Do not create
+a second project folder. This is the requested no-backup workflow.
+
+The ZIP must not contain `.data/`, `.env`, `.venv/`, `node_modules/`, Python
+cache folders, npm cache, user API keys, or runtime DB files. Those are
+machine-specific/private or mutable. `.data/` is important and must remain
+untouched: it stores SQLite, imported raw CSV files, event observations,
+agent traces, paper ledger, backtests and research records. Source updates
+replace code; they do not reset the local database.
+
+The master TXT is shipped inside the ZIP at `Everything about
+project/Everythign about Project.txt` and separately as a direct TXT download.
+The ZIP is the code update; the TXT is the project continuity record.
+
+21. TEST RESULTS AND VALIDATION BOUNDARIES
+======================================================================
+
+Confirmed in this creation environment:
+- Python bytecode compilation of the backend modules succeeded.
+- `python -m pytest -q`: 14 tests passed.
+- Test coverage includes API startup/health, instrument registry, demo CSV
+  load, scan observation and child agent traces, data validation, raw file
+  archive, duplicate protection, features, risk rejection, event de-duplicate
+  and one backtest.
+
+Not confirmed:
+- `npm install` and production `npm run build`: npm package download timed
+  out in this environment. Do not claim a successful frontend compile.
+- The code has not yet been run on the user's Windows laptop.
+- No data provider was connected; no market prices were fetched from the web
+  or any broker. The included demo prices are synthetic.
+- No GPU job, cloud account or AWS deployment was created.
+- No strategy has been shown profitable; no live trading is possible in this
+  release.
+
+22. CURRENT DEPENDENCIES AND FIRST-RUN COMMANDS
+======================================================================
+
+Python: 3.11 or newer (3.13 works with the selected package set).
+Node: 22.12 or newer recommended; selected Vite build line expects modern
+Node support. Previously reported Node 22.23.5 meets the requirement.
+
+From the project root in Windows PowerShell:
+
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\setup-windows.ps1
+.\scripts\start-local.ps1
+
+Dashboard: http://127.0.0.1:5173
+API docs: http://127.0.0.1:8000/docs
+Tests/build: .\scripts\run-tests.ps1
+
+If setting up manually:
+  py -3 -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  python -m pip install -r requirements.txt
+  cd apps\dashboard
+  npm install
+  npm run build
+  cd ..\..
+  python -m uvicorn apps.api.app.main:app --host 127.0.0.1 --port 8000
+  (in another terminal) cd apps\dashboard; npm run dev
+
+23. DESIGN RULES CARRIED INTO FUTURE UPDATES
+======================================================================
+
+- Continue building the project as one cohesive system, not as isolated
+  throwaway demos. Deliver broad, integrated increments when possible.
+- Do not call the current release 75% complete. It is a useful runnable
+  foundation; a substantial portion of the target research/trading platform
+  remains unimplemented as listed in Section 14.
+- Build the full software architecture incrementally behind explicit module
+  contracts, while keeping the local app runnable and memory-efficient.
+- Every agent/module must have a real responsibility, explicit inputs and
+  outputs, runtime status, trace ID, error/fallback behaviour and evidence.
+- The research laboratory cannot modify active policies or place orders.
+- No trade is an acceptable decision. Frequent scans never mean forced
+  trading. Rank only after hard data/cost/risk eligibility gates.
+- Permanent event memory stores no-trade observations too. Keep event time,
+  observed/arrival time, source, original raw file/hash, normalized version,
+  dedupe key, watermarks, checkpoints, provenance and recovery gaps.
+- Never claim automatic recovery for data the provider cannot supply.
+- Keep live trading hard-disabled until market-data quality, robust out-of-
+  sample tests, paper forward test, operations, venue/product legality and
+  explicit user authorisation are all cleared. No offshore FX/CFD assumption.
+- Do not buy a GPU now. CPU runs the application, baseline analysis and
+  paper engine. Consider a cloud GPU later only for validated neural/RL
+  training jobs; preserve checkpoints outside temporary GPU runtimes.
+
+END OF MASTER PROJECT RECORD
+
+
+
+======================================================================
+24. COMPLETE GENERATED FILE AND FUNCTION INVENTORY
+======================================================================
+
+FILE AND FUNCTION INVENTORY - BUILD 0.1.0
+
+- Final distributable ZIP file count (excluding runtime data/caches): **70** (68 project files + this inventory + the master TXT).
+- Python named function/method definitions: **93** (76 application, 17 tests/fixture).
+- TypeScript/TSX named function/component definitions: **20**.
+- Total named function/method definitions: **113**. Anonymous inline JSX/event callbacks are not counted as named definitions.
+
+The 68 project-file entries below are followed by the final two self-referential package entries:
+
+## File-by-file purpose
+
+- `.env.example` — Example local configuration keys; contains no credentials.
+- `.gitignore` — Excludes environments, runtime data, secrets, caches and build output from source control.
+- `README.md` — Project overview, Windows setup, run commands, demonstration workflow, data format and limits.
+- `apps/api/README.md` — Backend-specific run instruction and API docs address.
+- `apps/api/app/__init__.py` — Marks the API application package.
+- `apps/api/app/api/__init__.py` — Marks the API routes package.
+- `apps/api/app/api/routes.py` — HTTP endpoints for health, instruments, bars, import, scan, event archive, paper, backtest, research and recovery.
+- `apps/api/app/core/__init__.py` — Marks the backend core package.
+- `apps/api/app/core/config.py` — Resolves project/runtime directories and local-only configuration; live trading is hard-disabled.
+- `apps/api/app/core/database.py` — SQLite schema, WAL connection context manager, transaction cleanup and schema initialisation.
+- `apps/api/app/domain/__init__.py` — Marks the backend domain package.
+- `apps/api/app/domain/instruments.py` — Research instrument registry and allowed timeframe-to-horizon mapping.
+- `apps/api/app/domain/schemas.py` — Pydantic request models and validation/normalisation for event, backtest, paper and research requests.
+- `apps/api/app/main.py` — Creates the FastAPI application, CORS policy, startup initialisation and root endpoint.
+- `apps/api/app/services/__init__.py` — Marks the backend services package.
+- `apps/api/app/services/agent_runtime.py` — Persists parent/child agent run records, runtime state, duration, outputs and failures.
+- `apps/api/app/services/agents.py` — Permanent agent hierarchy catalogue with honest implementation status.
+- `apps/api/app/services/backtester.py` — Runs the simple bar-based baseline backtest with cost assumptions and persists results.
+- `apps/api/app/services/cross_market.py` — Computes a basic currency-strength proxy and rolling pairwise return correlations.
+- `apps/api/app/services/event_store.py` — UTC clock, stable event de-duplication and event archive queries.
+- `apps/api/app/services/features.py` — EMA, RSI, RSI series, ATR and market-state summary calculations.
+- `apps/api/app/services/market_data.py` — Timestamp/CSV validation, immutable raw CSV archive, import batch registry, OHLC persistence and bar queries.
+- `apps/api/app/services/orchestrator.py` — Runs the market scan, records child-agent traces, candidate statuses, opportunity ranking and final decision.
+- `apps/api/app/services/paper.py` — Creates simulated paper fills, closes a paper position with latest hourly close and reads ledger state.
+- `apps/api/app/services/recovery.py` — Stores checkpoints/watermarks, reports archive status and returns read-only archived-event replay.
+- `apps/api/app/services/research.py` — Records research hypotheses and reads the experiment/model metadata registries.
+- `apps/api/app/services/risk.py` — Applies deterministic candidate eligibility rules and calculates abstract simulator quantity.
+- `apps/api/app/services/strategies.py` — Generates EMA-cross and RSI-extreme baseline candidates.
+- `apps/dashboard/index.html` — Browser entry document for the React dashboard.
+- `apps/dashboard/package.json` — Frontend dependency declarations and Vite dev/build scripts.
+- `apps/dashboard/src/App.tsx` — Dashboard navigation, overview, monitor, agent tree, decision flow, candidate board, paper/risk, event and research forms.
+- `apps/dashboard/src/api.ts` — Typed fetch wrapper and JSON POST helper for the backend API.
+- `apps/dashboard/src/main.tsx` — Mounts the React application and global stylesheet.
+- `apps/dashboard/src/styles.css` — Responsive dark operations-console visual system, tables, status indicators and layouts.
+- `apps/dashboard/src/vite-env.d.ts` — Loads Vite client type declarations for import.meta.env and Vite runtime types.
+- `apps/dashboard/tsconfig.json` — Strict TypeScript compiler configuration for dashboard source.
+- `apps/dashboard/tsconfig.node.json` — TypeScript configuration for Vite tooling.
+- `apps/dashboard/vite.config.ts` — Configures React plugin and local Vite development/preview ports.
+- `data/demo/AUDUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/EURUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/GBPUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/NZDUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/README.txt` — Labels bundled CSV fixtures as synthetic and not suitable for strategy validation.
+- `data/demo/USDCAD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/USDCHF.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/USDJPY.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/XAUUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/providers/README.md` — Defines requirements for future provider adapters; no provider is connected.
+- `docs/ARCHITECTURE.md` — Explains modular-monolith runtime, event flow, memory/recovery and research/execution separation.
+- `docs/DATA_FORMAT.md` — Documents OHLC CSV, event and checkpoint/watermark data contracts.
+- `docs/IMPLEMENTATION_STATUS.md` — Separates implemented, partial/prototype and not-implemented capabilities.
+- `docs/SAFETY_AND_LIMITS.md` — Documents paper-only operation, Indian venue/legal checks and simulator limitations.
+- `docs/UPDATE_AND_REPLACE.md` — User instructions for replacing source files while preserving .data and creating no backups.
+- `pyproject.toml` — Python package metadata and pytest configuration.
+- `requirements.txt` — Python API, numerical processing, multipart import and test dependencies.
+- `research_lab/README.md` — Documents isolation and the metadata-only state of future autonomous research components.
+- `scripts/generate-demo-data.py` — Generates the deterministic synthetic OHLC fixture set for all eight research symbols.
+- `scripts/run-backend.ps1` — Runs the FastAPI/uvicorn API on loopback port 8000.
+- `scripts/run-dashboard.ps1` — Runs Vite dashboard on loopback port 5173.
+- `scripts/run-tests.ps1` — Runs pytest and the Vite/TypeScript production build.
+- `scripts/setup-windows.ps1` — Creates the Python virtual environment, checks Python 3.11+/Node 22.12+, and installs Python/npm dependencies.
+- `scripts/start-local.ps1` — Opens separate local backend/frontend PowerShell windows and launches the dashboard.
+- `tests/conftest.py` — Project support file; see its parent directory documentation.
+- `tests/test_api.py` — Project support file; see its parent directory documentation.
+- `tests/test_backtester.py` — Project support file; see its parent directory documentation.
+- `tests/test_features.py` — Project support file; see its parent directory documentation.
+- `tests/test_market_data.py` — Project support file; see its parent directory documentation.
+- `tests/test_risk_and_events.py` — Project support file; see its parent directory documentation.
+
+- `docs/FILE_AND_FUNCTION_INVENTORY.md` — This file; exact file/function counts and per-function purpose index.
+- `Everything about project/Everythign about Project.txt` — Authoritative user handoff, decisions, implementation status, update process and full inventory appendix.
+
+## Python function-by-function reference
+
+### `apps/api/app/api/routes.py` — 29 named definition(s)
+- `def health()` (line 23) — Checks SQLite connectivity and returns the local-only runtime status.
+- `def overview()` (line 28) — Aggregates market coverage, archive counts, open paper positions and agent catalogue.
+- `def instruments()` (line 35) — Returns the eight research instruments and permitted timeframe mapping.
+- `def coverage()` (line 38) — Returns the number and date range of imported bars by symbol/timeframe.
+- `def bars(symbol: str, timeframe: str='1h', limit: int=500)` (line 41) — Returns selected OHLC bars plus the computed feature summary.
+- `async def import_csv(symbol: str, timeframe: str='1h', file: UploadFile=File(...))` (line 47) — Validates and archives the uploaded CSV, then records normalised bars.
+- `def scan(timeframe: str='1h', estimated_cost_bps: float=4.0)` (line 54) — Runs a scan across the configured research universe; it never submits orders.
+- `def opportunities(limit: int=100)` (line 60) — Returns the most recent stored candidates and their payloads.
+- `def decisions(limit: int=100)` (line 63) — Returns the audit decision records produced by scan runs.
+- `def agents()` (line 66) — Returns the design-time agent/module catalogue and truthful status labels.
+- `def agent_runs(limit: int=100)` (line 69) — Returns real parent/child runtime execution records and outputs/errors.
+- `def create_event(request: EventCreate)` (line 72) — Validates and stores a manually supplied news/macro/market/system event.
+- `def events(limit: int=100, event_type: str | None=None)` (line 77) — Queries the permanent event/observation archive.
+- `def backtest(request: BacktestRequest)` (line 80) — Validates a backtest request and runs the selected baseline simulation.
+- `def backtests(limit: int=50)` (line 85) — Returns persisted baseline backtest summaries.
+- `def paper_order(request: PaperOrderRequest)` (line 88) — Creates a simulated fill for an existing eligible candidate.
+- `def close_position(position_id: str)` (line 93) — Closes an open paper position using the latest stored 1h bar close.
+- `def paper_state()` (line 98) — Returns the most recent simulated orders and positions.
+- `def new_experiment(request: ResearchExperimentCreate)` (line 101) — Stores a proposed research hypothesis without training or promotion.
+- `def experiments()` (line 104) — Lists stored research experiment metadata.
+- `def models()` (line 107) — Lists model registry metadata; this build does not train/register an ML model.
+- `def strength(timeframe: str='1h')` (line 110) — Returns a simple cross-pair currency-strength proxy for a timeframe.
+- `def correlations(timeframe: str='1h')` (line 113) — Computes pairwise correlations of aligned-by-tail close-to-close returns (prototype).
+- `def recovery()` (line 116) — Returns archive counts, stream watermarks and checkpoint metadata.
+- `def checkpoint(component: str='orchestrator')` (line 119) — Stores a small local checkpoint marker for the named component.
+- `def watermark(stream_id: str, last_event_time: str, last_sequence: str | None=None)` (line 123) — Creates/updates the saved event-time and sequence watermark for a stream.
+- `def replay(limit: int=500)` (line 126) — Returns stored events in read-only replay mode without placing orders.
+- `def metrics()` (line 129) — Returns process ID, data directory, disk capacity and GPU/live flags.
+- `def load_demo()` (line 135) — Imports the eight bundled synthetic demo CSVs into the local archive.
+
+### `apps/api/app/core/database.py` — 2 named definition(s)
+- `def db_session()` (line 84) — Opens a SQLite WAL connection and commits/rolls back/closes it safely.
+- `def init_db()` (line 99) — Creates the SQLite schema and required indexes if absent.
+
+### `apps/api/app/domain/instruments.py` — 3 named definition(s)
+- `def get_instruments()` (line 13) — Returns a copy of the configured research instrument list.
+- `def get_instrument(symbol: str)` (line 16) — Looks up a research instrument by normalised symbol.
+- `def validate_timeframe(timeframe: str)` (line 20) — Maps an allowed timeframe to its horizon or raises an error.
+
+### `apps/api/app/domain/schemas.py` — 2 named definition(s)
+- `def normalise_event_time(cls, value)` (line 16) — Parses an event timestamp and converts it to UTC ISO-8601.
+- `def normalise_symbol(cls, v)` (line 31) — Uppercases and strips slash characters in a backtest symbol.
+
+### `apps/api/app/main.py` — 2 named definition(s)
+- `async def lifespan(app: FastAPI)` (line 9) — Initialises the database during API startup and yields application lifetime.
+- `def root()` (line 18) — Returns the service name, API docs path and current execution mode.
+
+### `apps/api/app/services/agent_runtime.py` — 4 named definition(s)
+- `def start_agent_run(agent_id, parent_run_id=None, input_payload=None)` (line 6) — Creates a RUNNING parent/child agent execution record with input data.
+- `def finish_agent_run(run_id, output_payload=None, status='SUCCEEDED')` (line 12) — Marks a run complete and stores output, status, finish time and duration.
+- `def fail_agent_run(run_id, error)` (line 23) — Marks a run FAILED and records the error plus execution duration.
+- `def list_agent_runs(limit=100)` (line 33) — Returns recent execution records with parsed input/output JSON.
+
+### `apps/api/app/services/agents.py` — 1 named definition(s)
+- `def get_agent_catalogue()` (line 26) — Returns the static module hierarchy and implemented/partial/future status.
+
+### `apps/api/app/services/backtester.py` — 2 named definition(s)
+- `def run_backtest(symbol, timeframe, strategy_id, initial_equity=10000, cost_bps_per_side=2.0, slippage_bps_per_side=1.0, position_fraction=0.1)` (line 8) — Runs EMA/RSI bar-close research simulation with configured costs and stores metrics/trades.
+- `def list_backtests(limit=50)` (line 45) — Lists saved backtest result summaries.
+
+### `apps/api/app/services/cross_market.py` — 2 named definition(s)
+- `def currency_strength(timeframe='1h', limit=100)` (line 4) — Aggregates each pair return into base and quote currency contribution scores.
+- `def rolling_pair_correlations(timeframe='1h', limit=200)` (line 13) — Calculates pairwise correlations from recent return vectors where data exists.
+
+### `apps/api/app/services/event_store.py` — 3 named definition(s)
+- `def utc_now()` (line 5) — Returns the current UTC timestamp in ISO-8601 format.
+- `def record_event(event_type: str, event_time: str, source: str, payload: dict, symbol: str | None=None, severity: str='INFO', event_key: str | None=None)` (line 7) — Hashes or uses a supplied event key, inserts once and reports de-duplication.
+- `def list_events(limit=100, event_type=None)` (line 20) — Reads newest archived events and parses their JSON payloads.
+
+### `apps/api/app/services/features.py` — 5 named definition(s)
+- `def ema(values, period)` (line 3) — Computes an exponential moving average series for a positive period.
+- `def rsi(values, period=14)` (line 10) — Computes the final Wilder-style relative-strength index value.
+- `def atr(bars, period=14)` (line 23) — Computes a Wilder-smoothed average true range value.
+- `def summarize(bars)` (line 32) — Builds a compact market-state summary from OHLC bars and indicators.
+- `def rsi_series(values, period=14)` (line 43) — Computes RSI at each index in linear time, returning None during warm-up.
+
+### `apps/api/app/services/market_data.py` — 4 named definition(s)
+- `def parse_timestamp(value: str)` (line 10) — Parses an ISO timestamp and normalises it to UTC; naive values are treated as UTC.
+- `def import_csv_bytes(content: bytes, symbol: str, timeframe: str, source='csv_upload')` (line 16) — Validates the complete CSV, saves an immutable raw copy, records import metadata and inserts unique bars.
+- `def get_bars(symbol: str, timeframe: str, limit=1000)` (line 58) — Returns chronological OHLC records for a symbol/timeframe within the row limit.
+- `def market_coverage()` (line 64) — Aggregates imported bar counts and coverage timestamps.
+
+### `apps/api/app/services/orchestrator.py` — 3 named definition(s)
+- `def run_scan(symbols=None, timeframe='1h', estimated_cost_bps=4.0)` (line 11) — Runs data, feature, baseline strategy, risk and ranking modules; records observations and no-trade decisions.
+- `def list_decisions(limit=100)` (line 62) — Lists recent decisions for the dashboard audit view.
+- `def list_opportunities(limit=100)` (line 66) — Lists recent opportunities and parses their stored payloads.
+
+### `apps/api/app/services/paper.py` — 3 named definition(s)
+- `def create_paper_order(candidate_id, quantity)` (line 7) — Checks candidate eligibility/limits then saves an abstract immediate simulated fill and position.
+- `def close_paper_position(position_id)` (line 23) — Uses the latest available 1h close to record a simulated position close and abstract P&L.
+- `def list_paper_state()` (line 35) — Returns recent paper positions and orders.
+
+### `apps/api/app/services/recovery.py` — 4 named definition(s)
+- `def save_checkpoint(component, state, data_watermark=None, code_version='0.1.0')` (line 6) — Stores component state, code version and optional data watermark.
+- `def set_watermark(stream_id, last_event_time, last_sequence=None)` (line 11) — Upserts the last event-time/sequence position for a data stream.
+- `def recovery_status()` (line 15) — Returns watermarks, checkpoints, data counts and explicit provider-gap-fill status.
+- `def replay_events(limit=500)` (line 22) — Returns a read-only collection of archived events; never executes trades.
+
+### `apps/api/app/services/research.py` — 3 named definition(s)
+- `def create_experiment(name, hypothesis, notes='')` (line 6) — Stores a PROPOSED research hypothesis and notes.
+- `def list_experiments()` (line 11) — Returns stored experiment records with parsed metrics.
+- `def list_models()` (line 15) — Returns registered model metadata with parsed metrics.
+
+### `apps/api/app/services/risk.py` — 2 named definition(s)
+- `def evaluate_candidate(candidate, policy=None, open_positions=0)` (line 3) — Applies deterministic net-edge, confidence, entry and open-position hard gates.
+- `def calculate_quantity(equity, entry_price, position_fraction=0.1)` (line 11) — Returns a clamped abstract notional quantity for simulator use only.
+
+### `apps/api/app/services/strategies.py` — 2 named definition(s)
+- `def generate_candidates(symbol, timeframe, bars, estimated_cost_bps=4.0)` (line 9) — Creates EMA-cross and RSI-extreme research candidates from available bars.
+- `def _candidate(symbol, timeframe, strategy, direction, price, gross, cost, confidence)` (line 27) — Builds the candidate record including symbol, direction, levels, costs and edge estimate.
+
+### `tests/conftest.py` — 1 named definition(s)
+- `def client(tmp_path, monkeypatch)` (line 10) — Pytest fixture that creates a temporary SQLite DB and yields a FastAPI TestClient.
+
+### `tests/test_api.py` — 4 named definition(s)
+- `def test_health_and_registry(client)` (line 1) — Checks health is paper-only and the research instrument registry contains eight symbols.
+- `def test_event_api_archives_manual_event(client)` (line 6) — Checks manual macro event submission and retrieval.
+- `def test_demo_load_endpoint(client)` (line 11) — Checks bundled synthetic demo CSVs can be imported through the API.
+- `def test_scan_archives_observations_without_orders(client)` (line 18) — Checks scan creates decision/agent trace and archived observations without orders.
+
+### `tests/test_backtester.py` — 1 named definition(s)
+- `def test_backtest_runs_and_persists(client)` (line 4) — Loads deterministic in-test bars, runs the backtester and checks summary fields.
+
+### `tests/test_features.py` — 5 named definition(s)
+- `def bars(values)` (line 3) — Returns selected OHLC bars plus the computed feature summary.
+- `def test_ema_tracks_values()` (line 5) — Checks EMA output length and response direction for an increasing series.
+- `def test_rsi_uptrend_is_100()` (line 9) — Checks RSI returns 100 for a one-way increasing sequence.
+- `def test_atr_positive()` (line 11) — Checks ATR remains positive for a varying price series.
+- `def test_summarize_warming_up()` (line 13) — Checks short history is labelled WARMING_UP.
+
+### `tests/test_market_data.py` — 4 named definition(s)
+- `def csv_data()` (line 5) — See the implementation and surrounding service documentation for this helper.
+- `def test_import_bars_and_deduplicates(client)` (line 13) — Checks validated CSV insert, immutable raw archive and duplicate suppression.
+- `def test_rejects_unknown_symbol()` (line 22) — Checks non-registry symbols are refused by the importer.
+- `def test_invalid_ohlc_rejected()` (line 25) — Checks malformed high/low relationships are rejected before persistence.
+
+### `tests/test_risk_and_events.py` — 2 named definition(s)
+- `def test_risk_vetoes_cost_negative_edge()` (line 4) — Checks the risk governor rejects a candidate with negative net edge.
+- `def test_event_store_deduplicates(client)` (line 8) — Checks a stable event key stores only one copy of the event.
+
+## TypeScript / TSX function-by-function reference
+
+### `apps/dashboard/src/App.tsx` — 18 named definition(s)
+- `fmt` — Formats numeric dashboard values with a requested maximum number of decimal places.
+- `Pill` — Renders a status label using a state-specific colour treatment.
+- `Metric` — Renders one KPI value, label and optional supporting line.
+- `Empty` — Renders a consistent empty-state prompt for data views.
+- `App` — Owns dashboard state, loads API data, handles actions and renders the ten dashboard pages.
+- `refresh` — Fetches overview, agents/runs, opportunities, decisions, events, paper, research, backtests and system status.
+- `act` — Runs one API action, handles busy/error/toast state and refreshes all dashboard data.
+- `loadDemo` — Requests import of the bundled synthetic demo datasets.
+- `runScan` — Starts a multi-instrument scan at the selected timeframe and cost assumption.
+- `upload` — Submits a selected OHLC CSV file to the validated import endpoint.
+- `submitEvent` — Saves a manually entered event/news/macro record.
+- `submitExperiment` — Records a research hypothesis in the experiment register.
+- `runBt` — Submits selected symbol/timeframe/baseline and cost assumptions to the backtester.
+- `createPaper` — Sends the chosen eligible candidate and abstract quantity to the paper broker.
+- `renderPage` — Selects and builds the JSX view for the currently active workspace section.
+- `Header` — Renders a consistent page title and subtitle block.
+- `MarketRow` — Loads and displays one instrument/timeframe feature summary.
+- `PaperTable` — Displays paper position rows and a consistent empty state.
+
+### `apps/dashboard/src/api.ts` — 2 named definition(s)
+- `api` — Performs typed fetch requests, parses JSON and raises readable API errors.
+- `post` — Serialises a JSON body and sends a POST request through the API helper.
+
+## Function-counting rule
+
+Counts include Python function/method definitions found by Python AST, including tests and the pytest fixture. TypeScript/TSX count includes named functions, components and named callback variables documented above. Inline anonymous arrow callbacks and JSX event handlers are not assigned separate names and are not included. CSS selectors, SQL statements and declarative configuration do not count as functions.
+
+
+END OF UPDATED MASTER PROJECT RECORD
