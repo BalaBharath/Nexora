@@ -7,6 +7,7 @@ from ..domain.instruments import get_instruments, TIMEFRAMES
 from ..domain.schemas import EventCreate, BacktestRequest, PaperOrderRequest, ResearchExperimentCreate
 from ..services.event_store import record_event,list_events,utc_now
 from ..services.market_data import import_csv_bytes,get_bars,market_coverage
+from ..services.data_intelligence import get_data_catalogue,get_import_history,get_data_quality,resample_bars
 from ..services.features import summarize
 from ..services.agents import get_agent_catalogue
 from ..services.orchestrator import run_scan,list_decisions,list_opportunities
@@ -141,3 +142,25 @@ def load_demo():
             if 'Duplicate timestamps' in str(exc): results.append({"symbol":symbol,"status":"ALREADY_LOADED"})
             else: raise HTTPException(400,f'{path.name}: {exc}')
     return {"loaded":results,"warning":"Synthetic demo data only. It is not live or historical market data."}
+
+@router.get('/data/catalog')
+def data_catalogue():
+    return get_data_catalogue()
+
+@router.get('/data/imports')
+def data_imports(limit: int = 50):
+    return {"items": get_import_history(limit)}
+
+@router.get('/data/quality')
+def data_quality(symbol: str, timeframe: str = '1h'):
+    try:
+        return get_data_quality(symbol, timeframe)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+
+@router.post('/data/resample')
+def resample_data(symbol: str, source_timeframe: str, target_timeframe: str):
+    try:
+        return resample_bars(symbol, source_timeframe, target_timeframe)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))

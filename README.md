@@ -1,79 +1,54 @@
-# Multi-Market Quant — Local Research & Paper Platform
+# Nexora — Build 0.3.0
 
-**Build:** 0.1.0 | **Mode:** local research / simulated paper only
+**Mode:** local research and simulated paper only. Live trading remains hard-disabled.
 
-This is a runnable software foundation, not a profitable strategy or a live trading bot. It contains a FastAPI backend, React dashboard, SQLite event archive, CSV market-data import, multi-timeframe feature calculations, baseline strategy candidates, candidate competition, deterministic risk veto, cost-aware OHLC backtesting, simple paper positions, research experiment records, replay metadata, tests and an agent observability catalogue.
+Build 0.3.0 adds a practical data-intelligence layer to the existing local research foundation. It does not connect a market-data provider, broker, news service or live execution route.
 
-## Requirements
+## What is included
 
-- Python 3.11 or newer.
-- Node.js 22.12 or newer (the setup script checks this before npm installation).
-- Internet access during setup to install Python and npm packages.
+- React/Vite dashboard with the responsive layout and inline SVG navigation icons from the preceding UI updates.
+- FastAPI backend and SQLite archive.
+- CSV OHLC ingestion with raw-file archiving, row validation, duplicate suppression and import-batch provenance.
+- Data Hub page: dataset catalogue, import history, OHLC integrity diagnostics, potential missing-interval report and intraday timeframe derivation.
+- Existing market scanning, feature summaries, research baselines, decision trace, backtesting and simplified paper ledger.
+- Automated tests for data import, diagnostics and safe aggregation.
 
-## First run (Windows PowerShell)
+## Apply the update on Windows
 
-1. Extract this ZIP directly into `D:\Project - S` (or your chosen project root). Allow Windows to replace files when updating an existing copy. The ZIP contains no `.env`, secrets, virtual environment, `node_modules`, runtime database or user datasets.
-2. Open PowerShell in the extracted project root.
-3. Run:
+1. Extract this ZIP directly into `D:\Project - S` and replace existing files when prompted. This is an overlay; it does not contain `.data`, `.env`, `.venv`, `node_modules` or build output.
+2. From the project root, run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\setup-windows.ps1
+.\scripts\apply-build-0.3.0.ps1
+.\scripts\run-tests.ps1
 ```
 
-4. Start both services:
+3. Open the dashboard at `http://127.0.0.1:5173` and select **Data Hub** from the sidebar. The API documentation is at `http://127.0.0.1:8000/docs`.
+4. Inspect the catalogue, select a dataset, run the quality report, and optionally derive an intraday timeframe from a lower timeframe.
 
-```powershell
-.\scripts\start-local.ps1
-```
+The update script is idempotent. It modifies only the API route wiring, dashboard navigation, master handoff and file/function inventory. It does not alter `.data` or existing research/position records.
 
-The API is at `http://127.0.0.1:8000`; interactive API docs at `http://127.0.0.1:8000/docs`; dashboard at `http://127.0.0.1:5173`.
+## Data quality semantics
 
-To run checks: `.\scripts\run-tests.ps1`. To stop services, close the two PowerShell windows opened by the start script.
+Quality checks are read-only. They identify invalid stored OHLC rows, transitions that do not align to the selected timeframe, and potential missing weekday intervals. The weekend adjustment uses a simple UTC weekday approximation: full Saturday/Sunday intervals are excluded. Provider holidays, Sunday-open windows, broker session boundaries and daylight-saving changes are not modeled. Therefore, a gap is a diagnostic estimate—not a verified provider outage.
 
-## What to try
+## Timeframe derivation
 
-- Open **Overview**; click **Load demo dataset** to add synthetic bars to the local database.
-- Open **Market Monitor** to inspect instrument coverage and indicator summaries.
-- Open **Opportunity Board**; **Run market scan** evaluates all instruments with the included baseline strategies and records both qualified and rejected candidates.
-- Open **Agent Observatory** to see which modules are implemented, partial or research-only.
-- Open **Backtest & Paper** to run a cost-aware historical simulation or create a simulated paper order from a manually selected candidate. Paper fills are intentionally simplified.
-- Open **News & Events** to record a manually sourced event. No third-party news feed is connected.
+The resampler accepts a lower intraday timeframe and a larger exact-multiple intraday target. It stores only complete UTC-aligned buckets. Open is the first source open; high is the maximum source high; low is the minimum source low; close is the last source close; volume is summed. Resulting rows are labelled `DERIVED` and `resample:<source timeframe>`.
 
-## Data import format
+The resampler refuses to write into a target timeframe that already contains bars, preventing imported and derived data from being mixed. Daily resampling is disabled until an explicit session calendar is configured. No input rows are deleted or changed.
 
-CSV columns: `timestamp, open, high, low, close`; optional `volume, symbol, timeframe, source`. Validated raw uploads are retained under `.data/raw_imports/` and normalized bars are stored in SQLite. Timestamps should be ISO-8601. All stored timestamps are normalised to UTC. Example files are in `data/demo/`. Import through the dashboard or `POST /api/data/import-csv` with multipart file and query parameters `symbol` and `timeframe`.
+## Important limits
 
-## Important boundaries
+- The bundled demo CSVs are synthetic and are only for checking the software flow.
+- No live or historical market provider has been selected or connected.
+- No provider gap-fill or always-on collector is implemented.
+- Existing baseline strategies are research examples, not validated profitable strategies.
+- Paper fills remain simplified OHLC-based simulations.
+- No live broker adapter or live order endpoint is present. Do not add broker credentials to this build.
+- This release is a data-management milestone, not completion of the full autonomous trading roadmap.
 
-- Only synthetic demo bars are bundled. A demo set is not a market feed and must never be treated as evidence of strategy performance.
-- No live provider is selected or connected. Provider adapters are interfaces/placeholders only.
-- No live order adapter or live-trading endpoint exists. Do not add broker credentials to this build.
-- The included strategies are transparent research baselines (EMA trend and RSI mean-reversion), not validated strategies.
-- Risk defaults are conservative engineering guardrails for the simulator, not personalised or production risk settings.
-- Paper fills use bar-based assumptions; they do not reproduce exchange queue position, order-book depth, real latency or partial-fill dynamics.
-- The event archive records observations, events and decisions even when no trade is made. Historical replay is read-only and does not create new paper orders.
-- The agent catalogue distinguishes implemented code from proposed research work. A named agent is not an autonomous AI model.
-- Research lab endpoints store experiment metadata and candidate model records; they do not train RL, meta-RL or neural networks. GPU is not needed to run this package.
-- Research symbol `XAUUSD` is only a reference label. It is not a statement that a particular product or venue is available or permissible to trade. Any future venue/instrument mapping requires current legal, broker and contract checks for India.
+## Existing local data
 
-## Runtime locations
-
-The application writes user data beneath `.data/` in this project root (SQLite DB, imported datasets and runtime logs). This directory is ignored by Git and omitted from future update ZIPs. Keep it in place between software updates if you want to preserve your local paper/research history. Do not delete `.data/` unless you intentionally want to reset that local history.
-
-## Hardware
-
-Designed to start as one Python process plus one frontend dev server. It is deliberately lightweight for an 8 GB RAM laptop. Do not run large tick-data jobs or GPU experiments on this machine. No GPU is required for dashboard, event storage, baseline indicators, OHLC backtests or paper simulation.
-
-## Documentation
-
-- `docs/ARCHITECTURE.md` — module design and event flow.
-- `docs/SAFETY_AND_LIMITS.md` — execution and model boundaries.
-- `docs/DATA_FORMAT.md` — import, time and archive contracts.
-- `docs/IMPLEMENTATION_STATUS.md` — implemented vs deferred functionality.
-- `docs/FILE_AND_FUNCTION_INVENTORY.md` — generated file/function inventory.
-- `Everything about project/Everythign about Project.txt` — authoritative project handoff record (TXT only).
-
-## Version and updates
-
-This ZIP is intended to be extracted into the existing project root and overwritten file-by-file when prompted. It intentionally does not make backups. The master TXT documents each release, changed files, function inventory, known limitations and the exact update procedure.
+Keep `D:\Project - S\.data` in place between updates. The database and imported CSV archive stay local and are excluded from the source package and Git.

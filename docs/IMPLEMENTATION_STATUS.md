@@ -1,44 +1,44 @@
-# Build 0.1.0 — honest implementation status
+# Build 0.3.0 — implementation status
 
-## Working in this build
+## Working in this release
 
-- Local FastAPI backend and React/Vite dashboard.
-- Instrument registry for 7 Forex major research symbols plus XAUUSD reference.
-- Timeframe groups and timeframe validation.
-- SQLite local schema for bars, events, traces, candidates, decisions, paper ledger, backtests, research metadata, watermarks and checkpoints.
-- CSV OHLC validation/import and bar coverage queries.
-- EMA, RSI, ATR and basic trend summaries.
-- EMA crossover and RSI threshold candidate generators.
-- Expected-cost subtraction, net-edge minimum gate and deterministic risk veto.
-- Multi-symbol scan with per-symbol observations and a decision trace, including no-trade outcome.
-- Backtest for baselines with cost/slippage assumptions.
-- Simplified paper fills/position records from saved eligible candidate.
+- Local FastAPI backend and React/Vite dashboard with responsive layout and inline SVG navigation icons.
+- Eight research instruments (seven Forex major research symbols plus an XAUUSD reference label) and configured intraday/swing timeframes.
+- SQLite archive for OHLC bars, events, runtime traces, opportunities, decisions, paper ledger, backtests, research metadata, watermarks and checkpoints.
+- CSV OHLC validation/import, immutable raw upload archive, duplicate suppression and import-batch provenance.
+- Dataset catalogue grouped by symbol/timeframe, with bar counts, source counts, date range and import metadata.
+- Read-only quality diagnostics for invalid OHLC values, off-grid transitions and potential missing intervals.
+- UTC weekday approximation that excludes complete Saturday/Sunday intervals from gap estimates; this is not a provider/session calendar.
+- Conservative intraday resampling: complete UTC-aligned buckets only, source provenance preserved, derived rows labelled `DERIVED`, existing target data protected from mixing.
+- EMA, RSI, ATR and basic trend summaries; EMA crossover and RSI-threshold research candidates.
+- Cost estimate, net-edge gate, deterministic risk veto, multi-symbol scan and decision trace including no-trade outcomes.
+- Baseline OHLC backtesting with cost/slippage assumptions and simplified paper position records.
 - Event capture, de-duplication, observation archive and read-only replay endpoint.
-- Simple currency strength and return-correlation summaries.
-- Agent catalogue/status view, research hypothesis register and system storage telemetry.
+- Agent module catalogue, research hypothesis register and system storage telemetry.
 - Synthetic demo dataset and automated backend tests.
 
 ## Partial / prototype only
 
-- Gold-specific intelligence, Forex currency-strength, cross-market correlations.
-- News/macro event memory (manual capture; not provider-fed or source-verified).
-- Restart checkpoints/watermarks (metadata interfaces only; no provider gap-fill or stream reconciliation).
-- Portfolio allocation (open position count cap only).
-- Regime detection (EMA trend label only).
-- Paper execution (instant simulated fill, not market microstructure).
-- Backtest cost/fill assumptions (not sufficiently realistic for short-term strategies).
+- Weekend/session adjustment in data-quality reports is approximate; market holidays, Sunday-open periods, broker sessions and DST are not modeled.
+- Intraday resampling requires strict UTC alignment and complete buckets. Daily resampling is disabled.
+- Gold-specific intelligence, currency strength and cross-market correlations remain prototypes.
+- News/macro event memory is manual; no provider feed or source verification is connected.
+- Watermarks/checkpoints are metadata only; no provider gap-fill or stream reconciliation.
+- Portfolio allocation is a basic open-position cap, not a multi-factor optimizer.
+- Regime detection is a basic EMA trend label.
+- Paper execution uses simplified immediate bar-based fills, not order-book/microstructure simulation.
+- Backtest costs/fills are not sufficiently realistic for short-term strategy validation.
 
 ## Not implemented
 
-- Real-time market data connectors or 24/7 collectors.
-- Licensed, provider-verified FX/Gold history or live feed.
-- Tick/order-book store, depth, quote/trade-flow agents.
+- Licensed, provider-verified FX/Gold historical data or real-time feed; no 24/7 provider collector.
+- Tick/order-book storage, depth, quote/trade-flow agents or execution-grade market microstructure.
+- Provider-aware calendar, DST/session model, automatic missing-data gap-fill or broker-feed reconciliation.
 - HMM, robust change-point, causal/invariant ML or probabilistic calibration.
-- Currency strength model based on macro data; event-driven news NLP.
-- Advanced specialist strategy pool, walk-forward/robustness suite, portfolio optimiser, CVaR, correlation-aware capital allocator.
+- Macro-driven currency strength and event-news NLP.
+- Advanced specialist strategy pool, walk-forward/robustness suite, portfolio optimizer, CVaR and correlation-aware capital allocator.
 - Full event-driven broker simulator, order book, partial fills and reconciliation.
-- Independent autonomous child-agent runtime, LLM agent execution or model routing.
-- Evolutionary strategy search, RL/meta-RL, market digital twin, adversarial agents, GPU job manager.
-- Production authentication, deployment, alerting, SLA monitoring or any live order adapter.
+- Autonomous child-agent runtime, LLM model routing, evolutionary strategy search, RL/meta-RL, market digital twin, adversarial agents or GPU job manager.
+- Production authentication, deployment, alerts, SLA monitoring or any live order adapter.
 
-A clean UI catalogue or a class named `Agent` does not mean a capable autonomous model exists. Status is shown per module to avoid confusion.
+A dashboard page, agent catalogue entry or service name does not imply a capable autonomous AI model exists. Implementation state is based on executed code and tests, not labels.

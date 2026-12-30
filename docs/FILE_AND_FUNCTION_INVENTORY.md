@@ -1,11 +1,11 @@
-# File and function inventory â€” build 0.1.1
+# File and function inventory â€” build 0.3.0
 
-- Final distributable ZIP file count (excluding runtime data/caches): **76** (74 project files + this inventory + the master TXT).
-- Python named function/method definitions: **93** (76 application, 17 tests/fixture).
-- TypeScript/TSX named function/component definitions: **21**.
-- Total named function/method definitions: **114**. Anonymous inline JSX/event callbacks are not counted as named definitions.
+- Final distributable ZIP file count (excluding runtime data/caches): **86** (84 project files + this inventory + the master TXT).
+- Python named function/method definitions: **106** (82 application, 24 tests/fixture).
+- TypeScript/TSX named function/component definitions: **25**.
+- Total named function/method definitions: **131**. Anonymous inline JSX/event callbacks are not counted as named definitions.
 
-The 74 project-file entries below are followed by the final two self-referential package entries:
+The 84 project-file entries below are followed by the final two self-referential package entries:
 
 ## File-by-file purpose
 
@@ -15,7 +15,7 @@ The 74 project-file entries below are followed by the final two self-referential
 - `apps/api/README.md` â€” Backend-specific run instruction and API docs address.
 - `apps/api/app/__init__.py` â€” Marks the API application package.
 - `apps/api/app/api/__init__.py` â€” Marks the API routes package.
-- `apps/api/app/api/routes.py` â€” HTTP endpoints for health, instruments, bars, import, scan, event archive, paper, backtest, research and recovery.
+- `apps/api/app/api/routes.py` â€” HTTP endpoints for health, instruments, bars, CSV import, data catalogue/import history/quality/resampling, scan, events, paper, backtest, research and recovery.
 - `apps/api/app/core/__init__.py` â€” Marks the backend core package.
 - `apps/api/app/core/config.py` â€” Resolves project/runtime directories and local-only configuration; live trading is hard-disabled.
 - `apps/api/app/core/database.py` â€” SQLite schema, WAL connection context manager, transaction cleanup and schema initialisation.
@@ -40,7 +40,7 @@ The 74 project-file entries below are followed by the final two self-referential
 - `apps/dashboard/index.html` â€” Browser entry document for the React dashboard.
 - `apps/dashboard/package.json` â€” Frontend dependency declarations and Vite dev/build scripts.
 - `apps/dashboard/package-lock.json` â€” Locked frontend dependency versions used for repeatable npm installs.
-- `apps/dashboard/src/App.tsx` â€” Dashboard navigation, overview, monitor, agent tree, decision flow, candidate board, paper/risk, event and research forms.
+- `apps/dashboard/src/App.tsx` â€” Dashboard navigation, overview, market monitor, Data Hub, agent tree, decision flow, candidate board, paper/risk, event and research forms.
 - `apps/dashboard/src/api.ts` â€” Typed fetch wrapper and JSON POST helper for the backend API.
 - `apps/dashboard/src/main.tsx` â€” Mounts the React application and global stylesheet.
 - `apps/dashboard/src/styles.css` â€” Base dark operations-console visual system, tables, status indicators and desktop layouts.
@@ -74,7 +74,7 @@ The 74 project-file entries below are followed by the final two self-referential
 - `scripts/run-tests.ps1` â€” Runs pytest and the Vite/TypeScript production build.
 - `scripts/setup-windows.ps1` â€” Creates the Python virtual environment, checks Python 3.11+/Node 22.12+, and installs Python/npm dependencies.
 - `scripts/start-local.ps1` â€” Opens separate local backend/frontend PowerShell windows and launches the dashboard.
-- `scripts/update-handoff-0.2.1.ps1` â€” Updates the existing master handoff and file/function inventory for build 0.1.1.
+- `scripts/update-handoff-0.2.1.ps1` â€” Updates the existing master handoff and file/function inventory for build 0.3.0.
 - `tests/conftest.py` â€” Project support file; see its parent directory documentation.
 - `tests/test_api.py` â€” Project support file; see its parent directory documentation.
 - `tests/test_backtester.py` â€” Project support file; see its parent directory documentation.
@@ -82,6 +82,16 @@ The 74 project-file entries below are followed by the final two self-referential
 - `tests/test_market_data.py` â€” Project support file; see its parent directory documentation.
 - `tests/test_risk_and_events.py` â€” Project support file; see its parent directory documentation.
 
+- `docs/BUILD_REPAIR_0.1.2.md` — Documents the JSX syntax repair for the dashboard refresh button.
+- `docs/DASHBOARD_ICON_FIX.md` — Records the migration from Unicode navigation glyphs to inline SVG icons.
+- `scripts/fix-dashboard-icons.ps1` — Applies the dashboard SVG icon replacement.
+- `scripts/repair-dashboard-build-0.1.2.ps1` — Repairs the refresh-button JSX and makes the icon updater safer.
+- `apps/api/app/services/data_intelligence.py` — Provides the stored-data catalogue, import provenance, OHLC integrity diagnostics, potential-gap estimates and conservative intraday resampling.
+- `apps/dashboard/src/DataHub.tsx` — Renders the archive catalogue, import history, quality report and derived-timeframe controls.
+- `apps/dashboard/src/data-hub.css` — Styles the Data Hub tables, summary cards, status states and responsive controls.
+- `tests/test_data_intelligence.py` — Tests archive catalogue, import provenance, weekday/weekend gap handling and safe timeframe derivation.
+- `scripts/apply-build-0.3.0.ps1` — Wires the Data Hub into the API/dashboard and updates the master handoff and function inventory.
+- `docs/DATA_INTELLIGENCE_0.3.0.md` — Documents data-quality semantics, endpoint contracts and resampling constraints.
 - `docs/FILE_AND_FUNCTION_INVENTORY.md` â€” This file; exact file/function counts and per-function purpose index.
 - `Everything about project/Everythign about Project.txt` â€” Authoritative user handoff, decisions, implementation status, update process and full inventory appendix.
 
@@ -118,6 +128,10 @@ The 74 project-file entries below are followed by the final two self-referential
 - `def metrics()` (line 129) â€” Returns process ID, data directory, disk capacity and GPU/live flags.
 - `def load_demo()` (line 135) â€” Imports the eight bundled synthetic demo CSVs into the local archive.
 
+- `def data_catalogue()` (near line 131) — Returns stored symbol/timeframe datasets, bar ranges, source counts and import counts.
+- `def data_imports(limit: int = 50)` (near line 134) — Lists recent import-batch provenance records with a bounded result limit.
+- `def data_quality(symbol: str, timeframe: str = '1h')` (near line 138) — Returns read-only OHLC integrity, off-grid and potential-gap diagnostics.
+- `def resample_data(symbol: str, source_timeframe: str, target_timeframe: str)` (near line 144) — Creates complete, UTC-aligned derived intraday bars without mixing an existing target dataset.
 ### `apps/api/app/core/database.py` â€” 2 named definition(s)
 - `def db_session()` (line 84) â€” Opens a SQLite WAL connection and commits/rolls back/closes it safely.
 - `def init_db()` (line 99) â€” Creates the SQLite schema and required indexes if absent.
@@ -228,6 +242,14 @@ The 74 project-file entries below are followed by the final two self-referential
 - `def test_risk_vetoes_cost_negative_edge()` (line 4) â€” Checks the risk governor rejects a candidate with negative net edge.
 - `def test_event_store_deduplicates(client)` (line 8) â€” Checks a stable event key stores only one copy of the event.
 
+### `tests/test_data_intelligence.py` — 7 named definition(s)
+- `def bars_csv(timestamps, base=1.1000)` — Builds deterministic, valid OHLC test rows.
+- `def test_catalogue_and_import_history(client)` — Verifies dataset catalogue totals and saved import provenance.
+- `def test_quality_reports_missing_weekday_interval(client)` — Checks weekday gaps are counted and reported without changing source bars.
+- `def test_quality_excludes_full_weekend_intervals(client)` — Checks full Saturday/Sunday intervals are excluded by the documented approximation.
+- `def test_resample_builds_only_complete_aligned_bucket(client)` — Checks OHLC aggregation, complete-bucket filtering, volume sum and DERIVED provenance.
+- `def test_resample_rejects_existing_target_and_daily_target(client)` — Checks existing target data is not mixed and daily aggregation remains disabled.
+- `def test_resample_normalizes_offset_aware_timestamps(client)` — Checks offset-aware source timestamps are converted to UTC before target-bucket alignment.
 ## TypeScript / TSX function-by-function reference
 
 ### `apps/dashboard/src/App.tsx` â€” 18 named definition(s)
@@ -250,6 +272,11 @@ The 74 project-file entries below are followed by the final two self-referential
 - `MarketRow` â€” Loads and displays one instrument/timeframe feature summary.
 - `PaperTable` â€” Displays paper position rows and a consistent empty state.
 
+### `apps/dashboard/src/DataHub.tsx` — 4 named definition(s)
+- `DataHub` — Renders the data archive, quality and provenance workspace.
+- `loadData` — Loads the stored dataset catalogue and recent CSV import batches.
+- `inspectQuality` — Requests a read-only quality report for the selected symbol/timeframe.
+- `resample` — Requests conservative intraday aggregation and refreshes the displayed catalogue/report.
 ### `apps/dashboard/src/api.ts` â€” 2 named definition(s)
 - `api` â€” Performs typed fetch requests, parses JSON and raises readable API errors.
 - `post` â€” Serialises a JSON body and sends a POST request through the API helper.

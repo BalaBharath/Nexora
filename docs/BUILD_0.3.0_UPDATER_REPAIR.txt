@@ -1,0 +1,15 @@
+NEXORA BUILD 0.3.0 — UPDATER REPAIR
+
+This patch replaces scripts/apply-build-0.3.0.ps1.
+
+Reason: the previous script placed Markdown backticks immediately before closing double quotes. PowerShell treats the backtick as its escape character, so the entire script failed during parsing before executing any update steps.
+
+The corrected script constructs inventory insertion strings using [Environment]::NewLine and single-quoted Markdown literals. It delays writing the edited routes, dashboard, inventory and master handoff until all source anchors and document transformations have been validated.
+
+Apply: extract this ZIP directly into D:\Project - S, replacing the existing updater, then run:
+
+  Set-ExecutionPolicy -Scope Process Bypass
+  .\scripts\apply-build-0.3.0.ps1
+  .\scripts\run-tests.ps1
+
+The updater does not modify .data, .env, .venv, node_modules or build output. Do not push until the updater completes and the full test/build command passes.

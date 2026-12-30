@@ -1,9 +1,9 @@
 MASTER PROJECT HANDOFF RECORD
 PROJECT: MULTI-MARKET QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 0.2.2
+Version: 0.3.0
 Created: 30 December 2026
-Status: Local Windows backend/dashboard startup verified by the user; responsive layout and SVG icon updates prepared, pending local production-build and visual browser verification.
+Status: GitHub commit 80f6f42 contains the responsive UI and SVG icon repair. Build 0.3.0 adds local data catalogue, import provenance, read-only quality diagnostics and conservative intraday resampling; local production build and full test suite are pending user verification.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -1335,3 +1335,26 @@ END OF BUILD 0.1.1 UPDATE
 - Static source patch only. The user's Windows Vite build and browser check
   must be run after extraction; do not mark them as passed beforehand.
 END OF BUILD 0.1.2 UPDATE
+======================================================================
+BUILD 0.3.0 - DATA INTELLIGENCE RELEASE
+======================================================================
+
+Source baseline: public GitHub commit 80f6f427fcc5929c3142ce5771f5d0e3cfa0bacc.
+Release scope:
+- Data Hub dashboard page for local datasets, import history and quality reports.
+- Dataset catalogue by symbol/timeframe with bar range and source/import metadata.
+- Read-only OHLC integrity, off-grid transition and potential missing-interval checks.
+- UTC weekday approximation excludes full Saturday/Sunday intervals, but does not model provider holidays, Sunday-open windows, broker sessions or daylight-saving changes. Gap counts are diagnostic estimates, not confirmed feed outages.
+- Conservative intraday resampling from a smaller timeframe to a larger exact multiple. Only complete UTC-aligned buckets are stored and labelled DERIVED.
+- Existing target datasets are not overwritten or mixed. Daily aggregation is disabled pending an explicit provider/session calendar.
+- New tests cover catalogue/import history, weekday/weekend gap estimates, incomplete-bucket filtering, target-data safety and offset-aware timestamp normalization.
+
+Explicitly not delivered by this release:
+- No market-data provider or live feed is connected.
+- No provider gap-fill, tick/order-book ingestion, news feed or 24/7 collector.
+- No validated trading edge, advanced portfolio optimizer, RL system or live order execution.
+- Synthetic demo bars remain synthetic and are not performance evidence.
+
+Apply procedure: extract the Build 0.3.0 overlay into D:\Project - S, run
+scripts\apply-build-0.3.0.ps1, then run scripts\run-tests.ps1. Preserve .data.
+Do not commit until the local tests and Vite production build pass.
