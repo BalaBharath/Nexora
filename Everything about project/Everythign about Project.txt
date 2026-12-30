@@ -1,9 +1,9 @@
-﻿MASTER PROJECT HANDOFF RECORD
+MASTER PROJECT HANDOFF RECORD
 PROJECT: MULTI-MARKET QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 0.2.1
+Version: 0.2.2
 Created: 30 December 2026
-Status: Local Windows setup and dashboard/backend startup verified by the user; responsive UI patch prepared, pending local production-build and browser-width verification.
+Status: Local Windows backend/dashboard startup verified by the user; responsive layout and SVG icon updates prepared, pending local production-build and visual browser verification.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -882,6 +882,14 @@ v0.1 - 30 December 2026
 v0.2.0 - 30 December 2026
 
 v0.2.1 - 30 December 2026
+
+v0.2.2 - 30 December 2026
+- Replaced Unicode text-glyph navigation icons with a dependency-free inline SVG icon component.
+- Replaced decorative refresh, status, empty-state and agent-tree glyphs with SVG/CSS marks or plain text to prevent encoding artefacts.
+- Updated the browser tab title to Nexora - Control Room and the dashboard build label to 0.1.2.
+- Retained the responsive layout stylesheet and tablet/mobile reflow behaviour from build 0.1.1.
+- No API, database, market-data, strategy, risk, paper-order or live-execution logic changed.
+- Local TypeScript production build and browser visual verification remain to be run after applying this update.
 - Added responsive dashboard layout rules for compact desktop, tablet and mobile widths.
 - Added shrink-safe grid/input rules, long-text wrapping and isolated horizontal scrolling for wide tables.
 - Kept backend, data schema, strategy logic, risk gates and paper/live execution boundaries unchanged.
@@ -1036,12 +1044,12 @@ END OF MASTER PROJECT RECORD
 
 FILE AND FUNCTION INVENTORY - BUILD 0.1.1
 
-- Final distributable ZIP file count (excluding runtime data/caches): **74** (72 project files + this inventory + the master TXT).
+- Final distributable ZIP file count (excluding runtime data/caches): **76** (74 project files + this inventory + the master TXT).
 - Python named function/method definitions: **93** (76 application, 17 tests/fixture).
-- TypeScript/TSX named function/component definitions: **20**.
-- Total named function/method definitions: **113**. Anonymous inline JSX/event callbacks are not counted as named definitions.
+- TypeScript/TSX named function/component definitions: **21**.
+- Total named function/method definitions: **114**. Anonymous inline JSX/event callbacks are not counted as named definitions.
 
-The 72 project-file entries below are followed by the final two self-referential package entries:
+The 74 project-file entries below are followed by the final two self-referential package entries:
 
 ## File-by-file purpose
 
@@ -1311,3 +1319,19 @@ END OF UPDATED MASTER PROJECT RECORD
 - CSS was statically reviewed. The Windows Vite production build and visual
   browser verification are still required after applying the update.
 END OF BUILD 0.1.1 UPDATE
+
+
+26. BUILD 0.1.2 - SIDEBAR ICON AND UI GLYPH FIX
+======================================================================
+- Replaced the Unicode character icon map in App.tsx with the UiIcon React
+  component, which renders navigation/action icons as inline SVG paths.
+- Replaced the empty-state mark and agent hierarchy marks with CSS shapes.
+- Removed decorative text glyphs from the refresh button, simulation badge,
+  toast and trace action so they cannot display as corrupted character strings.
+- Updated the browser tab title and visible build label to Nexora / 0.1.2.
+- Kept the responsive.css layer and its tablet/mobile breakpoints.
+- No backend, database, data-ingestion, strategy, risk or paper execution code
+  was changed. Live execution remains unavailable in this build.
+- Static source patch only. The user's Windows Vite build and browser check
+  must be run after extraction; do not mark them as passed beforehand.
+END OF BUILD 0.1.2 UPDATE

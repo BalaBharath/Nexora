@@ -1,11 +1,11 @@
-﻿# File and function inventory â€” build 0.1.1
+# File and function inventory â€” build 0.1.1
 
-- Final distributable ZIP file count (excluding runtime data/caches): **74** (72 project files + this inventory + the master TXT).
+- Final distributable ZIP file count (excluding runtime data/caches): **76** (74 project files + this inventory + the master TXT).
 - Python named function/method definitions: **93** (76 application, 17 tests/fixture).
-- TypeScript/TSX named function/component definitions: **20**.
-- Total named function/method definitions: **113**. Anonymous inline JSX/event callbacks are not counted as named definitions.
+- TypeScript/TSX named function/component definitions: **21**.
+- Total named function/method definitions: **114**. Anonymous inline JSX/event callbacks are not counted as named definitions.
 
-The 72 project-file entries below are followed by the final two self-referential package entries:
+The 74 project-file entries below are followed by the final two self-referential package entries:
 
 ## File-by-file purpose
 
@@ -257,4 +257,5 @@ The 72 project-file entries below are followed by the final two self-referential
 ## Function-counting rule
 
 Counts include Python function/method definitions found by Python AST, including tests and the pytest fixture. TypeScript/TSX count includes named functions, components and named callback variables documented above. Inline anonymous arrow callbacks and JSX event handlers are not assigned separate names and are not included. CSS selectors, SQL statements and declarative configuration do not count as functions.
+
 
