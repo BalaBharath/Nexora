@@ -66,7 +66,7 @@ def get_data_catalogue() -> dict:
                       MAX(uploaded_at) AS latest_import_at
                FROM data_imports GROUP BY symbol, timeframe"""
         ).fetchall()
-        total_imports = conn.execute("SELECT COUNT(*) AS n FROM data_imports").fetchone()["n"]
+        total_imports = sum(row["import_count"] for row in imports if get_instrument(row["symbol"]))
 
     import_map = {(row["symbol"], row["timeframe"]): dict(row) for row in imports}
     items = []
@@ -74,6 +74,10 @@ def get_data_catalogue() -> dict:
     for row in rows:
         item = dict(row)
         instrument = instrument_map.get(item["symbol"], {})
+        if not instrument:
+            # Legacy rows for deferred asset classes remain stored but are not
+            # surfaced as active Forex datasets.
+            continue
         meta = import_map.get((item["symbol"], item["timeframe"]), {})
         item["instrument_name"] = instrument.get("name", item["symbol"])
         item["asset_class"] = instrument.get("asset_class", "UNKNOWN")
@@ -103,7 +107,7 @@ def get_import_history(limit: int = 50) -> list[dict]:
                FROM data_imports ORDER BY uploaded_at DESC LIMIT ?""",
             (safe_limit,),
         ).fetchall()
-    return [dict(row) for row in rows]
+    return [dict(row) for row in rows if get_instrument(row["symbol"])]
 
 
 def get_data_quality(symbol: str, timeframe: str, sample_limit: int = 20) -> dict:

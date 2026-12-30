@@ -1,11 +1,14 @@
 from uuid import uuid4
 from .market_data import get_bars
+from ..domain.instruments import get_instrument
 from .features import ema, rsi_series
 from .event_store import utc_now
 from ..core.database import db_session
 import json
 
 def run_backtest(symbol,timeframe,strategy_id,initial_equity=10000,cost_bps_per_side=2.0,slippage_bps_per_side=1.0,position_fraction=.1):
+    if not get_instrument(symbol):
+        raise ValueError(f"Unknown Forex research pair: {symbol}")
     bars=get_bars(symbol,timeframe,limit=20000)
     if len(bars)<60: raise ValueError("At least 60 bars are required for the baseline backtest")
     closes=[x["close"] for x in bars]

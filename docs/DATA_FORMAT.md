@@ -1,17 +1,32 @@
-# Data and archive contract
+# Forex data and archive contract — Build 0.5.0
 
-## OHLC CSV
+## Current OHLC CSV import
 
-Required header: `timestamp,open,high,low,close`; optional `volume`, `symbol`, `timeframe`, `source`. Supply the instrument and timeframe in the import form/API parameters. Timestamp may include an offset; an offset-free timestamp is treated as UTC. The importer requires positive OHLC values, non-negative volume, consistent high/low relationships, unique timestamps and at least two bars. It validates the full upload before committing. Existing duplicate database keys are ignored.
+Required header: `timestamp,open,high,low,close`; optional `volume`, `symbol`, `timeframe`, `source`. The instrument and timeframe are supplied separately. Offset-free timestamps are interpreted as UTC. Prices must be positive, volume non-negative, high/low consistent, timestamps unique and at least two bars must be present. Imports are validated before storage and raw CSVs are retained under `.data/raw_imports/`.
 
-## Event records
+## Planned quote/tick event contract
 
-Each event stores a stable de-duplication key, event type, optional symbol, `event_time`, `observed_at`, source, severity and JSON payload. Use source names that identify the original publisher/provider or manual entry. Do not label an event as verified unless it has actually been checked against its primary source.
+Future provider adapters must preserve at least:
 
-## Stream recovery metadata
+- `instrument_id`, `provider_id`, `broker_or_venue_id`, `source_symbol`;
+- `event_type` (`QUOTE`, `TRADE`, `BOOK_SNAPSHOT`, `BOOK_DELTA`);
+- `source_event_time` and `received_at` in UTC;
+- source `sequence` / update ID when supplied;
+- `bid`, `ask`, `bid_size`, `ask_size` when supplied;
+- `trade_price`, `trade_size`, `trade_side` when supplied;
+- `book_level`, `book_action` and source-specific level fields when supplied;
+- `raw_payload_reference`, schema version and validation state.
 
-A watermark is `(stream_id, last_event_time, last_sequence, updated_at)`. A checkpoint stores component, serialized state, code version and optional data watermark. These are primitives for restart-safe ingestion; this build does not yet run an always-on feed collector or provider-specific backfill.
+Do not invent missing bid/ask size, trade volume, aggressor side, sequence numbers or market depth. Keep source-specific raw payloads for audit and re-normalisation.
+
+## Forex market-data identity
+
+A pair such as EURUSD is a normalized research instrument, not a globally fungible order book. Provider/broker/venue is part of the data identity. Do not silently blend prices, volumes or book quantities across feeds. If comparing feeds, retain both source observations and write a separate reconciliation result.
+
+## Events and recovery
+
+Event records keep stable de-duplication keys, event type, optional pair, event time, observed time, source, severity and JSON payload. Watermarks/checkpoints must include stream ID, provider, pair, source sequence/time and component version. Gap-fill must use provider history only when the provider exposes it; otherwise record an unrecoverable gap.
 
 ## Runtime data
 
-SQLite file: `.data/quant_local.sqlite3` (plus SQLite `-wal`/`-shm` while active). Keep the whole `.data` folder when updating source code if you want to preserve your local history. It is not included in the update ZIP. Imported CSV originals should be kept separately by the user; imported bars are copied into SQLite.
+SQLite database: `.data/quant_local.sqlite3`. Keep the entire `.data` folder when updating source code. Historical raw files, tick archives and credentials are not included in source ZIPs.

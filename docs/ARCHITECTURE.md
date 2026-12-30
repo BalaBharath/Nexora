@@ -1,23 +1,29 @@
-# Architecture map
+# Nexora Forex architecture — Build 0.5.0
 
 ## Runtime shape
 
-The initial system is a modular monolith: one FastAPI Python process, SQLite in WAL mode, local files under `.data/`, and a separately served React dashboard. Internal services have explicit interfaces but are not separate OS processes. This avoids unnecessary RAM and network complexity on the current 8 GB laptop.
+The current runtime is a modular monolith: one FastAPI process, SQLite in WAL mode, local files under `.data/`, and a separately served React dashboard. This keeps the current deployment light and avoids an unnecessary distributed system on the user's 8 GB machine.
 
-## Decision pipeline
+## Active instrument universe
 
-`Market data import → validation → immutable OHLC rows → feature summary → baseline strategy candidates → eligibility/cost gate → deterministic risk veto → ranked candidate board → manual paper order → simulated fill → position/event archive`.
+Seven Forex major pairs are registered: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD. Other asset classes are deferred. Existing legacy data remains in SQLite but is excluded from current registries, coverage and Data Hub datasets.
 
-The current scan records per-symbol observations even where no bars or no signal exist. The orchestrator writes a run trace, all candidate outcomes and a final `NO_TRADE` or `CANDIDATES_AVAILABLE` decision. It never places an order as part of a scan.
+## Data path
 
-## Memory and recovery
+`Provider adapter → Forex Data Gateway → source validation → timestamp/sequence normalisation → immutable raw archive → quote/tick and OHLC stores → features → Forex intelligence → strategy candidates → cost/eligibility gates → risk governor → paper execution`.
 
-SQLite tables store bars, events, agent runs, opportunities, decisions, paper orders/positions, backtests, research experiments/models, stream watermarks and checkpoints. The event store deduplicates by stable hash when a caller does not supply a key. Timestamps are stored in UTC ISO-8601 format with event-time and observed-time distinction. Restart uses the persistent `.data/quant_local.sqlite3` database. Replay only returns archived events; it does not pretend that absent provider data has been reconstructed. Provider gap-fill and complete stream replay are not yet implemented.
+Every quote/trade/depth event must retain provider, broker/venue, instrument mapping, source event timestamp, local receive timestamp, sequence/update identifier when supplied, data type and raw-payload provenance. Bid, ask and book quantities are optional and must not be synthesized.
 
-## Research vs execution boundary
+## OTC market-source identity
 
-The research registry only records hypothesis and model metadata. It does not mutate strategy code or activate models. `LIVE_TRADING_ENABLED` is hardcoded false in this release and there is no live order endpoint. The paper broker accepts only eligible candidates already recorded by the scan and creates simulated fills.
+Spot Forex has no single consolidated global order book. Quotes, spreads, available liquidity and market-book depth belong to a broker or liquidity source. Never merge unrelated broker quantities into a synthetic global depth value. Cross-provider comparison is a reconciliation operation, not a summation operation.
 
-## Planned hierarchy
+## Historical and live archive
 
-A catalogue lists specialist departments and their child modules for observability. Status is one of `IMPLEMENTED`, `PARTIAL`, `RESEARCH_ONLY`, `NOT_IMPLEMENTED` or `DISABLED`. An entry in the catalogue is not proof of a separately running autonomous AI agent.
+Raw inputs are immutable. Derived bars and features must retain source lineage and transformation version. A live stream collector must persist watermarks/checkpoints, detect sequence/time gaps, reconnect and backfill when the source supports it. Missing ticks or historical depth that were never captured must remain marked as unavailable.
+
+The current code only supports validated OHLC CSV imports and OHLC-based replay. It does not yet connect the provider adapters or store tick/order-book events.
+
+## Research and execution boundary
+
+The research laboratory records metadata and remains separate from execution. `LIVE_TRADING_ENABLED` stays hard-disabled. A paper result or agent-catalogue entry is not proof of a live integration or profitability.

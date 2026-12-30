@@ -9,7 +9,7 @@ from .agent_runtime import start_agent_run, finish_agent_run, fail_agent_run
 from ..core.database import db_session
 
 def run_scan(symbols=None, timeframe="1h", estimated_cost_bps=4.0):
-    symbols=symbols or ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD","XAUUSD"]
+    symbols=symbols or ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"]
     trace_id=str(uuid4()); started=utc_now(); candidates=[]; market_states=[]; rejected=[]
     run_id=start_agent_run("global_orchestrator",None,{"symbols":symbols,"timeframe":timeframe,"trace_id":trace_id})
     for symbol in symbols:

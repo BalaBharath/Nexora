@@ -1,9 +1,9 @@
 MASTER PROJECT HANDOFF RECORD
-PROJECT: MULTI-MARKET QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
+PROJECT: NEXORA — FOREX QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 0.4.0
+Version: 0.5.0
 Created: 30 December 2026
-Status: Build 0.4.0 adds the single-page mode-aware dashboard, read-only Intelligence observatory and multi-market historical-paper replay over locally archived OHLC bars. Live feeds and real execution remain unconnected/disabled.
+Status: Build 0.5.0 narrows the active product to seven Forex major pairs, removes Gold from active registry/UI/demo paths, and documents the Forex provider/data architecture. Live provider adapters and real execution remain unconnected/disabled.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -47,21 +47,21 @@ archived imports. No backup step is part of this user's requested workflow.
 ======================================================================
 
 Working project name:
-Multi-Market Quantitative Research and Autonomous Trading System
+Nexora — Forex Quantitative Research and Autonomous Trading System
 
 Core vision:
 Build a serious, extensible, research-driven automated trading platform
-that continuously monitors Forex major pairs and Gold, researches many
-trading strategies across multiple time horizons, compares opportunities,
-allocates risk and eventually executes approved trades automatically through
-an eligible and supported execution venue.
+that continuously monitors the seven configured Forex major pairs,
+researches strategies across multiple time horizons, compares opportunities,
+controls shared currency exposure and eventually executes approved trades
+only through an eligible and supported execution venue.
 
 The long-term goal is larger than a conventional single-strategy trading
 bot or a simple signal/alert application. The system should combine:
-- Multi-market intelligence.
-- Multi-timeframe and multi-horizon research.
-- Multiple specialist strategy agents.
-- Cross-market analysis.
+- Forex-pair and currency-factor intelligence.
+- Multi-timeframe and multi-horizon Forex research.
+- Multiple specialist Forex strategy agents.
+- Pair relationship, correlation and shared-currency exposure analysis.
 - Opportunity competition and portfolio allocation.
 - Independent risk control.
 - Automated order and position management.
@@ -73,28 +73,23 @@ The system should monitor all configured markets and seek the best
 validated opportunities. It should be allowed to trade no market when no
 candidate meets the evidence, cost and risk requirements.
 
-The project is not based on the assumption that Forex is always more
-volatile or more profitable than Gold. This must be measured using comparable
-data, time intervals, volatility measures and transaction costs.
+Gold and all other asset classes are deferred from the active product scope.
+They may be reconsidered in a separate future release, without mixing their
+instruments or data with the Forex universe.
 
 ======================================================================
 2. CONFIRMED USER DECISIONS
 ======================================================================
 
 2.1 Market universe
-- Forex major pairs plus Gold.
-- Initial Forex research universe:
-  EUR/USD
-  GBP/USD
-  USD/JPY
-  AUD/USD
-  USD/CAD
-  USD/CHF
-  NZD/USD
-- Gold is included as a separate market/instrument family.
-- The exact Gold product and venue mapping are not yet selected.
-- The initial instrument universe is a research scope, not confirmation
-  that every symbol is tradable through a particular Indian broker or venue.
+- Active scope: international spot Forex research only.
+- Seven configured major pairs: EUR/USD, GBP/USD, USD/JPY, AUD/USD,
+  USD/CAD, USD/CHF and NZD/USD.
+- Gold, Indian exchange instruments, crypto, global equities, indices and
+  other commodities are deferred and excluded from the active registry.
+- Pair identifiers are research identifiers, not broker symbol guarantees.
+- OTC spot-Forex quotes and available depth are broker/liquidity-source
+  specific; there is no single consolidated global order book.
 
 2.2 Operating mode
 - Monitor all configured markets.
@@ -246,22 +241,18 @@ D. FOREX INTELLIGENCE
 - Session-specific analysis.
 - Forex strategy specialists.
 
-E. GOLD INTELLIGENCE
-- Gold-specific trend and structure.
-- Gold volatility.
-- USD/gold relationship research.
-- Real-yield and macro context where data is available.
-- Safe-haven/risk-sentiment research.
-- Gold session analysis.
-- Gold strategy specialists.
+E. FOREX MICROSTRUCTURE AND SESSION INTELLIGENCE
+- Bid/ask quote and spread analysis by source.
+- Broker-specific tick and available market-book analysis.
+- London, New York, Asia and overlap-session context using a validated
+  broker/session calendar with DST handling.
+- No synthetic consolidated global book from unrelated OTC feeds.
 
-F. CROSS-MARKET INTELLIGENCE
-- Currency/gold relationships.
-- Rolling and regime-dependent correlations.
-- Common-factor and USD exposure estimation.
-- Relative-value research.
-- Volatility normalisation and ranking.
-- Conflicting signal and shared-evidence detection.
+F. FOREX PAIR RELATIONSHIPS
+- Currency strength and common-currency exposure.
+- Rolling and regime-dependent pair correlations.
+- USD-factor and relative-value research across the configured pairs.
+- Cross-provider price comparison while retaining source identity.
 
 G. MULTI-HORIZON STRATEGY POOLS
 - Short-term specialists.
@@ -402,11 +393,11 @@ invented as defaults.
 
 Initial research experiments:
 R1. Comparable realised-volatility and transaction-cost comparison across
-    Forex majors and Gold.
+    the seven configured Forex major pairs.
 R2. Session and time-of-day behaviour by instrument and horizon.
 R3. Market-regime detection and regime-aware strategy selection.
 R4. Currency-strength-based pair selection.
-R5. Gold/Forex and common USD-factor relationships.
+R5. Forex common USD-factor, currency-strength and major-pair relationship research.
 R6. Specialist strategy competition versus fixed-strategy baselines.
 R7. Portfolio allocation and correlation-aware exposure.
 R8. Online adaptation versus static models, with overfitting controls.
@@ -445,7 +436,7 @@ Required in priority order:
 3. Instrument/contract specifications and trading calendars.
 4. Historical tick or quote data where short-term research requires it.
 5. Economic calendar and relevant macro series.
-6. Gold/USD and cross-market explanatory data.
+6. currency strength and major-pair relationship data.
 7. Order-book data only if later research justifies it.
 8. News feeds/classification only after reliable structured price research.
 
@@ -1411,3 +1402,59 @@ Local verification performed during package preparation:
 Apply:
   Extract the Build 0.4.0 overlay into D:\Project - S, then run
   scripts\apply-build-0.4.0.ps1 from PowerShell. Preserve .data and .env.
+
+======================================================================
+BUILD 0.5.0 — FOREX-ONLY SCOPE ALIGNMENT
+======================================================================
+
+Date: 30 December 2026
+Source baseline: GitHub main commit 9b9258950c4646ce83c94a7903dc90ae87b51376.
+
+Authoritative active scope:
+- Single private user.
+- International Forex only.
+- EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CAD, USD/CHF, NZD/USD.
+- Gold, India exchange segments, crypto, global equities, indices and all
+  other commodities are deferred until a later explicit scope decision.
+
+Build 0.5.0 source changes:
+- Instrument registry accepts only the seven Forex pairs.
+- Scan defaults, agent catalogue, demo generation, Data Hub selectors and
+  tests are Forex-only.
+- Legacy non-Forex bars/imports in `.data` are preserved, but hidden from
+  active market coverage and Data Hub catalogue/import-history views.
+- `/api/forex/currency-strength` and `/api/forex/pair-correlations` are the
+  documented Forex endpoints. Former `/api/cross-market/*` paths remain
+  hidden compatibility aliases.
+- Provider capability matrix added at
+  `data/providers/forex-provider-matrix.json`.
+
+Provider plan, not implementation claim:
+- Dukascopy is a candidate for historical bid/ask ticks and candles; actual
+  pair/date/resolution availability and reuse terms must be verified.
+- A selected MetaTrader 5 broker terminal is a candidate live feed. MT5 is
+  an integration interface, not a consolidated liquidity provider.
+- FRED and GDELT are macro/news candidates and are not connected.
+- Twelve Data is optional and is not the required production backbone.
+- No provider adapter is connected by this release.
+
+OTC Forex data rules:
+- Quotes, spread, liquidity and any market-book depth are source-specific.
+- Preserve provider/broker identity, event time, receive time, sequence and
+  raw payload. Never sum unrelated broker depth or label it global depth.
+- Missing quantities and unavailable historical depth remain unavailable.
+- Live and historical data adapters, tick archive, market-book capture,
+  provider failover and gap-fill remain future implementation work.
+
+Safety and execution:
+- Historical-paper mode remains OHLC-based and research-only.
+- Live-paper remains paused until a real feed is connected and validated.
+- Live-real execution remains disabled.
+- Any future execution route must first pass current Indian regulatory,
+  authorised-venue, broker eligibility, product, cost and risk checks.
+
+Data preservation:
+- `.data` and `.env` are not modified by the Build 0.5.0 updater.
+- Old non-Forex database records are retained for audit/history.
+- The synthetic demo dataset is a software fixture, never real market data.
+

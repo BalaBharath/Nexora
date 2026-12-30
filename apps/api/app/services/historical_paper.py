@@ -1,4 +1,4 @@
-"""Multi-market historical paper replay using stored OHLC bars only.
+"""Forex portfolio historical paper replay using stored OHLC bars only.
 
 This is a deterministic baseline simulator. It is not a live broker, order-book
 simulator, contract-aware margin engine, or evidence of future profitability.
@@ -137,7 +137,7 @@ def run_historical_paper(
     if start_bound > end_bound:
         raise ValueError("Start date must be on or before end date")
     if not symbols:
-        raise ValueError("Select at least one market")
+        raise ValueError("Select at least one Forex pair")
     if initial_capital <= 0:
         raise ValueError("Starting capital must be greater than zero")
     if not 0 < position_fraction <= 0.5:
@@ -214,7 +214,7 @@ def run_historical_paper(
         "position_fraction": float(position_fraction),
         "cost_bps_per_side": float(cost_bps_per_side),
         "slippage_bps_per_side": float(slippage_bps_per_side),
-        "capital_allocation": "Equal sub-account per selected market; unavailable market allocations remain in cash",
+        "capital_allocation": "Equal sub-account per selected Forex pair; unavailable pair allocations remain in cash",
         "detail_policy": "Trade-level order details are deliberately not returned by this summary endpoint",
         "limitations": [
             "OHLC bar replay only; no tick/order-book reconstruction",
@@ -244,7 +244,7 @@ def run_historical_paper(
                 total_cost_bps, config_json, result_json)
                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
-                summary["backtest_id"], summary["created_at"], "MULTI", timeframe,
+                summary["backtest_id"], summary["created_at"], "FOREX_PORTFOLIO", timeframe,
                 "historical_paper:" + strategy_id, start_bound, end_bound, trade_count,
                 summary["net_return_pct"], summary["max_drawdown_pct"],
                 winning_trades / trade_count if trade_count else 0.0,

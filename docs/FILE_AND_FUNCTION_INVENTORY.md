@@ -1,86 +1,87 @@
-# File and function inventory â€” build 0.3.0
+# File and function inventory — build 0.5.0
 
-- Final distributable ZIP file count (excluding runtime data/caches): **90** (88 project files + this inventory + the master TXT).
-- Python named function/method definitions: **116** (92 application, 24 tests/fixtures).
+- Final distributable ZIP file count (excluding runtime data/caches): **92** (90 project files + this inventory + the master TXT).
+- Python named function/method definitions: **121** (92 application, 24 tests/fixtures, 5 updater/tooling).
 - TypeScript/TSX named function/component definitions: **25**.
-- Total named function/method definitions: **141**. Anonymous inline JSX/event callbacks are not counted as named definitions.
+- Total named function/method definitions: **146**. Anonymous inline JSX/event callbacks are not counted as named definitions.
 
-The 84 project-file entries below are followed by the final two self-referential package entries:
+The 86 project-file entries below are followed by the final two self-referential package entries:
 
 ## File-by-file purpose
 
-- `.env.example` â€” Example local configuration keys; contains no credentials.
-- `.gitignore` â€” Excludes environments, runtime data, secrets, caches and build output from source control.
-- `README.md` â€” Project overview, Windows setup, run commands, demonstration workflow, data format and limits.
-- `apps/api/README.md` â€” Backend-specific run instruction and API docs address.
-- `apps/api/app/__init__.py` â€” Marks the API application package.
-- `apps/api/app/api/__init__.py` â€” Marks the API routes package.
-- `apps/api/app/api/routes.py` â€” HTTP endpoints for health, instruments, bars, CSV import, data catalogue/import history/quality/resampling, scan, events, paper, backtest, research and recovery.
-- `apps/api/app/core/__init__.py` â€” Marks the backend core package.
-- `apps/api/app/core/config.py` â€” Resolves project/runtime directories and local-only configuration; live trading is hard-disabled.
-- `apps/api/app/core/database.py` â€” SQLite schema, WAL connection context manager, transaction cleanup and schema initialisation.
-- `apps/api/app/domain/__init__.py` â€” Marks the backend domain package.
-- `apps/api/app/domain/instruments.py` â€” Research instrument registry and allowed timeframe-to-horizon mapping.
-- `apps/api/app/domain/schemas.py` â€” Pydantic request models and validation/normalisation for event, backtest, paper and research requests.
-- `apps/api/app/main.py` â€” Creates the FastAPI application, CORS policy, startup initialisation and root endpoint.
-- `apps/api/app/services/__init__.py` â€” Marks the backend services package.
-- `apps/api/app/services/agent_runtime.py` â€” Persists parent/child agent run records, runtime state, duration, outputs and failures.
-- `apps/api/app/services/agents.py` â€” Permanent agent hierarchy catalogue with honest implementation status.
-- `apps/api/app/services/backtester.py` â€” Runs the simple bar-based baseline backtest with cost assumptions and persists results.
-- `apps/api/app/services/cross_market.py` â€” Computes a basic currency-strength proxy and rolling pairwise return correlations.
-- `apps/api/app/services/event_store.py` â€” UTC clock, stable event de-duplication and event archive queries.
-- `apps/api/app/services/features.py` â€” EMA, RSI, RSI series, ATR and market-state summary calculations.
-- `apps/api/app/services/market_data.py` â€” Timestamp/CSV validation, immutable raw CSV archive, import batch registry, OHLC persistence and bar queries.
-- `apps/api/app/services/orchestrator.py` â€” Runs the market scan, records child-agent traces, candidate statuses, opportunity ranking and final decision.
-- `apps/api/app/services/paper.py` â€” Creates simulated paper fills, closes a paper position with latest hourly close and reads ledger state.
-- `apps/api/app/services/recovery.py` â€” Stores checkpoints/watermarks, reports archive status and returns read-only archived-event replay.
-- `apps/api/app/services/research.py` â€” Records research hypotheses and reads the experiment/model metadata registries.
-- `apps/api/app/services/risk.py` â€” Applies deterministic candidate eligibility rules and calculates abstract simulator quantity.
-- `apps/api/app/services/strategies.py` â€” Generates EMA-cross and RSI-extreme baseline candidates.
-- `apps/dashboard/index.html` â€” Browser entry document for the React dashboard.
-- `apps/dashboard/package.json` â€” Frontend dependency declarations and Vite dev/build scripts.
-- `apps/dashboard/package-lock.json` â€” Locked frontend dependency versions used for repeatable npm installs.
-- `apps/dashboard/src/App.tsx` â€” Dashboard navigation, overview, market monitor, Data Hub, agent tree, decision flow, candidate board, paper/risk, event and research forms.
-- `apps/dashboard/src/api.ts` â€” Typed fetch wrapper and JSON POST helper for the backend API.
-- `apps/dashboard/src/main.tsx` â€” Mounts the React application and global stylesheet.
-- `apps/dashboard/src/styles.css` â€” Base dark operations-console visual system, tables, status indicators and desktop layouts.
-- `apps/dashboard/src/responsive.css` â€” Breakpoint rules for tablet/mobile reflow, shrink-safe grids, wrapping and horizontally scrollable data tables.
-- `apps/dashboard/src/vite-env.d.ts` â€” Loads Vite client type declarations for import.meta.env and Vite runtime types.
-- `apps/dashboard/tsconfig.json` â€” Strict TypeScript compiler configuration for dashboard source.
-- `apps/dashboard/tsconfig.node.json` â€” TypeScript configuration for Vite tooling.
-- `apps/dashboard/vite.config.ts` â€” Configures React plugin and local Vite development/preview ports.
-- `data/demo/AUDUSD.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/demo/EURUSD.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/demo/GBPUSD.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/demo/NZDUSD.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/demo/README.txt` â€” Labels bundled CSV fixtures as synthetic and not suitable for strategy validation.
-- `data/demo/USDCAD.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/demo/USDCHF.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/demo/USDJPY.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/demo/XAUUSD.csv` â€” Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
-- `data/providers/README.md` â€” Defines requirements for future provider adapters; no provider is connected.
-- `docs/ARCHITECTURE.md` â€” Explains modular-monolith runtime, event flow, memory/recovery and research/execution separation.
-- `docs/DATA_FORMAT.md` â€” Documents OHLC CSV, event and checkpoint/watermark data contracts.
-- `docs/IMPLEMENTATION_STATUS.md` â€” Separates implemented, partial/prototype and not-implemented capabilities.
-- `docs/SAFETY_AND_LIMITS.md` â€” Documents paper-only operation, Indian venue/legal checks and simulator limitations.
-- `docs/UPDATE_AND_REPLACE.md` â€” User instructions for replacing source files while preserving .data and creating no backups.
-- `docs/RESPONSIVE_UI.md` â€” Documents dashboard breakpoints, reflow behaviour and responsive layout safeguards.
-- `pyproject.toml` â€” Python package metadata and pytest configuration.
-- `requirements.txt` â€” Python API, numerical processing, multipart import and test dependencies.
-- `research_lab/README.md` â€” Documents isolation and the metadata-only state of future autonomous research components.
-- `scripts/generate-demo-data.py` â€” Generates the deterministic synthetic OHLC fixture set for all eight research symbols.
-- `scripts/run-backend.ps1` â€” Runs the FastAPI/uvicorn API on loopback port 8000.
-- `scripts/run-dashboard.ps1` â€” Runs Vite dashboard on loopback port 5173.
-- `scripts/run-tests.ps1` â€” Runs pytest and the Vite/TypeScript production build.
-- `scripts/setup-windows.ps1` â€” Creates the Python virtual environment, checks Python 3.11+/Node 22.12+, and installs Python/npm dependencies.
-- `scripts/start-local.ps1` â€” Opens separate local backend/frontend PowerShell windows and launches the dashboard.
-- `scripts/update-handoff-0.2.1.ps1` â€” Updates the existing master handoff and file/function inventory for build 0.3.0.
-- `tests/conftest.py` â€” Project support file; see its parent directory documentation.
-- `tests/test_api.py` â€” Project support file; see its parent directory documentation.
-- `tests/test_backtester.py` â€” Project support file; see its parent directory documentation.
-- `tests/test_features.py` â€” Project support file; see its parent directory documentation.
-- `tests/test_market_data.py` â€” Project support file; see its parent directory documentation.
-- `tests/test_risk_and_events.py` â€” Project support file; see its parent directory documentation.
+- `.env.example` — Example local configuration keys; contains no credentials.
+- `.gitignore` — Excludes environments, runtime data, secrets, caches and build output from source control.
+- `README.md` — Project overview, Windows setup, run commands, demonstration workflow, data format and limits.
+- `apps/api/README.md` — Backend-specific run instruction and API docs address.
+- `apps/api/app/__init__.py` — Marks the API application package.
+- `apps/api/app/api/__init__.py` — Marks the API routes package.
+- `apps/api/app/api/routes.py` — HTTP endpoints for health, instruments, bars, CSV import, data catalogue/import history/quality/resampling, scan, events, paper, backtest, research and recovery.
+- `apps/api/app/core/__init__.py` — Marks the backend core package.
+- `apps/api/app/core/config.py` — Resolves project/runtime directories and local-only configuration; live trading is hard-disabled.
+- `apps/api/app/core/database.py` — SQLite schema, WAL connection context manager, transaction cleanup and schema initialisation.
+- `apps/api/app/domain/__init__.py` — Marks the backend domain package.
+- `apps/api/app/domain/instruments.py` — Seven-pair Forex research registry and allowed timeframe-to-horizon mapping.
+- `apps/api/app/domain/schemas.py` — Pydantic request models and validation/normalisation for event, backtest, paper and research requests.
+- `apps/api/app/main.py` — Creates the FastAPI application, CORS policy, startup initialisation and root endpoint.
+- `apps/api/app/services/__init__.py` — Marks the backend services package.
+- `apps/api/app/services/agent_runtime.py` — Persists parent/child agent run records, runtime state, duration, outputs and failures.
+- `apps/api/app/services/agents.py` — Forex-focused agent hierarchy catalogue with honest implementation status.
+- `apps/api/app/services/backtester.py` — Runs the simple bar-based baseline backtest with cost assumptions and persists results.
+- `apps/api/app/services/cross_market.py` — Legacy module name; computes Forex currency-strength proxy and rolling major-pair return correlations.
+- `apps/api/app/services/event_store.py` — UTC clock, stable event de-duplication and event archive queries.
+- `apps/api/app/services/features.py` — EMA, RSI, RSI series, ATR and market-state summary calculations.
+- `apps/api/app/services/market_data.py` — Timestamp/CSV validation, immutable raw CSV archive, Forex-only bar access/coverage and import provenance.
+- `apps/api/app/services/orchestrator.py` — Runs the market scan, records child-agent traces, candidate statuses, opportunity ranking and final decision.
+- `apps/api/app/services/paper.py` — Creates simulated paper fills, closes a paper position with latest hourly close and reads ledger state.
+- `apps/api/app/services/recovery.py` — Stores checkpoints/watermarks, reports archive status and returns read-only archived-event replay.
+- `apps/api/app/services/research.py` — Records research hypotheses and reads the experiment/model metadata registries.
+- `apps/api/app/services/risk.py` — Applies deterministic candidate eligibility rules and calculates abstract simulator quantity.
+- `apps/api/app/services/strategies.py` — Generates EMA-cross and RSI-extreme baseline candidates.
+- `apps/dashboard/index.html` — Browser entry document for the React dashboard.
+- `apps/dashboard/package.json` — Frontend dependency declarations and Vite dev/build scripts.
+- `apps/dashboard/package-lock.json` — Locked frontend dependency versions used for repeatable npm installs.
+- `apps/dashboard/src/App.tsx` — Forex-only single-page dashboard, major-pair market monitor, historical paper, agent tree, decision, risk, event and research views.
+- `apps/dashboard/src/api.ts` — Typed fetch wrapper and JSON POST helper for the backend API.
+- `apps/dashboard/src/main.tsx` — Mounts the React application and global stylesheet.
+- `apps/dashboard/src/styles.css` — Base dark operations-console visual system, tables, status indicators and desktop layouts.
+- `apps/dashboard/src/responsive.css` — Breakpoint rules for tablet/mobile reflow, shrink-safe grids, wrapping and horizontally scrollable data tables.
+- `apps/dashboard/src/vite-env.d.ts` — Loads Vite client type declarations for import.meta.env and Vite runtime types.
+- `apps/dashboard/tsconfig.json` — Strict TypeScript compiler configuration for dashboard source.
+- `apps/dashboard/tsconfig.node.json` — TypeScript configuration for Vite tooling.
+- `apps/dashboard/vite.config.ts` — Configures React plugin and local Vite development/preview ports.
+- `data/demo/AUDUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/EURUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/GBPUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/NZDUSD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/README.txt` — Labels bundled CSV fixtures as synthetic and not suitable for strategy validation.
+- `data/demo/USDCAD.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/USDCHF.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/demo/USDJPY.csv` — Synthetic hourly OHLC fixture file for the named research symbol; not real market data.
+- `data/providers/README.md` — Defines Forex-specific provider adapter requirements; no provider is connected.
+- `data/providers/forex-provider-matrix.json` — Machine-readable Forex provider roles, planned data types and connection states.
+- `docs/ARCHITECTURE.md` — Explains the Forex-only modular-monolith runtime, OTC source identity, data flow and research/execution separation.
+- `docs/FOREX_SCOPE_0.5.0.md` — Defines the active Forex universe, provider plan, OTC microstructure rules and release boundaries.
+- `docs/DATA_FORMAT.md` — Documents OHLC CSV, event and checkpoint/watermark data contracts.
+- `docs/IMPLEMENTATION_STATUS.md` — Separates implemented, partial/prototype and not-implemented capabilities.
+- `docs/SAFETY_AND_LIMITS.md` — Documents paper-only operation, Indian venue/legal checks and simulator limitations.
+- `docs/UPDATE_AND_REPLACE.md` — User instructions for replacing source files while preserving .data and creating no backups.
+- `docs/RESPONSIVE_UI.md` — Documents dashboard breakpoints, reflow behaviour and responsive layout safeguards.
+- `pyproject.toml` — Python package metadata and pytest configuration.
+- `requirements.txt` — Python API, numerical processing, multipart import and test dependencies.
+- `research_lab/README.md` — Documents isolation and the metadata-only state of future autonomous research components.
+- `scripts/generate-demo-data.py` — Generates the deterministic synthetic OHLC fixture set for all seven Forex research pairs.
+- `scripts/run-backend.ps1` — Runs the FastAPI/uvicorn API on loopback port 8000.
+- `scripts/run-dashboard.ps1` — Runs Vite dashboard on loopback port 5173.
+- `scripts/run-tests.ps1` — Runs pytest and the Vite/TypeScript production build.
+- `scripts/setup-windows.ps1` — Creates the Python virtual environment, checks Python 3.11+/Node 22.12+, and installs Python/npm dependencies.
+- `scripts/start-local.ps1` — Opens separate local backend/frontend PowerShell windows and launches the dashboard.
+- `scripts/update-handoff-0.2.1.ps1` — Updates the existing master handoff and file/function inventory for build 0.3.0.
+- `tests/conftest.py` — Project support file; see its parent directory documentation.
+- `tests/test_api.py` — Project support file; see its parent directory documentation.
+- `tests/test_backtester.py` — Project support file; see its parent directory documentation.
+- `tests/test_features.py` — Project support file; see its parent directory documentation.
+- `tests/test_market_data.py` — Project support file; see its parent directory documentation.
+- `tests/test_risk_and_events.py` — Project support file; see its parent directory documentation.
 
 - `docs/BUILD_REPAIR_0.1.2.md` — Documents the JSX syntax repair for the dashboard refresh button.
 - `docs/DASHBOARD_ICON_FIX.md` — Records the migration from Unicode navigation glyphs to inline SVG icons.
@@ -92,155 +93,155 @@ The 84 project-file entries below are followed by the final two self-referential
 - `tests/test_data_intelligence.py` — Tests archive catalogue, import provenance, weekday/weekend gap handling and safe timeframe derivation.
 - `scripts/apply-build-0.3.0.ps1` — Wires the Data Hub into the API/dashboard and updates the master handoff and function inventory.
 - `docs/DATA_INTELLIGENCE_0.3.0.md` — Documents data-quality semantics, endpoint contracts and resampling constraints.
-- `docs/FILE_AND_FUNCTION_INVENTORY.md` â€” This file; exact file/function counts and per-function purpose index.
-- `Everything about project/Everythign about Project.txt` â€” Authoritative user handoff, decisions, implementation status, update process and full inventory appendix.
+- `docs/FILE_AND_FUNCTION_INVENTORY.md` — This file; exact file/function counts and per-function purpose index.
+- `Everything about project/Everythign about Project.txt` — Authoritative user handoff, decisions, implementation status, update process and full inventory appendix.
 
 ## Python function-by-function reference
 
-### `apps/api/app/api/routes.py` â€” 29 named definition(s)
-- `def health()` (line 23) â€” Checks SQLite connectivity and returns the local-only runtime status.
-- `def overview()` (line 28) â€” Aggregates market coverage, archive counts, open paper positions and agent catalogue.
-- `def instruments()` (line 35) â€” Returns the eight research instruments and permitted timeframe mapping.
-- `def coverage()` (line 38) â€” Returns the number and date range of imported bars by symbol/timeframe.
-- `def bars(symbol: str, timeframe: str='1h', limit: int=500)` (line 41) â€” Returns selected OHLC bars plus the computed feature summary.
-- `async def import_csv(symbol: str, timeframe: str='1h', file: UploadFile=File(...))` (line 47) â€” Validates and archives the uploaded CSV, then records normalised bars.
-- `def scan(timeframe: str='1h', estimated_cost_bps: float=4.0)` (line 54) â€” Runs a scan across the configured research universe; it never submits orders.
-- `def opportunities(limit: int=100)` (line 60) â€” Returns the most recent stored candidates and their payloads.
-- `def decisions(limit: int=100)` (line 63) â€” Returns the audit decision records produced by scan runs.
-- `def agents()` (line 66) â€” Returns the design-time agent/module catalogue and truthful status labels.
-- `def agent_runs(limit: int=100)` (line 69) â€” Returns real parent/child runtime execution records and outputs/errors.
-- `def create_event(request: EventCreate)` (line 72) â€” Validates and stores a manually supplied news/macro/market/system event.
-- `def events(limit: int=100, event_type: str | None=None)` (line 77) â€” Queries the permanent event/observation archive.
-- `def backtest(request: BacktestRequest)` (line 80) â€” Validates a backtest request and runs the selected baseline simulation.
-- `def backtests(limit: int=50)` (line 85) â€” Returns persisted baseline backtest summaries.
-- `def paper_order(request: PaperOrderRequest)` (line 88) â€” Creates a simulated fill for an existing eligible candidate.
-- `def close_position(position_id: str)` (line 93) â€” Closes an open paper position using the latest stored 1h bar close.
-- `def paper_state()` (line 98) â€” Returns the most recent simulated orders and positions.
-- `def new_experiment(request: ResearchExperimentCreate)` (line 101) â€” Stores a proposed research hypothesis without training or promotion.
-- `def experiments()` (line 104) â€” Lists stored research experiment metadata.
-- `def models()` (line 107) â€” Lists model registry metadata; this build does not train/register an ML model.
-- `def strength(timeframe: str='1h')` (line 110) â€” Returns a simple cross-pair currency-strength proxy for a timeframe.
-- `def correlations(timeframe: str='1h')` (line 113) â€” Computes pairwise correlations of aligned-by-tail close-to-close returns (prototype).
-- `def recovery()` (line 116) â€” Returns archive counts, stream watermarks and checkpoint metadata.
-- `def checkpoint(component: str='orchestrator')` (line 119) â€” Stores a small local checkpoint marker for the named component.
-- `def watermark(stream_id: str, last_event_time: str, last_sequence: str | None=None)` (line 123) â€” Creates/updates the saved event-time and sequence watermark for a stream.
-- `def replay(limit: int=500)` (line 126) â€” Returns stored events in read-only replay mode without placing orders.
-- `def metrics()` (line 129) â€” Returns process ID, data directory, disk capacity and GPU/live flags.
-- `def load_demo()` (line 135) â€” Imports the eight bundled synthetic demo CSVs into the local archive.
+### `apps/api/app/api/routes.py` — 29 named definition(s)
+- `def health()` (line 23) — Checks SQLite connectivity and returns the local-only runtime status.
+- `def overview()` (line 28) — Aggregates market coverage, archive counts, open paper positions and agent catalogue.
+- `def instruments()` (line 35) — Returns the eight Forex research pairs and permitted timeframe mapping.
+- `def coverage()` (line 38) — Returns the number and date range of imported bars by symbol/timeframe.
+- `def bars(symbol: str, timeframe: str='1h', limit: int=500)` (line 41) — Returns selected OHLC bars plus the computed feature summary.
+- `async def import_csv(symbol: str, timeframe: str='1h', file: UploadFile=File(...))` (line 47) — Validates and archives the uploaded CSV, then records normalised bars.
+- `def scan(timeframe: str='1h', estimated_cost_bps: float=4.0)` (line 54) — Runs a scan across the configured research universe; it never submits orders.
+- `def opportunities(limit: int=100)` (line 60) — Returns the most recent stored candidates and their payloads.
+- `def decisions(limit: int=100)` (line 63) — Returns the audit decision records produced by scan runs.
+- `def agents()` (line 66) — Returns the design-time agent/module catalogue and truthful status labels.
+- `def agent_runs(limit: int=100)` (line 69) — Returns real parent/child runtime execution records and outputs/errors.
+- `def create_event(request: EventCreate)` (line 72) — Validates and stores a manually supplied news/macro/market/system event.
+- `def events(limit: int=100, event_type: str | None=None)` (line 77) — Queries the permanent event/observation archive.
+- `def backtest(request: BacktestRequest)` (line 80) — Validates a backtest request and runs the selected baseline simulation.
+- `def backtests(limit: int=50)` (line 85) — Returns persisted baseline backtest summaries.
+- `def paper_order(request: PaperOrderRequest)` (line 88) — Creates a simulated fill for an existing eligible candidate.
+- `def close_position(position_id: str)` (line 93) — Closes an open paper position using the latest stored 1h bar close.
+- `def paper_state()` (line 98) — Returns the most recent simulated orders and positions.
+- `def new_experiment(request: ResearchExperimentCreate)` (line 101) — Stores a proposed research hypothesis without training or promotion.
+- `def experiments()` (line 104) — Lists stored research experiment metadata.
+- `def models()` (line 107) — Lists model registry metadata; this build does not train/register an ML model.
+- `def strength(timeframe: str='1h')` (line 110) — Returns a simple cross-pair currency-strength proxy for a timeframe.
+- `def correlations(timeframe: str='1h')` (line 113) — Computes pairwise correlations of aligned-by-tail close-to-close returns (prototype).
+- `def recovery()` (line 116) — Returns archive counts, stream watermarks and checkpoint metadata.
+- `def checkpoint(component: str='orchestrator')` (line 119) — Stores a small local checkpoint marker for the named component.
+- `def watermark(stream_id: str, last_event_time: str, last_sequence: str | None=None)` (line 123) — Creates/updates the saved event-time and sequence watermark for a stream.
+- `def replay(limit: int=500)` (line 126) — Returns stored events in read-only replay mode without placing orders.
+- `def metrics()` (line 129) — Returns process ID, data directory, disk capacity and GPU/live flags.
+- `def load_demo()` (line 135) — Imports the eight bundled synthetic demo CSVs into the local archive.
 
 - `def data_catalogue()` (near line 131) — Returns stored symbol/timeframe datasets, bar ranges, source counts and import counts.
 - `def data_imports(limit: int = 50)` (near line 134) — Lists recent import-batch provenance records with a bounded result limit.
 - `def data_quality(symbol: str, timeframe: str = '1h')` (near line 138) — Returns read-only OHLC integrity, off-grid and potential-gap diagnostics.
 - `def resample_data(symbol: str, source_timeframe: str, target_timeframe: str)` (near line 144) — Creates complete, UTC-aligned derived intraday bars without mixing an existing target dataset.
-### `apps/api/app/core/database.py` â€” 2 named definition(s)
-- `def db_session()` (line 84) â€” Opens a SQLite WAL connection and commits/rolls back/closes it safely.
-- `def init_db()` (line 99) â€” Creates the SQLite schema and required indexes if absent.
+### `apps/api/app/core/database.py` — 2 named definition(s)
+- `def db_session()` (line 84) — Opens a SQLite WAL connection and commits/rolls back/closes it safely.
+- `def init_db()` (line 99) — Creates the SQLite schema and required indexes if absent.
 
-### `apps/api/app/domain/instruments.py` â€” 3 named definition(s)
-- `def get_instruments()` (line 13) â€” Returns a copy of the configured research instrument list.
-- `def get_instrument(symbol: str)` (line 16) â€” Looks up a research instrument by normalised symbol.
-- `def validate_timeframe(timeframe: str)` (line 20) â€” Maps an allowed timeframe to its horizon or raises an error.
+### `apps/api/app/domain/instruments.py` — 3 named definition(s)
+- `def get_instruments()` (line 13) — Returns a copy of the configured Forex research pair list.
+- `def get_instrument(symbol: str)` (line 16) — Looks up a Forex research pair by normalised symbol.
+- `def validate_timeframe(timeframe: str)` (line 20) — Maps an allowed timeframe to its horizon or raises an error.
 
-### `apps/api/app/domain/schemas.py` â€” 2 named definition(s)
-- `def normalise_event_time(cls, value)` (line 16) â€” Parses an event timestamp and converts it to UTC ISO-8601.
-- `def normalise_symbol(cls, v)` (line 31) â€” Uppercases and strips slash characters in a backtest symbol.
+### `apps/api/app/domain/schemas.py` — 2 named definition(s)
+- `def normalise_event_time(cls, value)` (line 16) — Parses an event timestamp and converts it to UTC ISO-8601.
+- `def normalise_symbol(cls, v)` (line 31) — Uppercases and strips slash characters in a backtest symbol.
 
-### `apps/api/app/main.py` â€” 2 named definition(s)
-- `async def lifespan(app: FastAPI)` (line 9) â€” Initialises the database during API startup and yields application lifetime.
-- `def root()` (line 18) â€” Returns the service name, API docs path and current execution mode.
+### `apps/api/app/main.py` — 2 named definition(s)
+- `async def lifespan(app: FastAPI)` (line 9) — Initialises the database during API startup and yields application lifetime.
+- `def root()` (line 18) — Returns the service name, API docs path and current execution mode.
 
-### `apps/api/app/services/agent_runtime.py` â€” 4 named definition(s)
-- `def start_agent_run(agent_id, parent_run_id=None, input_payload=None)` (line 6) â€” Creates a RUNNING parent/child agent execution record with input data.
-- `def finish_agent_run(run_id, output_payload=None, status='SUCCEEDED')` (line 12) â€” Marks a run complete and stores output, status, finish time and duration.
-- `def fail_agent_run(run_id, error)` (line 23) â€” Marks a run FAILED and records the error plus execution duration.
-- `def list_agent_runs(limit=100)` (line 33) â€” Returns recent execution records with parsed input/output JSON.
+### `apps/api/app/services/agent_runtime.py` — 4 named definition(s)
+- `def start_agent_run(agent_id, parent_run_id=None, input_payload=None)` (line 6) — Creates a RUNNING parent/child agent execution record with input data.
+- `def finish_agent_run(run_id, output_payload=None, status='SUCCEEDED')` (line 12) — Marks a run complete and stores output, status, finish time and duration.
+- `def fail_agent_run(run_id, error)` (line 23) — Marks a run FAILED and records the error plus execution duration.
+- `def list_agent_runs(limit=100)` (line 33) — Returns recent execution records with parsed input/output JSON.
 
-### `apps/api/app/services/agents.py` â€” 1 named definition(s)
-- `def get_agent_catalogue()` (line 26) â€” Returns the static module hierarchy and implemented/partial/future status.
+### `apps/api/app/services/agents.py` — 1 named definition(s)
+- `def get_agent_catalogue()` (line 26) — Returns the static module hierarchy and implemented/partial/future status.
 
-### `apps/api/app/services/backtester.py` â€” 2 named definition(s)
-- `def run_backtest(symbol, timeframe, strategy_id, initial_equity=10000, cost_bps_per_side=2.0, slippage_bps_per_side=1.0, position_fraction=0.1)` (line 8) â€” Runs EMA/RSI bar-close research simulation with configured costs and stores metrics/trades.
-- `def list_backtests(limit=50)` (line 45) â€” Lists saved backtest result summaries.
+### `apps/api/app/services/backtester.py` — 2 named definition(s)
+- `def run_backtest(symbol, timeframe, strategy_id, initial_equity=10000, cost_bps_per_side=2.0, slippage_bps_per_side=1.0, position_fraction=0.1)` (line 8) — Runs EMA/RSI bar-close research simulation with configured costs and stores metrics/trades.
+- `def list_backtests(limit=50)` (line 45) — Lists saved backtest result summaries.
 
-### `apps/api/app/services/cross_market.py` â€” 2 named definition(s)
-- `def currency_strength(timeframe='1h', limit=100)` (line 4) â€” Aggregates each pair return into base and quote currency contribution scores.
-- `def rolling_pair_correlations(timeframe='1h', limit=200)` (line 13) â€” Calculates pairwise correlations from recent return vectors where data exists.
+### `apps/api/app/services/cross_market.py` — 2 named definition(s)
+- `def currency_strength(timeframe='1h', limit=100)` (line 4) — Aggregates each pair return into base and quote currency contribution scores.
+- `def rolling_pair_correlations(timeframe='1h', limit=200)` (line 13) — Calculates pairwise correlations from recent return vectors where data exists.
 
-### `apps/api/app/services/event_store.py` â€” 3 named definition(s)
-- `def utc_now()` (line 5) â€” Returns the current UTC timestamp in ISO-8601 format.
-- `def record_event(event_type: str, event_time: str, source: str, payload: dict, symbol: str | None=None, severity: str='INFO', event_key: str | None=None)` (line 7) â€” Hashes or uses a supplied event key, inserts once and reports de-duplication.
-- `def list_events(limit=100, event_type=None)` (line 20) â€” Reads newest archived events and parses their JSON payloads.
+### `apps/api/app/services/event_store.py` — 3 named definition(s)
+- `def utc_now()` (line 5) — Returns the current UTC timestamp in ISO-8601 format.
+- `def record_event(event_type: str, event_time: str, source: str, payload: dict, symbol: str | None=None, severity: str='INFO', event_key: str | None=None)` (line 7) — Hashes or uses a supplied event key, inserts once and reports de-duplication.
+- `def list_events(limit=100, event_type=None)` (line 20) — Reads newest archived events and parses their JSON payloads.
 
-### `apps/api/app/services/features.py` â€” 5 named definition(s)
-- `def ema(values, period)` (line 3) â€” Computes an exponential moving average series for a positive period.
-- `def rsi(values, period=14)` (line 10) â€” Computes the final Wilder-style relative-strength index value.
-- `def atr(bars, period=14)` (line 23) â€” Computes a Wilder-smoothed average true range value.
-- `def summarize(bars)` (line 32) â€” Builds a compact market-state summary from OHLC bars and indicators.
-- `def rsi_series(values, period=14)` (line 43) â€” Computes RSI at each index in linear time, returning None during warm-up.
+### `apps/api/app/services/features.py` — 5 named definition(s)
+- `def ema(values, period)` (line 3) — Computes an exponential moving average series for a positive period.
+- `def rsi(values, period=14)` (line 10) — Computes the final Wilder-style relative-strength index value.
+- `def atr(bars, period=14)` (line 23) — Computes a Wilder-smoothed average true range value.
+- `def summarize(bars)` (line 32) — Builds a compact market-state summary from OHLC bars and indicators.
+- `def rsi_series(values, period=14)` (line 43) — Computes RSI at each index in linear time, returning None during warm-up.
 
-### `apps/api/app/services/market_data.py` â€” 4 named definition(s)
-- `def parse_timestamp(value: str)` (line 10) â€” Parses an ISO timestamp and normalises it to UTC; naive values are treated as UTC.
-- `def import_csv_bytes(content: bytes, symbol: str, timeframe: str, source='csv_upload')` (line 16) â€” Validates the complete CSV, saves an immutable raw copy, records import metadata and inserts unique bars.
-- `def get_bars(symbol: str, timeframe: str, limit=1000)` (line 58) â€” Returns chronological OHLC records for a symbol/timeframe within the row limit.
-- `def market_coverage()` (line 64) â€” Aggregates imported bar counts and coverage timestamps.
+### `apps/api/app/services/market_data.py` — 4 named definition(s)
+- `def parse_timestamp(value: str)` (line 10) — Parses an ISO timestamp and normalises it to UTC; naive values are treated as UTC.
+- `def import_csv_bytes(content: bytes, symbol: str, timeframe: str, source='csv_upload')` (line 16) — Validates the complete CSV, saves an immutable raw copy, records import metadata and inserts unique bars.
+- `def get_bars(symbol: str, timeframe: str, limit=1000)` (line 58) — Returns chronological OHLC records for a symbol/timeframe within the row limit.
+- `def market_coverage()` (line 64) — Aggregates imported bar counts and coverage timestamps.
 
-### `apps/api/app/services/orchestrator.py` â€” 3 named definition(s)
-- `def run_scan(symbols=None, timeframe='1h', estimated_cost_bps=4.0)` (line 11) â€” Runs data, feature, baseline strategy, risk and ranking modules; records observations and no-trade decisions.
-- `def list_decisions(limit=100)` (line 62) â€” Lists recent decisions for the dashboard audit view.
-- `def list_opportunities(limit=100)` (line 66) â€” Lists recent opportunities and parses their stored payloads.
+### `apps/api/app/services/orchestrator.py` — 3 named definition(s)
+- `def run_scan(symbols=None, timeframe='1h', estimated_cost_bps=4.0)` (line 11) — Runs data, feature, baseline strategy, risk and ranking modules; records observations and no-trade decisions.
+- `def list_decisions(limit=100)` (line 62) — Lists recent decisions for the dashboard audit view.
+- `def list_opportunities(limit=100)` (line 66) — Lists recent opportunities and parses their stored payloads.
 
-### `apps/api/app/services/paper.py` â€” 3 named definition(s)
-- `def create_paper_order(candidate_id, quantity)` (line 7) â€” Checks candidate eligibility/limits then saves an abstract immediate simulated fill and position.
-- `def close_paper_position(position_id)` (line 23) â€” Uses the latest available 1h close to record a simulated position close and abstract P&L.
-- `def list_paper_state()` (line 35) â€” Returns recent paper positions and orders.
+### `apps/api/app/services/paper.py` — 3 named definition(s)
+- `def create_paper_order(candidate_id, quantity)` (line 7) — Checks candidate eligibility/limits then saves an abstract immediate simulated fill and position.
+- `def close_paper_position(position_id)` (line 23) — Uses the latest available 1h close to record a simulated position close and abstract P&L.
+- `def list_paper_state()` (line 35) — Returns recent paper positions and orders.
 
-### `apps/api/app/services/recovery.py` â€” 4 named definition(s)
-- `def save_checkpoint(component, state, data_watermark=None, code_version='0.1.0')` (line 6) â€” Stores component state, code version and optional data watermark.
-- `def set_watermark(stream_id, last_event_time, last_sequence=None)` (line 11) â€” Upserts the last event-time/sequence position for a data stream.
-- `def recovery_status()` (line 15) â€” Returns watermarks, checkpoints, data counts and explicit provider-gap-fill status.
-- `def replay_events(limit=500)` (line 22) â€” Returns a read-only collection of archived events; never executes trades.
+### `apps/api/app/services/recovery.py` — 4 named definition(s)
+- `def save_checkpoint(component, state, data_watermark=None, code_version='0.1.0')` (line 6) — Stores component state, code version and optional data watermark.
+- `def set_watermark(stream_id, last_event_time, last_sequence=None)` (line 11) — Upserts the last event-time/sequence position for a data stream.
+- `def recovery_status()` (line 15) — Returns watermarks, checkpoints, data counts and explicit provider-gap-fill status.
+- `def replay_events(limit=500)` (line 22) — Returns a read-only collection of archived events; never executes trades.
 
-### `apps/api/app/services/research.py` â€” 3 named definition(s)
-- `def create_experiment(name, hypothesis, notes='')` (line 6) â€” Stores a PROPOSED research hypothesis and notes.
-- `def list_experiments()` (line 11) â€” Returns stored experiment records with parsed metrics.
-- `def list_models()` (line 15) â€” Returns registered model metadata with parsed metrics.
+### `apps/api/app/services/research.py` — 3 named definition(s)
+- `def create_experiment(name, hypothesis, notes='')` (line 6) — Stores a PROPOSED research hypothesis and notes.
+- `def list_experiments()` (line 11) — Returns stored experiment records with parsed metrics.
+- `def list_models()` (line 15) — Returns registered model metadata with parsed metrics.
 
-### `apps/api/app/services/risk.py` â€” 2 named definition(s)
-- `def evaluate_candidate(candidate, policy=None, open_positions=0)` (line 3) â€” Applies deterministic net-edge, confidence, entry and open-position hard gates.
-- `def calculate_quantity(equity, entry_price, position_fraction=0.1)` (line 11) â€” Returns a clamped abstract notional quantity for simulator use only.
+### `apps/api/app/services/risk.py` — 2 named definition(s)
+- `def evaluate_candidate(candidate, policy=None, open_positions=0)` (line 3) — Applies deterministic net-edge, confidence, entry and open-position hard gates.
+- `def calculate_quantity(equity, entry_price, position_fraction=0.1)` (line 11) — Returns a clamped abstract notional quantity for simulator use only.
 
-### `apps/api/app/services/strategies.py` â€” 2 named definition(s)
-- `def generate_candidates(symbol, timeframe, bars, estimated_cost_bps=4.0)` (line 9) â€” Creates EMA-cross and RSI-extreme research candidates from available bars.
-- `def _candidate(symbol, timeframe, strategy, direction, price, gross, cost, confidence)` (line 27) â€” Builds the candidate record including symbol, direction, levels, costs and edge estimate.
+### `apps/api/app/services/strategies.py` — 2 named definition(s)
+- `def generate_candidates(symbol, timeframe, bars, estimated_cost_bps=4.0)` (line 9) — Creates EMA-cross and RSI-extreme research candidates from available bars.
+- `def _candidate(symbol, timeframe, strategy, direction, price, gross, cost, confidence)` (line 27) — Builds the candidate record including symbol, direction, levels, costs and edge estimate.
 
-### `tests/conftest.py` â€” 1 named definition(s)
-- `def client(tmp_path, monkeypatch)` (line 10) â€” Pytest fixture that creates a temporary SQLite DB and yields a FastAPI TestClient.
+### `tests/conftest.py` — 1 named definition(s)
+- `def client(tmp_path, monkeypatch)` (line 10) — Pytest fixture that creates a temporary SQLite DB and yields a FastAPI TestClient.
 
-### `tests/test_api.py` â€” 4 named definition(s)
-- `def test_health_and_registry(client)` (line 1) â€” Checks health is paper-only and the research instrument registry contains eight symbols.
-- `def test_event_api_archives_manual_event(client)` (line 6) â€” Checks manual macro event submission and retrieval.
-- `def test_demo_load_endpoint(client)` (line 11) â€” Checks bundled synthetic demo CSVs can be imported through the API.
-- `def test_scan_archives_observations_without_orders(client)` (line 18) â€” Checks scan creates decision/agent trace and archived observations without orders.
+### `tests/test_api.py` — 4 named definition(s)
+- `def test_health_and_registry(client)` (line 1) — Checks health is paper-only and the Forex research pair Forex registry contains seven pairs.
+- `def test_event_api_archives_manual_event(client)` (line 6) — Checks manual macro event submission and retrieval.
+- `def test_demo_load_endpoint(client)` (line 11) — Checks bundled synthetic demo CSVs can be imported through the API.
+- `def test_scan_archives_observations_without_orders(client)` (line 18) — Checks scan creates decision/agent trace and archived observations without orders.
 
-### `tests/test_backtester.py` â€” 1 named definition(s)
-- `def test_backtest_runs_and_persists(client)` (line 4) â€” Loads deterministic in-test bars, runs the backtester and checks summary fields.
+### `tests/test_backtester.py` — 1 named definition(s)
+- `def test_backtest_runs_and_persists(client)` (line 4) — Loads deterministic in-test bars, runs the backtester and checks summary fields.
 
-### `tests/test_features.py` â€” 5 named definition(s)
-- `def bars(values)` (line 3) â€” Returns selected OHLC bars plus the computed feature summary.
-- `def test_ema_tracks_values()` (line 5) â€” Checks EMA output length and response direction for an increasing series.
-- `def test_rsi_uptrend_is_100()` (line 9) â€” Checks RSI returns 100 for a one-way increasing sequence.
-- `def test_atr_positive()` (line 11) â€” Checks ATR remains positive for a varying price series.
-- `def test_summarize_warming_up()` (line 13) â€” Checks short history is labelled WARMING_UP.
+### `tests/test_features.py` — 5 named definition(s)
+- `def bars(values)` (line 3) — Returns selected OHLC bars plus the computed feature summary.
+- `def test_ema_tracks_values()` (line 5) — Checks EMA output length and response direction for an increasing series.
+- `def test_rsi_uptrend_is_100()` (line 9) — Checks RSI returns 100 for a one-way increasing sequence.
+- `def test_atr_positive()` (line 11) — Checks ATR remains positive for a varying price series.
+- `def test_summarize_warming_up()` (line 13) — Checks short history is labelled WARMING_UP.
 
-### `tests/test_market_data.py` â€” 4 named definition(s)
-- `def csv_data()` (line 5) â€” See the implementation and surrounding service documentation for this helper.
-- `def test_import_bars_and_deduplicates(client)` (line 13) â€” Checks validated CSV insert, immutable raw archive and duplicate suppression.
-- `def test_rejects_unknown_symbol()` (line 22) â€” Checks non-registry symbols are refused by the importer.
-- `def test_invalid_ohlc_rejected()` (line 25) â€” Checks malformed high/low relationships are rejected before persistence.
+### `tests/test_market_data.py` — 4 named definition(s)
+- `def csv_data()` (line 5) — See the implementation and surrounding service documentation for this helper.
+- `def test_import_bars_and_deduplicates(client)` (line 13) — Checks validated CSV insert, immutable raw archive and duplicate suppression.
+- `def test_rejects_unknown_symbol()` (line 22) — Checks non-registry symbols are refused by the importer.
+- `def test_invalid_ohlc_rejected()` (line 25) — Checks malformed high/low relationships are rejected before persistence.
 
-### `tests/test_risk_and_events.py` â€” 2 named definition(s)
-- `def test_risk_vetoes_cost_negative_edge()` (line 4) â€” Checks the risk governor rejects a candidate with negative net edge.
-- `def test_event_store_deduplicates(client)` (line 8) â€” Checks a stable event key stores only one copy of the event.
+### `tests/test_risk_and_events.py` — 2 named definition(s)
+- `def test_risk_vetoes_cost_negative_edge()` (line 4) — Checks the risk governor rejects a candidate with negative net edge.
+- `def test_event_store_deduplicates(client)` (line 8) — Checks a stable event key stores only one copy of the event.
 
 ### `tests/test_data_intelligence.py` — 7 named definition(s)
 - `def bars_csv(timestamps, base=1.1000)` — Builds deterministic, valid OHLC test rows.
@@ -252,34 +253,34 @@ The 84 project-file entries below are followed by the final two self-referential
 - `def test_resample_normalizes_offset_aware_timestamps(client)` — Checks offset-aware source timestamps are converted to UTC before target-bucket alignment.
 ## TypeScript / TSX function-by-function reference
 
-### `apps/dashboard/src/App.tsx` â€” 18 named definition(s)
-- `fmt` â€” Formats numeric dashboard values with a requested maximum number of decimal places.
-- `Pill` â€” Renders a status label using a state-specific colour treatment.
-- `Metric` â€” Renders one KPI value, label and optional supporting line.
-- `Empty` â€” Renders a consistent empty-state prompt for data views.
-- `App` â€” Owns dashboard state, loads API data, handles actions and renders the ten dashboard pages.
-- `refresh` â€” Fetches overview, agents/runs, opportunities, decisions, events, paper, research, backtests and system status.
-- `act` â€” Runs one API action, handles busy/error/toast state and refreshes all dashboard data.
-- `loadDemo` â€” Requests import of the bundled synthetic demo datasets.
-- `runScan` â€” Starts a multi-instrument scan at the selected timeframe and cost assumption.
-- `upload` â€” Submits a selected OHLC CSV file to the validated import endpoint.
-- `submitEvent` â€” Saves a manually entered event/news/macro record.
-- `submitExperiment` â€” Records a research hypothesis in the experiment register.
-- `runBt` â€” Submits selected symbol/timeframe/baseline and cost assumptions to the backtester.
-- `createPaper` â€” Sends the chosen eligible candidate and abstract quantity to the paper broker.
-- `renderPage` â€” Selects and builds the JSX view for the currently active workspace section.
-- `Header` â€” Renders a consistent page title and subtitle block.
-- `MarketRow` â€” Loads and displays one instrument/timeframe feature summary.
-- `PaperTable` â€” Displays paper position rows and a consistent empty state.
+### `apps/dashboard/src/App.tsx` — 18 named definition(s)
+- `fmt` — Formats numeric dashboard values with a requested maximum number of decimal places.
+- `Pill` — Renders a status label using a state-specific colour treatment.
+- `Metric` — Renders one KPI value, label and optional supporting line.
+- `Empty` — Renders a consistent empty-state prompt for data views.
+- `App` — Owns dashboard state, loads API data, handles actions and renders the ten dashboard pages.
+- `refresh` — Fetches overview, agents/runs, opportunities, decisions, events, paper, research, backtests and system status.
+- `act` — Runs one API action, handles busy/error/toast state and refreshes all dashboard data.
+- `loadDemo` — Requests import of the bundled synthetic demo datasets.
+- `runScan` — Starts a multi-instrument scan at the selected timeframe and cost assumption.
+- `upload` — Submits a selected OHLC CSV file to the validated import endpoint.
+- `submitEvent` — Saves a manually entered event/news/macro record.
+- `submitExperiment` — Records a research hypothesis in the experiment register.
+- `runBt` — Submits selected symbol/timeframe/baseline and cost assumptions to the backtester.
+- `createPaper` — Sends the chosen eligible candidate and abstract quantity to the paper broker.
+- `renderPage` — Selects and builds the JSX view for the currently active workspace section.
+- `Header` — Renders a consistent page title and subtitle block.
+- `MarketRow` — Loads and displays one instrument/timeframe feature summary.
+- `PaperTable` — Displays paper position rows and a consistent empty state.
 
 ### `apps/dashboard/src/DataHub.tsx` — 4 named definition(s)
 - `DataHub` — Renders the data archive, quality and provenance workspace.
 - `loadData` — Loads the stored dataset catalogue and recent CSV import batches.
 - `inspectQuality` — Requests a read-only quality report for the selected symbol/timeframe.
 - `resample` — Requests conservative intraday aggregation and refreshes the displayed catalogue/report.
-### `apps/dashboard/src/api.ts` â€” 2 named definition(s)
-- `api` â€” Performs typed fetch requests, parses JSON and raises readable API errors.
-- `post` â€” Serialises a JSON body and sends a POST request through the API helper.
+### `apps/dashboard/src/api.ts` — 2 named definition(s)
+- `api` — Performs typed fetch requests, parses JSON and raises readable API errors.
+- `post` — Serialises a JSON body and sends a POST request through the API helper.
 
 ## Function-counting rule
 
@@ -289,15 +290,30 @@ Counts include Python function/method definitions found by Python AST, including
 
 ## Build 0.4.0 additions and replacements
 
-- `apps/dashboard/src/App.tsx` â€” replaces the persistent-sidebar dashboard with the single-page shell, modal menu, three execution modes, read-only Intelligence view and Historical Paper controls/results.
-- `apps/dashboard/src/main.tsx` â€” loads the new single-page visual layer after the existing style sheets.
-- `apps/dashboard/src/single-page.css` â€” responsive single-page header, mode selector, modal navigation, historical-paper controls, aggregate result cards and observer layouts.
-- `apps/api/app/domain/schemas.py` â€” adds `HistoricalPaperRequest` validation and symbol normalization.
-- `apps/api/app/api/routes.py` â€” adds POST `/historical-paper/run` and GET `/historical-paper/runs`.
-- `apps/api/app/services/historical_paper.py` â€” `_utc_bound` parses inclusive UTC date bounds; `_signal` computes the selected baseline signal from the prior completed bar; `_simulate_symbol` replays one symbol with abstract capital and estimated costs; `run_historical_paper` coordinates multi-symbol replay, aggregates results and persists a summary; `list_historical_paper_runs` returns saved summaries without order details.
-- `tests/test_historical_paper.py` â€” checks insufficient-data rejection, date-window historical replay, summary-only response and saved run history.
-- `scripts/apply-build-0.4.0.ps1` â€” safely updates the master TXT version/status and this inventory after the overlay is extracted.
+- `apps/dashboard/src/App.tsx` — replaces the persistent-sidebar dashboard with the single-page shell, modal menu, three execution modes, read-only Intelligence view and Historical Paper controls/results.
+- `apps/dashboard/src/main.tsx` — loads the new single-page visual layer after the existing style sheets.
+- `apps/dashboard/src/single-page.css` — responsive single-page header, mode selector, modal navigation, historical-paper controls, aggregate result cards and observer layouts.
+- `apps/api/app/domain/schemas.py` — adds `HistoricalPaperRequest` validation and symbol normalization.
+- `apps/api/app/api/routes.py` — adds POST `/historical-paper/run` and GET `/historical-paper/runs`.
+- `apps/api/app/services/historical_paper.py` — `_utc_bound` parses inclusive UTC date bounds; `_signal` computes the selected baseline signal from the prior completed bar; `_simulate_symbol` replays one symbol with abstract capital and estimated costs; `run_historical_paper` coordinates multi-symbol replay, aggregates results and persists a summary; `list_historical_paper_runs` returns saved summaries without order details.
+- `tests/test_historical_paper.py` — checks insufficient-data rejection, date-window historical replay, summary-only response and saved run history.
+- `scripts/apply-build-0.4.0.ps1` — safely updates the master TXT version/status and this inventory after the overlay is extracted.
 
 New named Python definitions: `HistoricalPaperRequest.normalise_symbols`, `historical_paper`, `historical_paper_runs`, `_utc_bound`, `_signal`, `_simulate_symbol`, `run_historical_paper`, `list_historical_paper_runs`, `test_historical_paper_requires_archived_data`, `test_historical_paper_returns_summary_not_order_list`.
 
 Updated `App.tsx` named definitions: `Icon`, `Status`, `PageHeading`, `Metric`, `Empty`, `App`, `refresh`, `closeOnEscape`, `notify`, `perform`, `loadDemo`, `runHistorical`, `selectPage`, `chooseMode`, `renderHistoricalPaper`, `renderLivePaper`, `renderLiveReal`, `renderPage`.
+## Build 0.5.0 scope update
+
+- Active instrument universe: seven Forex major pairs only.
+- Removed `data/demo/XAUUSD.csv`; other legacy `.data` records are retained but filtered from active coverage/catalogue.
+- Added `data/providers/forex-provider-matrix.json` and `docs/FOREX_SCOPE_0.5.0.md`.
+- Added `scripts/apply-build-0.5.0.py` as the guarded local overlay updater.
+- Python definition count increases by five for the updater helpers; application and test definitions are unchanged.
+- Full local pytest and Vite build must be run after applying this overlay on the user's machine.
+
+### `scripts/apply-build-0.5.0.py` — 5 named definition(s)
+- `read(rel)` — Reads a required project file using UTF-8.
+- `remember(path)` — Captures original bytes in memory once so failed updates can restore modified files without backup files.
+- `write(rel, content)` — Writes a project file and creates its parent directory.
+- `replace_exact(rel, old, new, expected=1)` — Applies a guarded exact-text replacement only when the expected occurrence count matches.
+- `main()` — Applies the Forex-only release updates and preserves local `.data` and `.env`.

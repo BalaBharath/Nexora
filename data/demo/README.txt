@@ -1,1 +1,8 @@
-The bundled CSVs are deterministic synthetic examples generated for software smoke tests. The final data segment intentionally contains a strong directional move so the dashboard can demonstrate candidate generation and the paper-only workflow. These are not actual exchange, OTC, broker or historical market prices. Never use them to claim a strategy has an edge, calibrate live risk or infer expected returns.
+Nexora Build 0.5.0 — Forex-only synthetic software fixtures.
+
+The seven CSV files represent EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD,
+USDCHF and NZDUSD. They are deterministic synthetic hourly OHLC examples
+used only for UI and software smoke tests. They are NOT real Forex prices,
+provider history, bid/ask ticks, executable quotes or evidence of strategy
+performance. Never use them for model validation, risk calibration or live
+trading decisions. Replace research inputs with licensed provider data.

@@ -1,12 +1,13 @@
-# Safety, scope and limitations
+# Safety, scope and limitations — Build 0.5.0
 
-1. This build is research and simulated-paper software. It has no live broker adapter, no live order route and no live execution credentials.
-2. Forex and Gold symbols in the registry are research identifiers. They are not venue mappings or confirmation of trade eligibility. `XAUUSD` is a reference symbol; MCX Gold contracts and global OTC/CFD products are not interchangeable.
-3. Before any future live capability, independently verify current RBI/FEMA/exchange/broker product eligibility, venue, contract details, data/API permissions, costs, leverage/margin and applicable rules for an Indian resident.
-4. EMA cross and RSI extremes are simple baselines, not recommendations and not demonstrated profitable systems. The synthetic dataset is strictly a software fixture.
-5. Backtesting assumes bar-close fills and approximates round-trip costs as two sides. It does not model bid/ask path, queue priority, market impact, latency, partial fills, order rejects, financing/swap, contract multipliers, tax or all fee schedules.
-6. Paper orders are immediate abstract fills. Quantity and P&L are not converted into INR, lots, contract units or account-margin requirements.
-7. Risk limits are prototype hard gates, not a complete portfolio risk framework. No production risk limits have been approved.
-8. Research metadata is isolated. No RL, meta-RL, evolutionary strategy generation, neural model training, GPU worker or automated model promotion is present.
-9. A fresh feed, news connector and authoritative economic calendar are not connected. Events currently require manual creation or are system observations.
-10. API authentication is not enabled because this is configured for loopback local use. Do not expose it to a LAN or public internet without adding authentication, authorisation, TLS, rate limits and operational controls.
+1. Active scope is the seven configured Forex major pairs only. Gold, Indian exchange instruments, crypto, global equities, indices and other commodities are deferred.
+2. Spot Forex is OTC and fragmented. A broker's quotes or market-book view are source-specific, not a consolidated global order book. Preserve broker/provider identity and never sum unrelated book quantities.
+3. This release has no live Forex provider adapter, no live broker order route and no live execution credentials. Historical paper is available; live paper waits for a verified stream; live-real remains disabled.
+4. Dukascopy and MT5 are provider candidates only. Verify the exact historical coverage, feed fields, API/terminal requirements, licence and current broker terms before integration. MT5 is a platform interface; the broker supplies the market feed.
+5. For an Indian resident, data access and demo research are distinct from permission to execute an overseas Forex product. Before any real order route, independently verify current RBI/FEMA rules, authorised persons/platforms, permitted products and broker eligibility. Do not assume offshore leveraged Forex/CFD trading is permitted.
+6. EMA cross and RSI extremes are simple research baselines, not recommendations and not demonstrated profitable systems. Synthetic CSV files are software fixtures only.
+7. OHLC backtests do not model bid/ask path, spread variation, queue priority, market impact, latency, partial fills, rejects, financing/swap or all broker fees. Cost assumptions must not be mistaken for actual provider prices.
+8. Paper quantity/P&L are abstract simulator units until contract, lot, leverage, conversion and broker margin rules are implemented.
+9. Research metadata is isolated. No RL, meta-RL, evolutionary strategy generation, neural model training, GPU worker or automated model promotion is present.
+10. News/macro feeds and authoritative Forex calendars are not connected. Events currently require manual entry or are system observations.
+11. API authentication is not enabled because the application is intended for loopback local use. Do not expose it publicly or to a LAN without authentication, authorisation, TLS, rate limits and operational controls.

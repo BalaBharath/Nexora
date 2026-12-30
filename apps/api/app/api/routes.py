@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, Query, HTTPException
 from ..core.database import db_session
 from ..core.config import PROJECT_ROOT, DATA_DIR
-from ..domain.instruments import get_instruments, TIMEFRAMES
+from ..domain.instruments import get_instruments, get_instrument, TIMEFRAMES
 from ..domain.schemas import EventCreate, BacktestRequest, HistoricalPaperRequest, PaperOrderRequest, ResearchExperimentCreate
 from ..services.event_store import record_event, list_events, utc_now
 from ..services.market_data import import_csv_bytes, get_bars, market_coverage
@@ -26,7 +26,7 @@ router = APIRouter(prefix="/api")
 def health():
     with db_session() as conn:
         conn.execute('SELECT 1')
-    return {"status": "OK", "service": "multi-market-quant-api", "mode": "LOCAL_RESEARCH_AND_PAPER", "live_trading_enabled": False, "data_directory": str(DATA_DIR)}
+    return {"status": "OK", "service": "nexora-forex-api", "mode": "LOCAL_RESEARCH_AND_PAPER", "live_trading_enabled": False, "data_directory": str(DATA_DIR)}
 
 
 @router.get('/overview')
@@ -47,6 +47,8 @@ def coverage(): return {"items": market_coverage()}
 
 @router.get('/market/bars')
 def bars(symbol: str, timeframe: str = '1h', limit: int = 500):
+    if not get_instrument(symbol):
+        raise HTTPException(400, f"Unknown Forex research pair: {symbol}")
     try:
         data = get_bars(symbol, timeframe, limit)
     except ValueError as exc:
@@ -93,6 +95,8 @@ def agent_runs(limit: int = 100): return {"items": list_agent_runs(limit)}
 
 @router.post('/events')
 def create_event(request: EventCreate):
+    if request.symbol and not get_instrument(request.symbol):
+        raise HTTPException(400, f"Event symbol is outside the active Forex universe: {request.symbol}")
     payload = {"title": request.title, "content": request.content, **request.payload}
     return record_event(request.event_type, request.event_time, request.source, payload, request.symbol, request.severity)
 
@@ -161,11 +165,13 @@ def experiments(): return {"items": list_experiments()}
 def models(): return {"items": list_models()}
 
 
-@router.get('/cross-market/currency-strength')
+@router.get('/forex/currency-strength')
+@router.get('/cross-market/currency-strength', include_in_schema=False)
 def strength(timeframe: str = '1h'): return {"items": currency_strength(timeframe)}
 
 
-@router.get('/cross-market/correlations')
+@router.get('/forex/pair-correlations')
+@router.get('/cross-market/correlations', include_in_schema=False)
 def correlations(timeframe: str = '1h'): return {"items": rolling_pair_correlations(timeframe)}
 
 
@@ -175,7 +181,7 @@ def recovery(): return recovery_status()
 
 @router.post('/recovery/checkpoint')
 def checkpoint(component: str = 'orchestrator'):
-    return save_checkpoint(component, {"database_state": "LOCAL_ARCHIVE_ONLY", "timestamp": utc_now()}, code_version='0.4.0')
+    return save_checkpoint(component, {"database_state": "LOCAL_ARCHIVE_ONLY", "timestamp": utc_now()}, code_version='0.5.0')
 
 
 @router.post('/recovery/watermark')
@@ -198,6 +204,8 @@ def load_demo():
     folder = PROJECT_ROOT / 'data' / 'demo'; results = []
     for path in sorted(folder.glob('*.csv')):
         symbol = path.stem.upper()
+        if not get_instrument(symbol):
+            continue
         try:
             results.append(import_csv_bytes(path.read_bytes(), symbol, '1h', source='bundled_synthetic_demo'))
         except ValueError as exc:

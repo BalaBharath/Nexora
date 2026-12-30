@@ -56,12 +56,16 @@ def import_csv_bytes(content: bytes, symbol: str, timeframe: str, source="csv_up
     return {"import_id":import_id,"symbol":symbol,"timeframe":timeframe,"rows_received":len(records),"rows_inserted":inserted,"duplicates_ignored":len(records)-inserted,"first_timestamp":records[0][2],"last_timestamp":records[-1][2],"sha256":digest,"raw_archive_path":str(raw_path.relative_to(config.DATA_DIR))}
 
 def get_bars(symbol: str, timeframe: str, limit=1000):
+    # Low-level archive reader intentionally retains access to legacy rows so
+    # existing paper positions can still be audited/closed after scope changes.
     validate_timeframe(timeframe)
     with db_session() as conn:
-        rows=conn.execute("SELECT timestamp,open,high,low,close,volume,source,quality FROM bars WHERE symbol=? AND timeframe=? ORDER BY timestamp DESC LIMIT ?",(symbol.upper(),timeframe,max(2,min(int(limit),20000)))).fetchall()
+        rows=conn.execute("SELECT timestamp,open,high,low,close,volume,source,quality FROM bars WHERE symbol=? AND timeframe=? ORDER BY timestamp DESC LIMIT ?",(symbol.upper().replace("/", "").strip(),timeframe,max(2,min(int(limit),20000)))).fetchall()
     return [dict(r) for r in reversed(rows)]
 
 def market_coverage():
     with db_session() as conn:
         rows=conn.execute("SELECT symbol,timeframe,COUNT(*) count,MIN(timestamp) first_timestamp,MAX(timestamp) last_timestamp FROM bars GROUP BY symbol,timeframe ORDER BY symbol,timeframe").fetchall()
-    return [dict(r) for r in rows]
+    # Keep legacy non-Forex rows in SQLite for historical audit, but exclude them
+    # from the active Forex universe and all current dashboard coverage views.
+    return [dict(row) for row in rows if get_instrument(row["symbol"])]

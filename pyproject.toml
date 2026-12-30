@@ -1,7 +1,7 @@
 [project]
-name = "multi-market-quant"
+name = "nexora-forex"
 version = "0.1.0"
-description = "Local multi-market research and simulated paper-trading foundation"
+description = "Single-user Forex research and simulated paper-trading foundation"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]

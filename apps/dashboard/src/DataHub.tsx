@@ -123,7 +123,7 @@ function DataHub() {
   return (
     <div className="data-hub">
       <div className="page-heading">
-        <div className="eyebrow">DATA INTELLIGENCE / BUILD 0.3.0</div>
+        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 0.5.0</div>
         <h1>Data hub</h1>
         <p>Inspect the local archive, review import provenance, identify potential gaps and derive complete intraday timeframes.</p>
       </div>
@@ -168,7 +168,7 @@ function DataHub() {
       <section className="panel">
         <div className="panel-head"><div><div className="eyebrow">INTEGRITY CHECK</div><h2>Dataset quality report</h2></div></div>
         <div className="data-controls">
-          <label>Instrument<select value={symbol} onChange={event => setSymbol(event.target.value)}>{['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD','XAUUSD'].map(item => <option key={item}>{item}</option>)}</select></label>
+          <label>Instrument<select value={symbol} onChange={event => setSymbol(event.target.value)}>{['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD'].map(item => <option key={item}>{item}</option>)}</select></label>
           <label>Timeframe<select value={timeframe} onChange={event => setTimeframe(event.target.value)}>{['1m','5m','15m','1h','4h','1d'].map(item => <option key={item}>{item}</option>)}</select></label>
           <button className="primary" onClick={() => void inspectQuality()} disabled={busy}>Run quality check</button>
         </div>
@@ -194,7 +194,7 @@ function DataHub() {
       <section className="panel">
         <div className="panel-head"><div><div className="eyebrow">TIMEFRAME ENGINE</div><h2>Build a derived timeframe</h2></div><span className="pill research-only">RESEARCH DATA ONLY</span></div>
         <div className="data-controls">
-          <label>Instrument<select value={symbol} onChange={event => setSymbol(event.target.value)}>{['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD','XAUUSD'].map(item => <option key={item}>{item}</option>)}</select></label>
+          <label>Instrument<select value={symbol} onChange={event => setSymbol(event.target.value)}>{['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD'].map(item => <option key={item}>{item}</option>)}</select></label>
           <label>Source timeframe<select value={sourceTimeframe} onChange={event => { const next = event.target.value; const options = RESAMPLE_TARGETS[next] ?? []; setSourceTimeframe(next); if (!options.includes(targetTimeframe)) setTargetTimeframe(options[0] ?? '') }}>{['1m','5m','15m','1h'].map(item => <option key={item}>{item}</option>)}</select></label>
           <label>Target timeframe<select value={targetTimeframe} onChange={event => setTargetTimeframe(event.target.value)}>{targetOptions.map(item => <option key={item}>{item}</option>)}</select></label>
           <button className="secondary" onClick={() => void resample()} disabled={busy || !targetTimeframe}>Create derived bars</button>

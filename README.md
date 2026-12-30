@@ -1,69 +1,66 @@
-# Nexora — Build 0.4.0
+# Nexora — Forex Research and Autonomous Trading Platform
 
-**Focus:** single-page control room and multi-market historical paper replay.  
-**Safety:** live-real execution remains hard-disabled. Live-paper is shown as unavailable until a live data adapter is connected.
+**Current release:** Build 0.5.0 — Forex-only scope alignment.  
+**User model:** One private user.  
+**Execution safety:** Historical paper is available; live paper waits for a verified feed; live-real execution remains disabled.
 
-## What changed
+## Active market universe
 
-- Replaced the permanent sidebar with a single-page workspace and a top-left modal navigation menu. The menu opens over a dimmed/blurred backdrop; select a page or press Escape to close it.
-- Added a top execution-mode selector: **Live · Real**, **Live · Paper**, and **Historical · Paper**.
-- Added the **Intelligence** workspace. It is read-only and displays the existing agent hierarchy, implementation states and recorded child-run traces. It does not let users force agents to trade.
-- Added the Historical Paper configuration: date range, timeframe, markets with archived bars, starting simulation capital, strategy, cost and slippage assumptions, and per-entry allocation.
-- Added a backend multi-market historical replay endpoint. It reads stored OHLC bars only, avoids current-bar look-ahead by using the previous completed bar's signal and the next bar's open for simulated entry/exit, stores a summary, and returns aggregate P&L/cost/trade counts without returning trade-level order details.
-- Previous historical-paper runs are shown as summary rows only.
-- Added automated test coverage for missing-data rejection, date-window replay, summary shape and saved run history.
+Nexora currently includes these seven major currency pairs only:
 
-## Apply on Windows
+- EUR/USD
+- GBP/USD
+- USD/JPY
+- AUD/USD
+- USD/CAD
+- USD/CHF
+- NZD/USD
 
-1. Extract this ZIP directly into `D:\Project - S` and replace files when prompted. This is an overlay; it does not contain `.data`, `.env`, `.venv`, `node_modules`, user credentials or build output.
-2. From PowerShell:
+Gold, Indian exchange instruments, crypto, global equities, indices and other commodities are outside the active scope. Existing legacy database rows are retained for audit/history but are excluded from the active instrument registry, coverage and Data Hub catalogue.
+
+## Forex-specific data principles
+
+Spot Forex is an over-the-counter market. Quotes and available market-book depth are specific to a broker, liquidity source or venue. Nexora must preserve provider and source identity; it must not present one broker's book as a consolidated global order book or add quantities from unrelated feeds.
+
+The normalized data model must distinguish exchange/source event time from local receive time and retain the original provider payload. Bid/ask values and bid/ask quantities are optional fields: missing provider fields remain missing, never fabricated. Live quote capture and historical order-book reconstruction are not implemented by this release.
+
+## Provider direction
+
+`data/providers/forex-provider-matrix.json` records the planned provider roles and their current connection state. The present release does **not** contain working Dukascopy or MT5 adapters.
+
+- **Historical research candidate:** Dukascopy downloadable bid/ask tick and candle history, subject to availability, reuse terms and format validation.
+- **Live Forex feed candidate:** a broker's MetaTrader 5 terminal connection. MT5 is a terminal/API, not a consolidated liquidity source; the selected broker determines the quotes and depth exposed.
+- **Optional macro/news sources:** FRED for selected macroeconomic time series and GDELT for news discovery. These remain unconnected.
+- Twelve Data is not the primary or required source. Its free tier is not treated as production capacity.
+
+Provider selection is a capability decision, not a hard dependency. No API key, broker login or password belongs in source control or chat. Store credentials only in the local `.env` file or a secure secret store.
+
+## Architecture
+
+`Provider adapters → Market Data Gateway → Validation / Normalization → Raw Archive + Feature Store → Forex Intelligence → Strategy Pool → Opportunity Competition → Independent Risk Governor → Paper / approved execution adapter`
+
+The codebase remains a lightweight modular monolith (FastAPI, SQLite, local `.data` archive and React/Vite dashboard). Store historical files as immutable raw inputs and use compressed columnar storage for large future tick archives. Do not load years of tick data into memory on the current 8 GB machine.
+
+## Windows setup
+
+From `D:\Project - S`:
 
 ```powershell
-cd "D:\Project - S"
+python scripts\apply-build-0.5.0.py
 Set-ExecutionPolicy -Scope Process Bypass
-.\scripts\apply-build-0.4.0.ps1
 .\scripts\run-tests.ps1
 ```
 
-3. In another PowerShell window, run the existing dashboard launcher:
+The backend and dashboard launchers remain `scripts\run-backend.ps1` and `scripts\run-dashboard.ps1`. API docs are at `http://127.0.0.1:8000/docs`; dashboard at `http://127.0.0.1:5173`.
 
-```powershell
-.\scripts\run-dashboard.ps1
-```
+## Current implementation status
 
-Open `http://127.0.0.1:5173`. The backend should already be running using the existing `run-backend.ps1` launcher. API documentation: `http://127.0.0.1:8000/docs`.
+Implemented: Forex-only instrument registry, historical OHLC CSV import, local archive and quality diagnostics, seven-pair currency strength and return correlations, baseline EMA/RSI research, historical-paper summary replay, agent trace catalogue and safe single-page dashboard.
 
-4. Build the dashboard once after installing its existing npm dependencies:
+Not connected: live Forex streaming, historical provider download automation, bid/ask tick archive, broker market-book capture, quote/depth recovery, authoritative Forex session calendar, provider failover, news/macro ingestion and real execution. These are not implied by the provider plan.
 
-```powershell
-cd "D:\Project - S\apps\dashboard"
-npm run build
-```
+Synthetic demo CSV files are software fixtures only. They are not market history and must not be used to evaluate strategy performance. No profitability claim is made by any current strategy or report.
 
-5. Open **Historical · Paper**. Select the available stored markets, date range and timeframe, enter the simulation capital and assumptions, then run the replay.
+## Preserve local data and credentials
 
-## Historical Paper semantics and limitations
-
-- Uses only bars already in the local `bars` archive for the requested symbol, timeframe and date range. It does not download missing bars.
-- A selected symbol needs at least 60 bars in the selected window; symbols with fewer bars are reported as skipped. If none qualify, the API returns a validation error.
-- Each selected symbol receives an equal sub-account. A symbol without adequate data leaves its share untouched. Each entry uses the configured fraction of that symbol's sub-account.
-- Current strategies are the existing baseline `ema_trend` and `rsi_reversion` rules, not a full autonomous multi-agent strategy search.
-- Signals use the previous completed bar and simulated fills use the next bar's open. Final open positions are closed at the last available close.
-- Cost and slippage are user-entered assumptions applied on both entry and exit. Financing, exchange taxes, broker commissions beyond the entered assumption, contract multipliers, currency conversion, actual lot sizing and broker margin rules are not modeled.
-- Amounts are **simulation units**, not INR/USD cash-equivalent results. Do not use this as a profitability claim or investment decision.
-- Individual trade/order details are not returned by the historical-paper summary API or shown in the Historical Paper UI.
-
-## Mode behavior
-
-- **Historical · Paper:** enabled for replaying archived OHLC data.
-- **Live · Paper:** UI is present, but automated runs are paused until a provider stream is connected. CSV and synthetic data are not treated as live.
-- **Live · Real:** locked. No live broker order endpoint or credential integration is added in this release.
-- **Logout:** visible in the header, but authentication is not implemented in this local build. Clicking it reports that no session action was taken.
-
-## Tests and build status
-
-The new Python modules were syntax-compiled and the TypeScript/TSX source was transpiled for syntax validation during preparation. A complete test run and Vite production build against the user's existing local checkout have **not** been executed here. Run `scripts/run-tests.ps1` and `npm run build` in `apps\dashboard` after applying the overlay.
-
-## Keep local data and secrets safe
-
-Keep `D:\Project - S\.data` between updates. Never add `.env`, broker passwords, API tokens, private certificates or broker session files to GitHub. Use private local environment variables when data-provider adapters are introduced.
+Keep `.data` and `.env` during updates. This release updater does not modify either. Legacy non-Forex rows are not deleted; the active Forex registry simply stops exposing them. Never commit `.env`, API tokens, broker passwords, terminal session files or local account data.

@@ -1,11 +1,11 @@
-# Update procedure (no backup copies)
+# Build 0.5.0 update procedure
 
-1. Download the latest `Multi-Market-Quant-Build-*.zip` provided with the update.
+1. Download the Nexora Build 0.5.0 Forex-only overlay ZIP.
 2. Close the running API and dashboard windows.
-3. Extract the ZIP into the existing `D:\Project - S` folder.
-4. When Windows asks, choose **Replace the files in the destination**. Do not extract into a nested second copy of the project.
-5. Do not delete the `.data` folder: it stores local bars, events, decisions and paper records and is deliberately not part of the update ZIP.
-6. Run `scripts\setup-windows.ps1` only when dependencies or versions have changed; otherwise run `scripts\start-local.ps1`.
-7. Keep the TXT master in `Everything about project\Everythign about Project.txt`. Upload the newest copy in a future chat before requesting the next software update.
+3. Extract the ZIP directly into `D:\Project - S`, preserving the existing folder structure.
+4. Run `python scripts\apply-build-0.5.0.py` from the project root.
+5. Run `scripts\run-tests.ps1`; then open `apps\dashboard` and run `npm run build` if the test script does not already build it.
+6. Do not delete `.data`: it stores local bars, events, decisions and paper records. This release deliberately retains old non-Forex database rows but hides them from the active Forex UI and registry.
+7. Do not overwrite `.env`, `.venv`, `node_modules` or user runtime files. The updater does not modify `.env` or `.data`.
 
-The ZIP contains no automatic backup mechanism and does not overwrite `.data`, `.env`, `.venv` or `node_modules`. Existing source files with matching paths are replaced when the user selects Replace.
+No backup copies are created. The updater checks expected source snippets before changing them and stops if the local source differs from the expected Build 0.4.0 baseline. Review the error rather than forcing a partial update.

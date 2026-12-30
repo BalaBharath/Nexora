@@ -2,12 +2,14 @@ from uuid import uuid4
 from .event_store import utc_now, record_event
 from ..core.database import db_session
 from .market_data import get_bars
+from ..domain.instruments import get_instrument
 import json
 
 def create_paper_order(candidate_id, quantity):
     with db_session() as conn:
         row=conn.execute("SELECT * FROM opportunities WHERE candidate_id=?",(candidate_id,)).fetchone()
         if not row: raise ValueError("Candidate not found")
+        if not get_instrument(row["symbol"]): raise ValueError("Only configured Forex pairs can be paper-traded")
         if row["status"]!="ELIGIBLE": raise ValueError("Only eligible candidates can be paper-traded")
         count=conn.execute("SELECT COUNT(*) n FROM paper_positions WHERE status='OPEN'").fetchone()["n"]
         if count>=5: raise ValueError("Paper open-position limit reached")
