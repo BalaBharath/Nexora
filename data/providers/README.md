@@ -1,16 +1,27 @@
-# Forex provider adapter plan — Build 0.5.0
+# Forex provider adapters — Build 0.6.0
 
-The provider capability matrix is `forex-provider-matrix.json`. All entries are candidates or planned sources; none is connected by Build 0.5.0.
+The provider capability matrix is `forex-provider-matrix.json`. Providers are separated from the normalized event/archive model. No provider is treated as a global spot-FX source.
 
-## Provider responsibilities
+## Dukascopy S3 historical adapter
 
-- Historical candidate: Dukascopy downloadable Forex bid/ask tick and candle history, subject to pair/date/interval availability and reuse terms.
-- Live candidate: a broker-specific MetaTrader 5 terminal/feed. MT5 is an API/platform connection; the selected broker determines the quote stream and whether any market-book depth is exposed.
-- Macro/news candidates: FRED time series and GDELT news discovery. No ingestion worker is connected yet.
-- Twelve Data is optional and is not a required or primary dependency.
+- Bucket: `cfg-public-proper-wallaby`
+- Region: `eu-west-1`
+- Billing: Requester Pays. S3 LIST/GET requests and data transfer may be billed to the requester; verify current AWS rates before use.
+- Credential resolution: boto3 standard AWS credential chain; optional `AWS_PROFILE`. Secrets are not stored in Nexora.
+- Current documented object key: `<PAIR>/<YEAR>/<ZERO_INDEXED_MONTH>/<DAY>_ticks.bi5`.
+- Current documented payload: raw LZMA, 20-byte big-endian records `>IIIff`: milliseconds from UTC midnight, ask price integer, bid price integer, ask volume float32, bid volume float32.
+- Price divisors used for the seven active pairs: 1,000 when quote currency is JPY; 100,000 otherwise. Confirmed against the current provider export guide; do not extend to another instrument without checking its point value.
+- Volumes are preserved as `ask_volume_millions` / `bid_volume_millions`. They are source quote-volume fields, not market-book depth and not an exchange-wide traded-volume total.
+
+The adapter is disabled by default. Before use, review current data-use terms, AWS Requester Pays costs and rights for local archival/model research. Both `.env` acknowledgements and explicit CLI acknowledgements are required. No automated request is made at application startup.
+
+## Other planned adapters
+
+- MT5 broker terminal: live quote/tick and broker-exposed market book, only after broker selection and jurisdiction/product eligibility checks.
+- FRED: selected macroeconomic time series; API key setup remains future work.
+- GDELT: news/event discovery; original publisher/source rights and primary-source verification remain required.
+- Twelve Data remains optional and is not the primary production backbone.
 
 ## Adapter requirements
 
-Every adapter must declare supported pairs, data types, history range/resolution, live transports, book depth, rate limits, authentication model, licence/use restrictions, timezone semantics, sequence/watermark behaviour, reconnect/recovery support and cost. Capability claims must be verified against current provider documentation and an actual account/feed.
-
-Keep raw source events immutable. Normalize without losing provider identity. A missing quantity or depth field stays null. Never merge OTC quotes/order books from different brokers and label the result as a global book. Do not mark a provider `CONNECTED` until a live integration test verifies timestamps, bid/ask, reconnect behaviour and data provenance.
+Every adapter must declare supported pairs, data types, history range/resolution, live transports, book depth, rate limits, authentication model, licence/use restrictions, timezone semantics, sequence/watermark behaviour, reconnect/recovery support and cost. Keep raw source events immutable. Normalize without losing provider identity. Missing quantities/depth remain null. Never merge unrelated OTC quotes or book quantities and label them as a global book.

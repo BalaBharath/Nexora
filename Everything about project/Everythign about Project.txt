@@ -1,9 +1,9 @@
 MASTER PROJECT HANDOFF RECORD
 PROJECT: NEXORA — FOREX QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 0.5.0
+Version: 0.6.0
 Created: 30 December 2026
-Status: Build 0.5.0 narrows the active product to seven Forex major pairs, removes Gold from active registry/UI/demo paths, and documents the Forex provider/data architecture. Live provider adapters and real execution remain unconnected/disabled.
+Status: Build 0.6.0 adds a disabled-by-default historical tick archive foundation with resumable Dukascopy S3 ingestion, Parquet storage and per-day provenance. Live broker feeds and real execution remain disabled.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -1458,3 +1458,57 @@ Data preservation:
 - Old non-Forex database records are retained for audit/history.
 - The synthetic demo dataset is a software fixture, never real market data.
 
+
+
+======================================================================
+BUILD 0.6.0 — HISTORICAL TICK DATA FOUNDATION
+======================================================================
+
+Release date: 30 December 2026
+Source baseline: Nexora main commit b9ee8d097e866c20636337ca632dde25e4963a0c
+Project scope: single private user; seven Forex major pairs only.
+
+NEW CAPABILITIES
+- Added provider-neutral historical tick ingestion service boundary.
+- Added provider-neutral historical tick protocol.
+- Added Dukascopy S3 historical daily BI5 adapter (Requester Pays), disabled by default.
+- Added bounded streaming LZMA decoder and Zstandard-compressed Parquet day archive.
+- Added immutable raw BI5 retention, SHA-256 checksums, ETag, SQLite per-day manifests and resumable/idempotent processing.
+- Added UTC epoch-ms timestamps, bid/ask prices, source ask/bid volume fields, and per-record validation statuses.
+- Added GET /api/ticks/provider-status and GET /api/ticks/coverage.
+- Added tick coverage section to the Data Hub.
+- Added scripts/download-forex-ticks.py with bounded date windows, plan-only mode and explicit cost/data-rights acknowledgements.
+
+DATA FORMAT
+Current S3 object layout from Dukascopy documentation:
+  <PAIR>/<YEAR>/<ZERO_INDEXED_MONTH>/<DAY>_ticks.bi5
+Record format after LZMA decompression: >IIIff, exactly 20 bytes.
+Ask/bid prices are scaled using the configured Forex point divisor (1,000 for JPY quote pairs; 100,000 for the other seven-pair registry). Volume fields remain in millions of base currency units. They are not order-book depth.
+
+LOCAL STORAGE
+- .data/raw_ticks/dukascopy_s3/<PAIR>/<YYYY>/<MM>/<DD>_ticks.bi5
+- .data/ticks/provider=dukascopy_s3/symbol=<PAIR>/year=<YYYY>/month=<MM>/day=<DD>/part-00000.parquet
+- SQLite table: historical_tick_days
+
+SECURITY / COST GATES
+- Existing .env and .data remain untouched by the release package/updater.
+- Do not commit or paste AWS credentials. Use an AWS CLI shared profile or standard AWS credential chain.
+- Review applicable Dukascopy data-use terms and AWS Requester Pays billing before enabling downloads.
+- Downloads remain disabled unless both NEXORA_DUKASCOPY_S3_ENABLED and NEXORA_DUKASCOPY_DATA_TERMS_CONFIRMED are true and explicit CLI acknowledgement flags are passed.
+- No S3 request is sent at application startup or by the Data Hub.
+
+NOT INCLUDED
+- No MT5 live adapter, broker login, L2/order-book archive or live trading.
+- No tick-aware strategy engine/backtest or tick-to-bars aggregation yet. Existing historical research continues to use OHLC.
+- No macro/news/economic-calendar integrations or trained advanced ML/RL models.
+- LIVE_TRADING_ENABLED stays hard-disabled.
+
+APPLY
+1. Extract the Build 0.6.0 overlay ZIP into D:\Project - S, replacing matching source files.
+2. Run: python scripts\apply-build-0.6.0.py
+3. Run: python -m pip install -r requirements.txt
+4. Run: .\scripts\run-tests.ps1
+5. Keep .data and .env. Never replace them with package contents.
+
+NEXT MILESTONE
+Build 0.7.0: selected MT5 broker live-data adapter and broker-specific tick/depth capture, still research/paper only and subject to jurisdiction, broker and product eligibility checks.

@@ -1,66 +1,90 @@
 # Nexora — Forex Research and Autonomous Trading Platform
 
-**Current release:** Build 0.5.0 — Forex-only scope alignment.  
+**Current release:** Build 0.6.0 — Historical tick archive foundation.  
 **User model:** One private user.  
-**Execution safety:** Historical paper is available; live paper waits for a verified feed; live-real execution remains disabled.
+**Execution safety:** Historical OHLC research and a disabled-by-default historical tick adapter; live broker feed and real execution remain disabled.
 
 ## Active market universe
 
-Nexora currently includes these seven major currency pairs only:
+Nexora currently includes seven major Forex research pairs only: EUR/USD, GBP/USD, USD/JPY, AUD/USD, USD/CAD, USD/CHF and NZD/USD. Other asset classes remain deferred. Existing legacy database rows are retained for audit/history and are excluded from active Forex views.
 
-- EUR/USD
-- GBP/USD
-- USD/JPY
-- AUD/USD
-- USD/CAD
-- USD/CHF
-- NZD/USD
+## Build 0.6.0 — Historical tick foundation
 
-Gold, Indian exchange instruments, crypto, global equities, indices and other commodities are outside the active scope. Existing legacy database rows are retained for audit/history but are excluded from the active instrument registry, coverage and Data Hub catalogue.
+- Provider interface with a Dukascopy S3 historical adapter using the documented daily `.bi5` object layout.
+- Resumable day-by-day ingestion with atomic raw-file writes, SHA-256 checksums, ETag and SQLite manifests.
+- Streaming LZMA decode in bounded batches and compressed Parquet output; no whole-history load into RAM.
+- UTC millisecond event timestamps, separate bid/ask prices, and provider-labelled ask/bid volume fields in millions of base currency units.
+- Validation status retained per record. Crossed/invalid quotes are preserved and flagged, not silently removed.
+- Data Hub tick-coverage panel and read-only provider readiness endpoint.
+- Historical OHLC import/backtest remains unchanged. This release does not yet run tick-aware strategies or synthesize bars from ticks.
 
-## Forex-specific data principles
+Dukascopy's current S3 export is Requester Pays and requires AWS credentials with access to `eu-west-1`. The release does not include credentials and does not initiate downloads by default. Review data-use terms, AWS billing and data retention rights before enabling it. The S3 adapter is a historical data transport, not an order-book feed or live feed.
 
-Spot Forex is an over-the-counter market. Quotes and available market-book depth are specific to a broker, liquidity source or venue. Nexora must preserve provider and source identity; it must not present one broker's book as a consolidated global order book or add quantities from unrelated feeds.
+## Data layout
 
-The normalized data model must distinguish exchange/source event time from local receive time and retain the original provider payload. Bid/ask values and bid/ask quantities are optional fields: missing provider fields remain missing, never fabricated. Live quote capture and historical order-book reconstruction are not implemented by this release.
+- Raw compressed provider objects: `.data/raw_ticks/dukascopy_s3/<PAIR>/<YYYY>/<MM>/<DD>_ticks.bi5`
+- Normalized Parquet: `.data/ticks/provider=dukascopy_s3/symbol=<PAIR>/year=<YYYY>/month=<MM>/day=<DD>/part-00000.parquet`
+- Ingestion manifest and provenance: `.data/quant_local.sqlite3` table `historical_tick_days`
 
-## Provider direction
-
-`data/providers/forex-provider-matrix.json` records the planned provider roles and their current connection state. The present release does **not** contain working Dukascopy or MT5 adapters.
-
-- **Historical research candidate:** Dukascopy downloadable bid/ask tick and candle history, subject to availability, reuse terms and format validation.
-- **Live Forex feed candidate:** a broker's MetaTrader 5 terminal connection. MT5 is a terminal/API, not a consolidated liquidity source; the selected broker determines the quotes and depth exposed.
-- **Optional macro/news sources:** FRED for selected macroeconomic time series and GDELT for news discovery. These remain unconnected.
-- Twelve Data is not the primary or required source. Its free tier is not treated as production capacity.
-
-Provider selection is a capability decision, not a hard dependency. No API key, broker login or password belongs in source control or chat. Store credentials only in the local `.env` file or a secure secret store.
-
-## Architecture
-
-`Provider adapters → Market Data Gateway → Validation / Normalization → Raw Archive + Feature Store → Forex Intelligence → Strategy Pool → Opportunity Competition → Independent Risk Governor → Paper / approved execution adapter`
-
-The codebase remains a lightweight modular monolith (FastAPI, SQLite, local `.data` archive and React/Vite dashboard). Store historical files as immutable raw inputs and use compressed columnar storage for large future tick archives. Do not load years of tick data into memory on the current 8 GB machine.
+The manifest is idempotent by provider, pair and day. Completed days are skipped when both raw and Parquet files remain present. A partially completed day can resume from an already downloaded raw file.
 
 ## Windows setup
 
 From `D:\Project - S`:
 
 ```powershell
-python scripts\apply-build-0.5.0.py
 Set-ExecutionPolicy -Scope Process Bypass
+.\.venv\Scripts\python.exe scripts\apply-build-0.6.0.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\scripts\run-tests.ps1
 ```
 
-The backend and dashboard launchers remain `scripts\run-backend.ps1` and `scripts\run-dashboard.ps1`. API docs are at `http://127.0.0.1:8000/docs`; dashboard at `http://127.0.0.1:5173`.
+The updater only creates the new SQLite manifest table and appends the release note to the master handoff. It does not delete or replace `.data` or `.env`.
 
-## Current implementation status
+Backend: `http://127.0.0.1:8000/docs`  
+Dashboard: `http://127.0.0.1:5173`
 
-Implemented: Forex-only instrument registry, historical OHLC CSV import, local archive and quality diagnostics, seven-pair currency strength and return correlations, baseline EMA/RSI research, historical-paper summary replay, agent trace catalogue and safe single-page dashboard.
+## Check the plan without connecting to S3
 
-Not connected: live Forex streaming, historical provider download automation, bid/ask tick archive, broker market-book capture, quote/depth recovery, authoritative Forex session calendar, provider failover, news/macro ingestion and real execution. These are not implied by the provider plan.
+```powershell
+python scripts\download-forex-ticks.py --symbol EURUSD --start-date 2024-01-15 --end-date 2024-01-17 --plan-only
+```
 
-Synthetic demo CSV files are software fixtures only. They are not market history and must not be used to evaluate strategy performance. No profitability claim is made by any current strategy or report.
+## Optional historical S3 access — do not enable until reviewed
 
-## Preserve local data and credentials
+Dukascopy's documentation describes S3 bucket `cfg-public-proper-wallaby` in `eu-west-1`, with Requester Pays. AWS credentials are resolved through boto3's standard AWS credential chain. Configure an AWS CLI profile outside the repository, or use standard AWS environment variables; never place access keys in Git or chat.
 
-Keep `.data` and `.env` during updates. This release updater does not modify either. Legacy non-Forex rows are not deleted; the active Forex registry simply stops exposing them. Never commit `.env`, API tokens, broker passwords, terminal session files or local account data.
+After reviewing the provider's applicable data-use terms and AWS charges, a user may explicitly set these in their local `.env`:
+
+```env
+NEXORA_DUKASCOPY_S3_ENABLED=true
+NEXORA_DUKASCOPY_DATA_TERMS_CONFIRMED=true
+DUKASCOPY_S3_BUCKET=cfg-public-proper-wallaby
+DUKASCOPY_S3_REGION=eu-west-1
+AWS_PROFILE=your-local-profile
+```
+
+Then test a deliberately small window (at most 31 calendar days per invocation):
+
+```powershell
+python scripts\download-forex-ticks.py --symbol EURUSD --start-date 2024-01-15 --end-date 2024-01-17 --max-days 3 --acknowledge-requester-pays --confirm-data-rights
+```
+
+The two command-line acknowledgements are required in addition to the `.env` flags. `--all-pairs` works only with an explicit, bounded date range and still obeys the 31-day limit per pair. `--list-instruments` also makes a Requester Pays S3 request.
+
+## API endpoints added
+
+- `GET /api/ticks/provider-status` — configuration state, no credential disclosure and no network check.
+- `GET /api/ticks/coverage` — seven-pair daily manifest summary.
+
+Downloads are CLI-managed so a long network operation does not block the FastAPI request worker. No background job runner is introduced in this release.
+
+## Not implemented by Build 0.6.0
+
+- MT5 live feed, market-book capture, feed failover or broker execution.
+- Historical Level-2/depth reconstruction or a consolidated global Forex order book.
+- Tick-aware backtesting, intraday tick-to-bar aggregation or tick-driven strategy evaluation.
+- FRED/GDELT/economic-calendar ingestion and advanced ML/RL strategy models.
+- Live-paper or live-real trading. Real execution remains disabled.
+
+Synthetic demo CSVs remain software fixtures only and must not be used as real historical data or for profitability claims.

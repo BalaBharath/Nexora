@@ -1,54 +1,49 @@
 {
-  "release": "0.5.0",
+  "release": "0.6.0",
   "active_scope": "FOREX_ONLY",
   "user_model": "SINGLE_PRIVATE_USER",
   "active_instruments": ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"],
   "providers": [
     {
-      "provider_id": "dukascopy",
-      "role": "HISTORICAL_RESEARCH_CANDIDATE",
-      "status": "PLANNED_NOT_CONNECTED",
-      "data_types_to_verify": ["bid_ask_ticks", "bid_volume", "ask_volume", "ohlc_candles"],
-      "transport": ["historical_download"],
-      "requirements": ["verify_pair_and_date_coverage", "verify_resolution", "verify_timestamp_and_timezone", "verify_download_and_reuse_terms"],
-      "notes": "Historical source candidate only. Do not imply a consolidated global spot-FX order book."
+      "provider_id": "dukascopy_s3",
+      "role": "HISTORICAL_RESEARCH_TICK_SOURCE",
+      "status": "IMPLEMENTED_DISABLED_BY_DEFAULT",
+      "transport": ["aws_s3_requester_pays"],
+      "bucket": "cfg-public-proper-wallaby",
+      "region": "eu-west-1",
+      "object_layout": "<PAIR>/<YEAR>/<ZERO_INDEXED_MONTH>/<DAY>_ticks.bi5",
+      "data_types": ["bid_ask_ticks", "ask_volume_millions", "bid_volume_millions"],
+      "requirements": ["aws_credentials_via_boto3_chain", "review_data_use_terms", "acknowledge_requester_pays_costs", "verify_pair_and_date_coverage"],
+      "notes": "Historical daily BI5 only. Adapter is disabled by default. Volumes are not order-book depth. No live stream or execution."
     },
     {
       "provider_id": "mt5_broker_feed",
       "role": "LIVE_RESEARCH_FEED_CANDIDATE",
       "status": "PLANNED_NOT_CONNECTED",
-      "data_types_to_verify": ["bid", "ask", "last", "tick_volume_if_supplied", "broker_market_book_if_supplied", "ohlc_bars"],
-      "transport": ["metatrader5_terminal_api"],
-      "requirements": ["select_broker", "verify_india_eligibility_and_terms", "verify_symbols_and_suffixes", "verify_market_book_support", "verify_terminal_and_reconnect_behaviour"],
-      "notes": "MT5 is a platform interface, not the liquidity provider. Quotes and available depth are broker/source-specific."
-    },
-    {
-      "provider_id": "twelvedata",
-      "role": "OPTIONAL_SECONDARY_QUOTES_CANDIDATE",
-      "status": "NOT_SELECTED",
-      "data_types_to_verify": ["quotes", "ohlc_candles"],
-      "requirements": ["verify_plan_capacity", "verify_websocket_capacity", "verify_data_rights"],
-      "notes": "Not part of the required production backbone; free-tier quotas are not assumed sufficient."
+      "data_types": ["bid", "ask", "last", "tick_volume_if_supplied", "broker_market_book_if_supplied", "ohlc_bars"],
+      "requirements": ["select_broker", "verify_india_eligibility_and_terms", "verify_symbols_and_suffixes", "verify_market_book_support", "terminal_and_reconnect_checks"],
+      "notes": "MT5 is a platform interface, not a consolidated liquidity provider."
     },
     {
       "provider_id": "fred",
       "role": "MACROECONOMIC_CONTEXT_CANDIDATE",
       "status": "PLANNED_NOT_CONNECTED",
-      "data_types_to_verify": ["economic_time_series", "policy_rates", "macro_indicators"],
-      "transport": ["rest_api"],
-      "requirements": ["record_series_id", "record_release_and_observation_dates", "check_series_usage_terms"],
-      "notes": "Macro context only; not a tick or executable FX price source."
+      "requirements": ["register_api_key", "record_series_id", "record_release_and_observation_dates", "check_series_usage_terms"]
     },
     {
       "provider_id": "gdelt",
       "role": "NEWS_DISCOVERY_CANDIDATE",
       "status": "PLANNED_NOT_CONNECTED",
-      "data_types_to_verify": ["news_metadata", "event_discovery"],
-      "transport": ["rest_api"],
-      "requirements": ["preserve_original_publisher", "deduplicate_articles", "verify_material_events_from_primary_sources"],
-      "notes": "Discovery layer; original publisher rights and source verification still apply."
+      "requirements": ["preserve_original_publisher", "deduplicate_articles", "verify_material_events_from_primary_sources"]
+    },
+    {
+      "provider_id": "twelvedata",
+      "role": "OPTIONAL_SECONDARY_QUOTES_CANDIDATE",
+      "status": "NOT_SELECTED",
+      "requirements": ["verify_plan_capacity", "verify_websocket_capacity", "verify_data_rights"]
     }
   ],
   "global_market_depth_policy": "Spot_FX_is_fragmented_OTC;_no_single_consolidated_global_order_book",
+  "historical_tick_backtesting_enabled": false,
   "live_real_execution_enabled": false
 }

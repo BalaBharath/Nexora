@@ -28,6 +28,41 @@ type ImportItem = {
   validation_state: string
 }
 
+type TickCoverageItem = {
+  symbol: string
+  days_with_ticks: number
+  no_data_days: number
+  no_ticks_days: number
+  failed_days: number
+  tick_count: number
+  valid_tick_count: number
+  invalid_tick_count: number
+  first_date: string | null
+  last_date: string | null
+}
+
+type TickProviderStatus = {
+  provider_id: string
+  enabled: boolean
+  data_terms_acknowledged: boolean
+  connected: boolean
+  note: string
+}
+
+type TickCoverage = {
+  provider_id: string
+  items: TickCoverageItem[]
+  summary: {
+    symbols_with_ticks: number
+    days_with_ticks: number
+    tick_count: number
+    valid_tick_count: number
+    invalid_tick_count: number
+    no_data_days: number
+    failed_days: number
+  }
+}
+
 const RESAMPLE_TARGETS: Record<string, string[]> = {
   '1m': ['5m', '15m', '1h', '4h'],
   '5m': ['15m', '1h', '4h'],
@@ -54,6 +89,8 @@ type QualityReport = {
 function DataHub() {
   const [catalogue, setCatalogue] = useState<{ items: CatalogueItem[]; summary: any } | null>(null)
   const [imports, setImports] = useState<ImportItem[]>([])
+  const [tickCoverage, setTickCoverage] = useState<TickCoverage | null>(null)
+  const [tickProviderStatus, setTickProviderStatus] = useState<TickProviderStatus | null>(null)
   const [quality, setQuality] = useState<QualityReport | null>(null)
   const [symbol, setSymbol] = useState('EURUSD')
   const [timeframe, setTimeframe] = useState('1h')
@@ -68,12 +105,16 @@ function DataHub() {
     setBusy(true)
     setError('')
     try {
-      const [catalogueResult, importResult] = await Promise.all([
+      const [catalogueResult, importResult, tickResult, providerResult] = await Promise.all([
         api('/data/catalog'),
         api('/data/imports?limit=30'),
+        api<TickCoverage>('/ticks/coverage'),
+        api<TickProviderStatus>('/ticks/provider-status'),
       ])
       setCatalogue(catalogueResult)
       setImports(importResult.items ?? [])
+      setTickCoverage(tickResult)
+      setTickProviderStatus(providerResult)
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -120,12 +161,14 @@ function DataHub() {
     void inspectQuality('EURUSD', '1h')
   }, [])
 
+  const tickSummary = tickCoverage?.summary
+
   return (
     <div className="data-hub">
       <div className="page-heading">
-        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 0.5.0</div>
+        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 0.6.0</div>
         <h1>Data hub</h1>
-        <p>Inspect the local archive, review import provenance, identify potential gaps and derive complete intraday timeframes.</p>
+        <p>Inspect OHLC and historical tick archives, review source provenance, identify potential gaps and audit data quality.</p>
       </div>
 
       {error && <div className="data-message data-error">{error}</div>}
@@ -137,6 +180,29 @@ function DataHub() {
         <div className="data-kpi"><span>Archived bars</span><b>{Number(catalogue?.summary?.total_bars ?? 0).toLocaleString()}</b><small>Imported plus derived OHLC bars</small></div>
         <div className="data-kpi"><span>Import batches</span><b>{catalogue?.summary?.import_batches ?? 0}</b><small>Immutable upload records</small></div>
       </div>
+
+      <section className="panel">
+        <div className="panel-head">
+          <div><div className="eyebrow">HISTORICAL QUOTE ARCHIVE</div><h2>Tick coverage</h2><small className="data-footnote">Provider: {tickProviderStatus?.provider_id ?? 'dukascopy_s3'} · Adapter {tickProviderStatus?.enabled ? 'enabled' : 'disabled by default'} · {tickProviderStatus?.connected ? 'connected' : 'not connected'}</small></div>
+          <button className="secondary" onClick={() => void loadData()} disabled={busy}>Refresh tick coverage</button>
+        </div>
+        <div className="data-kpis data-kpis-compact">
+          <div className="data-kpi"><span>Pairs with ticks</span><b>{tickSummary?.symbols_with_ticks ?? 0} / 7</b></div>
+          <div className="data-kpi"><span>Archived tick events</span><b>{Number(tickSummary?.tick_count ?? 0).toLocaleString()}</b></div>
+          <div className="data-kpi"><span>Valid quote records</span><b>{Number(tickSummary?.valid_tick_count ?? 0).toLocaleString()}</b></div>
+          <div className="data-kpi"><span>Flagged records</span><b>{Number(tickSummary?.invalid_tick_count ?? 0).toLocaleString()}</b></div>
+        </div>
+        <div className="table-wrap">
+          <table><thead><tr><th>Pair</th><th>Days with ticks</th><th>Tick records</th><th>Valid</th><th>Flagged</th><th>First date</th><th>Last date</th><th>No object</th><th>Empty files</th><th>Failed days</th></tr></thead>
+            <tbody>{(tickCoverage?.items ?? []).map(item => <tr key={item.symbol}>
+              <td><b>{item.symbol}</b></td><td>{item.days_with_ticks.toLocaleString()}</td><td>{item.tick_count.toLocaleString()}</td>
+              <td>{item.valid_tick_count.toLocaleString()}</td><td>{item.invalid_tick_count.toLocaleString()}</td>
+              <td>{item.first_date ?? '—'}</td><td>{item.last_date ?? '—'}</td><td>{item.no_data_days}</td><td>{item.no_ticks_days}</td><td>{item.failed_days}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <p className="data-footnote">Historical Dukascopy S3 adapter is disabled by default. Downloading is a separate, explicitly acknowledged CLI task. Quote-volume fields are not market-book depth; the existing backtester still uses OHLC bars.</p>
+      </section>
 
       <section className="panel">
         <div className="panel-head">

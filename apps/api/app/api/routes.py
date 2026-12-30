@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, Query, HTTPException
 from ..core.database import db_session
-from ..core.config import PROJECT_ROOT, DATA_DIR
+from ..core.config import PROJECT_ROOT, DATA_DIR, DUKASCOPY_S3_ENABLED, DUKASCOPY_DATA_TERMS_CONFIRMED, DUKASCOPY_S3_BUCKET, DUKASCOPY_S3_REGION
 from ..domain.instruments import get_instruments, get_instrument, TIMEFRAMES
 from ..domain.schemas import EventCreate, BacktestRequest, HistoricalPaperRequest, PaperOrderRequest, ResearchExperimentCreate
 from ..services.event_store import record_event, list_events, utc_now
@@ -18,6 +18,7 @@ from ..services.paper import create_paper_order, close_paper_position, list_pape
 from ..services.research import create_experiment, list_experiments, list_models
 from ..services.recovery import save_checkpoint, set_watermark, recovery_status, replay_events
 from ..services.cross_market import currency_strength, rolling_pair_correlations
+from ..services.tick_archive import get_tick_coverage
 
 router = APIRouter(prefix="/api")
 
@@ -26,7 +27,7 @@ router = APIRouter(prefix="/api")
 def health():
     with db_session() as conn:
         conn.execute('SELECT 1')
-    return {"status": "OK", "service": "nexora-forex-api", "mode": "LOCAL_RESEARCH_AND_PAPER", "live_trading_enabled": False, "data_directory": str(DATA_DIR)}
+    return {"status": "OK", "service": "nexora-forex-api", "mode": "LOCAL_RESEARCH_AND_PAPER", "live_trading_enabled": False, "data_directory": str(DATA_DIR), "release": "0.6.0"}
 
 
 @router.get('/overview')
@@ -65,6 +66,28 @@ async def import_csv(symbol: str, timeframe: str = '1h', file: UploadFile = File
         return import_csv_bytes(content, symbol, timeframe, source=f'upload:{file.filename}')
     except ValueError as exc:
         raise HTTPException(400, str(exc))
+
+
+@router.get('/ticks/provider-status')
+def tick_provider_status():
+    return {
+        "provider_id": "dukascopy_s3",
+        "transport": "AWS S3 Requester Pays",
+        "bucket": DUKASCOPY_S3_BUCKET,
+        "region": DUKASCOPY_S3_REGION,
+        "enabled": DUKASCOPY_S3_ENABLED,
+        "data_terms_acknowledged": DUKASCOPY_DATA_TERMS_CONFIRMED,
+        "credentials": "Resolved by boto3 AWS credential chain at download time; not inspected or exposed by this endpoint.",
+        "connected": False,
+        "live_feed": False,
+        "real_execution": False,
+        "note": "This release provides the historical adapter. No live MT5 connection is implemented.",
+    }
+
+
+@router.get('/ticks/coverage')
+def tick_coverage():
+    return get_tick_coverage()
 
 
 @router.post('/scan')
@@ -181,7 +204,7 @@ def recovery(): return recovery_status()
 
 @router.post('/recovery/checkpoint')
 def checkpoint(component: str = 'orchestrator'):
-    return save_checkpoint(component, {"database_state": "LOCAL_ARCHIVE_ONLY", "timestamp": utc_now()}, code_version='0.5.0')
+    return save_checkpoint(component, {"database_state": "LOCAL_ARCHIVE_ONLY", "timestamp": utc_now()}, code_version='0.6.0')
 
 
 @router.post('/recovery/watermark')

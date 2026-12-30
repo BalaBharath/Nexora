@@ -14,8 +14,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Nexora Forex Research API",
-    version="0.5.0",
-    description="Single-user Forex research and simulated-paper platform. Live data adapters and real execution are not connected.",
+    version="0.6.0",
+    description="Single-user Forex research platform with a resumable historical tick archive. Live broker feeds and real execution remain disabled.",
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -35,4 +35,5 @@ def root():
         "api": "/docs",
         "mode": "LOCAL_FOREX_RESEARCH_AND_PAPER",
         "live_trading_enabled": False,
+        "release": "0.6.0",
     }

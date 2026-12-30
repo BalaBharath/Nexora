@@ -78,6 +78,19 @@ CREATE TABLE IF NOT EXISTS system_checkpoints (
  checkpoint_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, component TEXT NOT NULL,
  state_json TEXT NOT NULL, code_version TEXT NOT NULL, data_watermark TEXT
 );
+CREATE TABLE IF NOT EXISTS historical_tick_days (
+ provider_id TEXT NOT NULL, symbol TEXT NOT NULL, session_date TEXT NOT NULL,
+ status TEXT NOT NULL, s3_key TEXT, raw_path TEXT, parquet_path TEXT,
+ raw_sha256 TEXT, parquet_sha256 TEXT, raw_size_bytes INTEGER NOT NULL DEFAULT 0,
+ tick_count INTEGER NOT NULL DEFAULT 0, valid_tick_count INTEGER NOT NULL DEFAULT 0,
+ invalid_tick_count INTEGER NOT NULL DEFAULT 0, first_event_ts_ms INTEGER, last_event_ts_ms INTEGER,
+ etag TEXT, error TEXT, attempted_at TEXT, completed_at TEXT, updated_at TEXT NOT NULL,
+ PRIMARY KEY(provider_id,symbol,session_date)
+);
+CREATE INDEX IF NOT EXISTS idx_historical_tick_days_symbol_date
+ ON historical_tick_days(provider_id,symbol,session_date);
+CREATE INDEX IF NOT EXISTS idx_historical_tick_days_status
+ ON historical_tick_days(provider_id,status,updated_at);
 """
 
 @contextmanager
