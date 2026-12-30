@@ -1,9 +1,9 @@
 # File and function inventory â€” build 0.3.0
 
-- Final distributable ZIP file count (excluding runtime data/caches): **86** (84 project files + this inventory + the master TXT).
-- Python named function/method definitions: **106** (82 application, 24 tests/fixture).
+- Final distributable ZIP file count (excluding runtime data/caches): **90** (88 project files + this inventory + the master TXT).
+- Python named function/method definitions: **116** (92 application, 24 tests/fixtures).
 - TypeScript/TSX named function/component definitions: **25**.
-- Total named function/method definitions: **131**. Anonymous inline JSX/event callbacks are not counted as named definitions.
+- Total named function/method definitions: **141**. Anonymous inline JSX/event callbacks are not counted as named definitions.
 
 The 84 project-file entries below are followed by the final two self-referential package entries:
 
@@ -286,3 +286,18 @@ The 84 project-file entries below are followed by the final two self-referential
 Counts include Python function/method definitions found by Python AST, including tests and the pytest fixture. TypeScript/TSX count includes named functions, components and named callback variables documented above. Inline anonymous arrow callbacks and JSX event handlers are not assigned separate names and are not included. CSS selectors, SQL statements and declarative configuration do not count as functions.
 
 
+
+## Build 0.4.0 additions and replacements
+
+- `apps/dashboard/src/App.tsx` â€” replaces the persistent-sidebar dashboard with the single-page shell, modal menu, three execution modes, read-only Intelligence view and Historical Paper controls/results.
+- `apps/dashboard/src/main.tsx` â€” loads the new single-page visual layer after the existing style sheets.
+- `apps/dashboard/src/single-page.css` â€” responsive single-page header, mode selector, modal navigation, historical-paper controls, aggregate result cards and observer layouts.
+- `apps/api/app/domain/schemas.py` â€” adds `HistoricalPaperRequest` validation and symbol normalization.
+- `apps/api/app/api/routes.py` â€” adds POST `/historical-paper/run` and GET `/historical-paper/runs`.
+- `apps/api/app/services/historical_paper.py` â€” `_utc_bound` parses inclusive UTC date bounds; `_signal` computes the selected baseline signal from the prior completed bar; `_simulate_symbol` replays one symbol with abstract capital and estimated costs; `run_historical_paper` coordinates multi-symbol replay, aggregates results and persists a summary; `list_historical_paper_runs` returns saved summaries without order details.
+- `tests/test_historical_paper.py` â€” checks insufficient-data rejection, date-window historical replay, summary-only response and saved run history.
+- `scripts/apply-build-0.4.0.ps1` â€” safely updates the master TXT version/status and this inventory after the overlay is extracted.
+
+New named Python definitions: `HistoricalPaperRequest.normalise_symbols`, `historical_paper`, `historical_paper_runs`, `_utc_bound`, `_signal`, `_simulate_symbol`, `run_historical_paper`, `list_historical_paper_runs`, `test_historical_paper_requires_archived_data`, `test_historical_paper_returns_summary_not_order_list`.
+
+Updated `App.tsx` named definitions: `Icon`, `Status`, `PageHeading`, `Metric`, `Empty`, `App`, `refresh`, `closeOnEscape`, `notify`, `perform`, `loadDemo`, `runHistorical`, `selectPage`, `chooseMode`, `renderHistoricalPaper`, `renderLivePaper`, `renderLiveReal`, `renderPage`.

@@ -1,44 +1,43 @@
-# Build 0.3.0 — implementation status
+# Build 0.4.0 — implementation status
 
-## Working in this release
+## Implemented in this release
 
-- Local FastAPI backend and React/Vite dashboard with responsive layout and inline SVG navigation icons.
-- Eight research instruments (seven Forex major research symbols plus an XAUUSD reference label) and configured intraday/swing timeframes.
-- SQLite archive for OHLC bars, events, runtime traces, opportunities, decisions, paper ledger, backtests, research metadata, watermarks and checkpoints.
-- CSV OHLC validation/import, immutable raw upload archive, duplicate suppression and import-batch provenance.
-- Dataset catalogue grouped by symbol/timeframe, with bar counts, source counts, date range and import metadata.
-- Read-only quality diagnostics for invalid OHLC values, off-grid transitions and potential missing intervals.
-- UTC weekday approximation that excludes complete Saturday/Sunday intervals from gap estimates; this is not a provider/session calendar.
-- Conservative intraday resampling: complete UTC-aligned buckets only, source provenance preserved, derived rows labelled `DERIVED`, existing target data protected from mixing.
-- EMA, RSI, ATR and basic trend summaries; EMA crossover and RSI-threshold research candidates.
-- Cost estimate, net-edge gate, deterministic risk veto, multi-symbol scan and decision trace including no-trade outcomes.
-- Baseline OHLC backtesting with cost/slippage assumptions and simplified paper position records.
-- Event capture, de-duplication, observation archive and read-only replay endpoint.
-- Agent module catalogue, research hypothesis register and system storage telemetry.
-- Synthetic demo dataset and automated backend tests.
+- Single-page dashboard shell; no persistent sidebar.
+- Top-left menu opens a modal navigation panel above a dimmed/blurred backdrop; page selection closes the panel and Escape closes it.
+- Top execution-mode selector for Live · Real, Live · Paper and Historical · Paper.
+- Live-real mode is explicitly locked; there is still no live order endpoint.
+- Live-paper mode explains that a streaming feed is not configured and pauses automation rather than treating imported data as live.
+- Historical-paper configuration with start/end dates, timeframe, markets that have stored bars for that timeframe, starting simulation capital, baseline strategy, execution-cost and slippage assumptions, and per-entry capital allocation.
+- Backend historical-paper replay over stored OHLC bars, filtered by symbol/timeframe/date range.
+- Multi-market simulation with equal sub-accounts; symbols with fewer than 60 bars in the selected range are skipped and reported. If no selected symbols meet the minimum, the request is rejected.
+- Historical replay reads the previous completed bar for signals and uses the next bar open for simulated fills; any final open position is closed at the last available close.
+- Costs and slippage are applied on simulated entry and exit. Aggregate profit, loss, costs, net P&L, ending balance and trade counts are persisted and returned.
+- Historical-paper history returns aggregate summaries. The endpoint deliberately omits per-order/trade details.
+- Intelligence navigation page displays the current agent hierarchy, honest status labels and recorded runtime traces in read-only form.
+- Header Logout affordance is present; it truthfully reports that authentication is not implemented and performs no fake sign-out.
+
+## Existing capabilities retained
+
+- FastAPI backend, SQLite local archive, React/Vite dashboard.
+- CSV OHLC import, Data Hub catalogue, provenance, diagnostics and conservative intraday resampling.
+- Existing overview, market coverage, agent trace, decisions, opportunity, paper ledger, research metadata, news/event archive and system health views.
 
 ## Partial / prototype only
 
-- Weekend/session adjustment in data-quality reports is approximate; market holidays, Sunday-open periods, broker sessions and DST are not modeled.
-- Intraday resampling requires strict UTC alignment and complete buckets. Daily resampling is disabled.
-- Gold-specific intelligence, currency strength and cross-market correlations remain prototypes.
-- News/macro event memory is manual; no provider feed or source verification is connected.
-- Watermarks/checkpoints are metadata only; no provider gap-fill or stream reconciliation.
-- Portfolio allocation is a basic open-position cap, not a multi-factor optimizer.
-- Regime detection is a basic EMA trend label.
-- Paper execution uses simplified immediate bar-based fills, not order-book/microstructure simulation.
-- Backtest costs/fills are not sufficiently realistic for short-term strategy validation.
+- Historical strategies are the existing EMA crossover and RSI threshold baselines. This is not yet the complete hierarchical agent execution system or an autonomous strategy ensemble.
+- Equal sub-account allocation and per-entry fraction are simplified sizing assumptions, not a portfolio optimizer or exchange margin model.
+- Historical fills use OHLC bar opens/closes, not bid/ask ticks, order-book depth, latency, partial fills, queue position or broker execution acknowledgements.
+- Cost and slippage are configurable estimates. Contract multipliers, lot sizes, financing, taxes/fees, currency conversion and venue calendars are not yet integrated.
+- The historical simulator does not download data and cannot replay beyond the locally archived date range.
+- The existing agent catalogue is partly implemented and partly prototype/future. The Intelligence page is an observer, not an agent control console.
+- Live-paper UI is present, but a live market-data adapter and always-on collector are not present.
 
-## Not implemented
+## Not implemented / deliberately disabled
 
-- Licensed, provider-verified FX/Gold historical data or real-time feed; no 24/7 provider collector.
-- Tick/order-book storage, depth, quote/trade-flow agents or execution-grade market microstructure.
-- Provider-aware calendar, DST/session model, automatic missing-data gap-fill or broker-feed reconciliation.
-- HMM, robust change-point, causal/invariant ML or probabilistic calibration.
-- Macro-driven currency strength and event-news NLP.
-- Advanced specialist strategy pool, walk-forward/robustness suite, portfolio optimizer, CVaR and correlation-aware capital allocator.
-- Full event-driven broker simulator, order book, partial fills and reconciliation.
-- Autonomous child-agent runtime, LLM model routing, evolutionary strategy search, RL/meta-RL, market digital twin, adversarial agents or GPU job manager.
-- Production authentication, deployment, alerts, SLA monitoring or any live order adapter.
+- Real-time MT5, Indian broker or exchange data adapters.
+- Licensed market-data integrations, provider-specific subscriptions and gap-fill/reconciliation.
+- External news API/RSS collection and event verification.
+- Real broker execution, authentication, secure account linking, live order routing or live position reconciliation.
+- Production-grade risk controls, broker margin calculation and contract-aware position sizing.
 
-A dashboard page, agent catalogue entry or service name does not imply a capable autonomous AI model exists. Implementation state is based on executed code and tests, not labels.
+A page, status label, agent catalogue entry or simulation result does not imply that an autonomous AI model or broker integration exists. Implementation status is based on executable code and tests, not names in the UI.

@@ -1,9 +1,9 @@
 MASTER PROJECT HANDOFF RECORD
 PROJECT: MULTI-MARKET QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 0.3.0
+Version: 0.4.0
 Created: 30 December 2026
-Status: GitHub commit 80f6f42 contains the responsive UI and SVG icon repair. Build 0.3.0 adds local data catalogue, import provenance, read-only quality diagnostics and conservative intraday resampling; local production build and full test suite are pending user verification.
+Status: Build 0.4.0 adds the single-page mode-aware dashboard, read-only Intelligence observatory and multi-market historical-paper replay over locally archived OHLC bars. Live feeds and real execution remain unconnected/disabled.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -1358,3 +1358,56 @@ Explicitly not delivered by this release:
 Apply procedure: extract the Build 0.3.0 overlay into D:\Project - S, run
 scripts\apply-build-0.3.0.ps1, then run scripts\run-tests.ps1. Preserve .data.
 Do not commit until the local tests and Vite production build pass.
+======================================================================
+BUILD 0.4.0 - SINGLE-PAGE AUTOMATION AND HISTORICAL PAPER
+======================================================================
+
+Date: 30 December 2026
+
+Dashboard changes:
+- Persistent sidebar removed. Top-left Menu opens a modal navigation panel
+  over a dimmed and blurred background. Escape closes the panel.
+- Header contains Menu, three mode selectors and Logout.
+- Modes: Live-Real (locked), Live-Paper (paused until live data is
+  connected), and Historical-Paper (enabled for archived data replay).
+- Intelligence workspace is a read-only observatory for the existing
+  hierarchy, implementation states and recorded runtime traces.
+- Logout is only a UI affordance in this local build. Authentication is
+  not implemented; no session is falsely reported as closed.
+
+Historical paper implementation:
+- POST /api/historical-paper/run replays selected stored symbols over a
+  selected timeframe and inclusive UTC date range.
+- The simulation currently supports the baseline EMA trend and RSI
+  reversion strategies only. It requires at least 60 bars per processed
+  symbol, uses previous completed-bar signals and next-bar-open simulated
+  fills, and closes a remaining position at the final stored close.
+- Each selected market receives an equal sub-account. A symbol with
+  insufficient data is skipped and its capital allocation remains cash.
+- User-entered cost and slippage assumptions are applied on entry and exit.
+- Aggregate P&L, costs, ending capital and trade counts are stored in the
+  existing backtest history table. Individual order details are not returned
+  by this endpoint and are not shown in the UI.
+- Amounts are abstract simulation units. Contract multipliers, lot sizes,
+  currency conversion, taxes, financing and broker margin are not modeled.
+
+Important status:
+- No external market-data, news, MT5, Indian broker or exchange adapter is
+  connected by this release.
+- Live-Paper waits for a verified live feed. Live-Real remains disabled;
+  no broker order endpoint or account credential integration is present.
+- The Intelligence page observes implemented/prototype/future modules;
+  it does not claim that every listed module is an autonomous running bot.
+
+Local verification performed during package preparation:
+- Python syntax compilation completed for the new service, request schema
+  and API routes.
+- TypeScript/TSX transpile syntax check completed for the replacement app.
+- The historical service was smoke-tested against an isolated temporary
+  SQLite fixture and summary/history persistence worked. A full run against
+  the user's project environment and full frontend production build remain
+  to be executed locally with scripts/run-tests.ps1 and npm run build.
+
+Apply:
+  Extract the Build 0.4.0 overlay into D:\Project - S, then run
+  scripts\apply-build-0.4.0.ps1 from PowerShell. Preserve .data and .env.

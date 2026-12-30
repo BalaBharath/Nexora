@@ -2,73 +2,306 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { api, post } from './api'
 import DataHub from './DataHub'
 
-type Page='Overview'|'Market Monitor'|'Agent Observatory'|'Decision Flow'|'Opportunity Board'|'Portfolio & Risk'|'News & Events'|'Research Lab'|'Backtest & Paper'|'System Health'|'Data Hub'
-type Agent={id:string;name:string;parent:string|null;status:string;description:string}
-const pages:Page[]=['Overview','Market Monitor','Data Hub','Agent Observatory','Decision Flow','Opportunity Board','Portfolio & Risk','News & Events','Research Lab','Backtest & Paper','System Health']
-function UiIcon({ name }: { name: Page | 'refresh' | 'arrow-up-right' }) {
-  const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const, focusable: false as const }
+type Mode = 'LIVE_REAL' | 'LIVE_PAPER' | 'HISTORICAL_PAPER'
+type Page = 'Overview' | 'Market Monitor' | 'Intelligence' | 'Decision Flow' | 'Opportunity Board' | 'Portfolio & Risk' | 'News & Events' | 'Research Lab' | 'Data Hub' | 'System Health'
+type NavItem = { page: Page; description: string; group: string }
+
+type Agent = { id: string; name: string; parent: string | null; status: string; description: string }
+
+const navigation: NavItem[] = [
+  { page: 'Overview', description: 'System snapshot and activity', group: 'Workspace' },
+  { page: 'Market Monitor', description: 'Instrument and dataset coverage', group: 'Workspace' },
+  { page: 'Intelligence', description: 'Agent hierarchy and runtime traces', group: 'Intelligence' },
+  { page: 'Decision Flow', description: 'Decision audit trail', group: 'Intelligence' },
+  { page: 'Opportunity Board', description: 'Eligible and rejected candidates', group: 'Intelligence' },
+  { page: 'Portfolio & Risk', description: 'Paper positions and risk controls', group: 'Execution' },
+  { page: 'Research Lab', description: 'Hypotheses and model registry', group: 'Research' },
+  { page: 'News & Events', description: 'News and macro event archive', group: 'Research' },
+  { page: 'Data Hub', description: 'Imports, data quality and provenance', group: 'Data' },
+  { page: 'System Health', description: 'Runtime, storage and recovery status', group: 'System' },
+]
+
+const modeOptions: { value: Mode; label: string; short: string; description: string }[] = [
+  { value: 'LIVE_REAL', label: 'Live · Real', short: 'REAL', description: 'Real broker execution. Locked until a supported broker, legal venue and risk gates are configured.' },
+  { value: 'LIVE_PAPER', label: 'Live · Paper', short: 'LIVE PAPER', description: 'Paper fills using a live feed. No live market-data adapter is connected in this build.' },
+  { value: 'HISTORICAL_PAPER', label: 'Historical · Paper', short: 'HISTORICAL', description: 'Replay stored historical bars and simulate decisions and fills without sending orders to a broker.' },
+]
+
+const fmt = (value: unknown, digits = 2) => typeof value === 'number' && Number.isFinite(value)
+  ? value.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: digits })
+  : '—'
+const money = (value: unknown) => fmt(value, 2)
+const datePart = (value: string | undefined) => value ? value.slice(0, 10) : ''
+
+function Icon({ name }: { name: string }) {
+  const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const }
   switch (name) {
-    case 'Overview': return <svg {...common}><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
-    case 'Market Monitor': return <svg {...common}><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
-    case 'Agent Observatory': return <svg {...common}><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M11 7.3 6 16.7M13 7.3l5 9.4M7.5 19h9"/></svg>
-    case 'Decision Flow': return <svg {...common}><path d="M5 4v5a3 3 0 0 0 3 3h8a3 3 0 0 1 3 3v5M15 17l4 4 4-4"/></svg>
-    case 'Opportunity Board': return <svg {...common}><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M22 12h-3"/></svg>
-    case 'Portfolio & Risk': return <svg {...common}><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-    case 'News & Events': return <svg {...common}><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M7 13h4M7 17h7"/></svg>
-    case 'Research Lab': return <svg {...common}><path d="M9 3h6M10 3v6l-5.5 9.1A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.9L14 9V3M8 15h8"/></svg>
-    case 'Backtest & Paper': return <svg {...common}><path d="M3 3v18h18M6 15l4-4 3 2 6-7"/><path d="M15 6h4v4"/></svg>
-    case 'System Health': return <svg {...common}><path d="M3 12h4l2.2-6 4.2 12 2.2-6H21"/></svg>
-    case 'Data Hub': return <svg {...common}><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+    case 'menu': return <svg {...common}><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+    case 'close': return <svg {...common}><path d="m6 6 12 12M18 6 6 18" /></svg>
     case 'refresh': return <svg {...common}><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
-    case 'arrow-up-right': return <svg {...common}><path d="M7 17 17 7M8 7h9v9"/></svg>
-    default: return null
+    case 'logout': return <svg {...common}><path d="M10 17 15 12 10 7M15 12H3M21 4v16" /></svg>
+    case 'arrow': return <svg {...common}><path d="M7 17 17 7M8 7h9v9" /></svg>
+    case 'shield': return <svg {...common}><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    case 'pulse': return <svg {...common}><path d="M3 12h4l2.2-6 4.2 12 2.2-6H21"/></svg>
+    case 'brain': return <svg {...common}><path d="M12 4a3 3 0 0 0-5.7 1.2A3.5 3.5 0 0 0 4 11.5a3.5 3.5 0 0 0 2.8 5.8A3.2 3.2 0 0 0 12 20M12 4a3 3 0 0 1 5.7 1.2A3.5 3.5 0 0 1 20 11.5a3.5 3.5 0 0 1-2.8 5.8A3.2 3.2 0 0 1 12 20M12 4v16M7 9h3M14 14h3"/></svg>
+    case 'chart': return <svg {...common}><path d="M3 3v18h18M6 15l4-4 3 2 6-7"/></svg>
+    case 'database': return <svg {...common}><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
+    default: return <svg {...common}><circle cx="12" cy="12" r="8" /></svg>
   }
 }
-const fmt=(n:any,d=2)=>typeof n==='number'?n.toLocaleString(undefined,{maximumFractionDigits:d}):'-'
-function Pill({value}:{value:string}){return <span className={`pill ${value.toLowerCase().replaceAll('_','-')}`}>{value.replaceAll('_',' ')}</span>}
-function Metric({label,value,sub}:{label:string,value:any,sub?:string}){return <div className="metric"><div className="metric-label">{label}</div><div className="metric-value">{value}</div>{sub&&<div className="metric-sub">{sub}</div>}</div>}
-function Empty({title,detail}:{title:string,detail:string}){return <div className="empty"><div className="empty-mark" aria-hidden="true"><span className="empty-ring" /></div><b>{title}</b><span>{detail}</span></div>}
-function App(){
- const [page,setPage]=useState<Page>('Overview'); const [data,setData]=useState<any>({}); const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [toast,setToast]=useState('');
- const [timeframe,setTimeframe]=useState('1h'); const [symbol,setSymbol]=useState('EURUSD'); const [cost,setCost]=useState('4');
- const [eventTitle,setEventTitle]=useState(''); const [eventContent,setEventContent]=useState(''); const [eventType,setEventType]=useState('NEWS');
- const [hypothesis,setHypothesis]=useState(''); const [experimentName,setExperimentName]=useState('');
- const [candidate,setCandidate]=useState(''); const [quantity,setQuantity]=useState('100');
- const [btStrategy,setBtStrategy]=useState('ema_trend'); const [equity,setEquity]=useState('10000');
- const refresh=useCallback(async()=>{setBusy(true);setError('');try{const [overview,agents,agentRuns,opps,decisions,events,paper,experiments,backtests,recovery,metrics,instruments]=await Promise.all([api('/overview'),api('/agents'),api('/agent-runs'),api('/opportunities'),api('/decisions'),api('/events'),api('/paper/state'),api('/research/experiments'),api('/backtests'),api('/recovery/status'),api('/system/metrics'),api('/instruments')]);setData({overview,agents:agents.items,agentRuns:agentRuns.items,opps:opps.items,decisions:decisions.items,events:events.items,paper,experiments:experiments.items,backtests:backtests.items,recovery,metrics,instruments:instruments.items})}catch(e){setError((e as Error).message)}finally{setBusy(false)}},[])
- useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),15000);return()=>window.clearInterval(timer)},[refresh])
- const act=async(label:string,fn:()=>Promise<any>)=>{setBusy(true);setError('');try{const result=await fn();setToast(label);window.setTimeout(()=>setToast(''),3500);await refresh();return result}catch(e){setError((e as Error).message);return null}finally{setBusy(false)}}
- const loadDemo=()=>act('Synthetic demo data loaded',()=>post('/demo/load'))
- const runScan=()=>act('Market scan completed - no orders placed',()=>post(`/scan?timeframe=${timeframe}&estimated_cost_bps=${encodeURIComponent(cost)}`))
- const upload=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();const input=(event.currentTarget.elements.namedItem('csv') as HTMLInputElement);const file=input.files?.[0];if(!file)return;const form=new FormData();form.append('file',file);void act('CSV import completed',()=>api(`/data/import-csv?symbol=${symbol}&timeframe=${timeframe}`,{method:'POST',body:form}));event.currentTarget.reset()}
- const submitEvent=(event:FormEvent)=>{event.preventDefault();void act('Event archived',()=>post('/events',{event_type:eventType,event_time:new Date().toISOString(),source:'manual-dashboard',title:eventTitle,content:eventContent}))}
- const submitExperiment=(event:FormEvent)=>{event.preventDefault();void act('Research hypothesis recorded',()=>post('/research/experiments',{name:experimentName,hypothesis}))}
- const runBt=()=>act('Backtest finished',()=>post('/backtests/run',{symbol,timeframe,strategy_id:btStrategy,initial_equity:Number(equity),cost_bps_per_side:Number(cost)/4,slippage_bps_per_side:Number(cost)/4,position_fraction:.1}))
- const createPaper=()=>act('Simulated paper order created',()=>post('/paper/orders',{candidate_id:candidate,quantity:Number(quantity)}))
- const ranked=useMemo(()=>[...(data.opps??[])].filter((x:any)=>x.status==='ELIGIBLE').slice(0,10),[data.opps])
- const renderPage=()=>{
-  if(page==='Overview')return <>
-   <div className="hero"><div><div className="eyebrow">NEXORA OPERATIONS / BUILD 0.3.0</div><h1>Market intelligence.<br/><em>Under observation.</em></h1><p>One control room for market data, candidate research, deterministic risk checks and simulated execution.</p><div className="hero-actions"><button className="primary" onClick={()=>void loadDemo()} disabled={busy}>Load demo dataset <UiIcon name="arrow-up-right" /></button><button className="secondary" onClick={()=>void runScan()} disabled={busy}>Run market scan</button></div></div><div className="hero-side"><div className="orb"><span>SIM</span></div><div className="hero-status"><Pill value="PAPER_ONLY"/><span>Live execution is hard-disabled</span></div></div></div>
-   <div className="metrics"><Metric label="Instruments" value="08" sub="7 FX research pairs + Gold reference"/><Metric label="Archived bars" value={fmt(data.overview?.counts?.bars,0)} sub="Synthetic demo or your CSV files"/><Metric label="Agent modules" value={fmt(data.agents?.length,0)} sub={`${(data.agents??[]).filter((a:Agent)=>a.status==='IMPLEMENTED').length} implemented`}/><Metric label="Open paper positions" value={fmt(data.overview?.open_positions,0)} sub="No real orders"/></div>
-   <div className="grid two"><section className="panel"><div className="panel-head"><div><div className="eyebrow">PIPELINE</div><h2>Operating sequence</h2></div><Pill value="LOCAL"/></div><div className="pipeline">{['Collect & validate data','Build market state','Generate specialist candidates','Compete after estimated costs','Independent risk veto','Paper execution only'].map((s,i)=><div className="pipeline-step" key={s}><span>{String(i+1).padStart(2,'0')}</span><b>{s}</b><i>{i===5?'SIMULATED':'READY / ON DEMAND'}</i></div>)}</div></section><section className="panel"><div className="panel-head"><div><div className="eyebrow">LATEST ACTIVITY</div><h2>Decision stream</h2></div><button className="text-button" onClick={()=>setPage('Decision Flow')}>View trace</button></div>{(data.decisions??[]).slice(0,4).map((d:any)=><div className="activity" key={d.decision_id}><span className="activity-dot"/><div><b>{d.action.replaceAll('_',' ')}</b><small>{d.reason}</small></div><time>{new Date(d.created_at).toLocaleTimeString()}</time></div>)}{!data.decisions?.length&&<Empty title="No decisions recorded" detail="Load demo data, then run a scan."/>}</section></div>
-   <div className="notice"><span>i</span><div><b>Research mode only.</b> Synthetic bars are for checking software flow, not measuring edge. The system may scan frequently and still correctly choose no trade.</div></div>
-  </>
-  if(page==='Market Monitor')return <><Header eyebrow="MARKET PERCEPTION" title="Market monitor" subtitle="Instrument coverage and computed state across the research universe."/><div className="toolbar"><label>Timeframe<select value={timeframe} onChange={e=>setTimeframe(e.target.value)}>{['1m','5m','15m','1h','4h','1d'].map(x=><option key={x}>{x}</option>)}</select></label><button className="primary" onClick={()=>void runScan()} disabled={busy}>Evaluate all markets</button></div><div className="table-wrap"><table><thead><tr><th>Instrument</th><th>Class</th><th>Bars</th><th>Last close</th><th>EMA regime</th><th>RSI 14</th><th>ATR 14</th><th>Status</th></tr></thead><tbody>{(data.instruments??[]).map((x:any)=><MarketRow key={x.symbol} item={x} timeframe={timeframe}/>)}</tbody></table></div><div className="panel upload-panel"><div><div className="eyebrow">LOCAL DATA INGESTION</div><h2>Import your own OHLC CSV</h2><p>Validation is performed before any rows are committed. Duplicate bars are ignored.</p></div><form onSubmit={upload} className="import-form"><label>Symbol<select value={symbol} onChange={e=>setSymbol(e.target.value)}>{(data.instruments??[]).map((x:any)=><option key={x.symbol}>{x.symbol}</option>)}</select></label><label>CSV file<input name="csv" type="file" accept=".csv" required/></label><button className="secondary">Validate & import</button></form></div></>
-  if(page==='Agent Observatory')return <><Header eyebrow="RUNTIME TRACEABILITY" title="Agent observatory" subtitle="Permanent hierarchy with truthful implementation states. Planned modules are not reported as running AI agents."/><div className="legend"><Pill value="IMPLEMENTED"/><Pill value="PARTIAL"/><Pill value="RESEARCH_ONLY"/><Pill value="NOT_IMPLEMENTED"/><Pill value="DISABLED"/></div><div className="agent-tree">{(data.agents??[]).map((a:Agent)=><div className={`agent-node ${a.parent?'child':''}`} key={a.id}><span className={`node-mark ${a.parent ? "node-mark-child" : "node-mark-root"}`} aria-hidden="true"><span /></span><div className="agent-copy"><b>{a.name}</b><small>{a.description}</small><code>{a.id}</code></div><Pill value={a.status}/></div>)}</div><section className="panel"><div className="panel-head"><h2>Latest runtime child runs</h2><span className="muted">Trace IDs and actual function execution</span></div>{(data.agentRuns??[]).slice(0,30).map((r:any)=><div className="activity" key={r.run_id}><span className="activity-dot"/><div><b>{r.agent_id}</b><small>{r.parent_run_id?`Parent: ${r.parent_run_id.slice(0,8)} - `:''}{r.error??JSON.stringify(r.output)}</small><code>{r.run_id}</code></div><Pill value={r.status}/></div>)}{!data.agentRuns?.length&&<Empty title="No agent runs yet" detail="Run a market scan to create a trace of the modules that executed."/>}</section></>
-  if(page==='Decision Flow')return <><Header eyebrow="DECISION AUDIT" title="Decision flow" subtitle="Every scan stores market observations, candidate evaluations, rejections and its final no-trade / candidate-available decision."/><div className="timeline">{(data.decisions??[]).map((d:any)=><div className="timeline-item" key={d.decision_id}><span className="timeline-line"/><div className="panel"><div className="panel-head"><b>{d.action}</b><time>{new Date(d.created_at).toLocaleString()}</time></div><p>{d.reason}</p><code>Trace {d.trace_id}</code></div></div>)}{!data.decisions?.length&&<Empty title="No scan trace yet" detail="Run a market scan to create a new decision record."/>}</div></>
-  if(page==='Opportunity Board')return <><Header eyebrow="CANDIDATE COMPETITION" title="Opportunity board" subtitle="Candidates are research objects. Only eligible candidates can be passed to the paper simulator."/><div className="toolbar"><label>Scan timeframe<select value={timeframe} onChange={e=>setTimeframe(e.target.value)}>{['5m','15m','1h','4h','1d'].map(x=><option key={x}>{x}</option>)}</select></label><label>Estimated round cost (bps)<input type="number" value={cost} min="0" step="0.5" onChange={e=>setCost(e.target.value)}/></label><button className="primary" onClick={()=>void runScan()} disabled={busy}>Run market scan</button></div><div className="table-wrap"><table><thead><tr><th>Symbol</th><th>Strategy</th><th>Direction</th><th>Gross bps</th><th>Cost bps</th><th>Net bps</th><th>Status</th><th>Action</th></tr></thead><tbody>{(data.opps??[]).slice(0,40).map((o:any)=><tr key={o.candidate_id}><td><b>{o.symbol}</b><small>{o.timeframe} - {o.horizon}</small></td><td>{o.strategy_id}</td><td><Pill value={o.direction}/></td><td>{fmt(o.expected_gross_bps,2)}</td><td>{fmt(o.estimated_cost_bps,2)}</td><td>{fmt(o.expected_net_bps,2)}</td><td><Pill value={o.status}/>{o.rejection_reason&&<small>{o.rejection_reason}</small>}</td><td>{o.status==='ELIGIBLE'?<button className="small-button" onClick={()=>{setCandidate(o.candidate_id);setPage('Backtest & Paper')}}>Paper setup</button>:'-'}</td></tr>)}</tbody></table>{!data.opps?.length&&<Empty title="No candidates yet" detail="Load demo data and run a scan."/>}</div></>
-  if(page==='Portfolio & Risk')return <><Header eyebrow="INDEPENDENT RISK CONTROL" title="Portfolio & risk" subtitle="The risk governor is deterministic and has veto authority. This simulator has no production capital or contract model."/><div className="metrics"><Metric label="Open positions" value={data.overview?.open_positions??0}/><Metric label="Max paper positions" value="5" sub="Fixed local safety cap"/><Metric label="Minimum net edge" value="2 bps" sub="Prototype threshold only"/><Metric label="Live order route" value="DISABLED" sub="No live endpoint in code"/></div><section className="panel"><h2>Paper positions</h2><PaperTable positions={data.paper?.positions??[]} onClose={(id:string)=>void act('Paper position closed at latest stored 1h price',()=>post(`/paper/positions/${id}/close`))}/></section><div className="notice warning"><span>!</span><div><b>Not a production portfolio risk model.</b> Currency factor exposure, multi-strategy correlation constraints, drawdown state, lot sizing and contract multipliers are not complete in this build.</div></div></>
-  if(page==='News & Events')return <><Header eyebrow="EVENT MEMORY" title="News & events" subtitle="Manually captured context is archived even when no trade is generated. No external news service is connected."/><form className="panel event-form" onSubmit={submitEvent}><div className="form-grid"><label>Event type<select value={eventType} onChange={e=>setEventType(e.target.value)}><option>NEWS</option><option>MACRO</option><option>MARKET_EVENT</option><option>OBSERVATION</option><option>SYSTEM</option></select></label><label>Headline<input value={eventTitle} onChange={e=>setEventTitle(e.target.value)} required maxLength={300}/></label></div><label>Context<textarea value={eventContent} onChange={e=>setEventContent(e.target.value)} rows={3}/></label><button className="primary">Archive event</button></form><div className="event-list">{(data.events??[]).map((x:any)=><div className="event-card" key={x.id}><div><Pill value={x.event_type}/><time>{new Date(x.event_time).toLocaleString()}</time></div><b>{x.payload?.title??x.event_type}</b><p>{x.payload?.content??JSON.stringify(x.payload)}</p><small>{x.source} - {x.symbol??'GLOBAL'}</small></div>)}{!data.events?.length&&<Empty title="Archive is empty" detail="Add an event above or run a market scan to record observations."/>}</div></>
-  if(page==='Research Lab')return <><Header eyebrow="ISOLATED RESEARCH WORKSPACE" title="Research laboratory" subtitle="Record hypotheses and track model metadata. Training, evolution and model promotion are not active in this release."/><form className="panel event-form" onSubmit={submitExperiment}><div className="form-grid"><label>Experiment name<input value={experimentName} onChange={e=>setExperimentName(e.target.value)} required minLength={2}/></label><label>Hypothesis<textarea value={hypothesis} onChange={e=>setHypothesis(e.target.value)} required rows={2}/></label></div><button className="primary">Record hypothesis</button></form><section className="panel"><div className="panel-head"><h2>Experiment registry</h2><Pill value="METADATA_ONLY"/></div>{(data.experiments??[]).map((x:any)=><div className="activity" key={x.experiment_id}><span className="activity-dot"/><div><b>{x.name}</b><small>{x.hypothesis}</small></div><Pill value={x.status}/></div>)}{!data.experiments?.length&&<Empty title="No experiments recorded" detail="Record the first research hypothesis above."/>}</section><div className="notice"><span>GPU</span><div><b>No GPU job is launched by this build.</b> Neural/RL training will be a separately checkpointed research worker in a later implementation, isolated from the paper execution process.</div></div></>
-  if(page==='Backtest & Paper')return <><Header eyebrow="SIMULATION WORKBENCH" title="Backtest & paper" subtitle="Run a historical baseline simulation, then inspect candidate orders in a separate simulated ledger."/><div className="grid two"><form className="panel form-stack" onSubmit={e=>{e.preventDefault();void runBt()}}><div className="eyebrow">HISTORICAL SIMULATION</div><h2>Run baseline backtest</h2><label>Instrument<select value={symbol} onChange={e=>setSymbol(e.target.value)}>{(data.instruments??[]).map((x:any)=><option key={x.symbol}>{x.symbol}</option>)}</select></label><label>Timeframe<select value={timeframe} onChange={e=>setTimeframe(e.target.value)}>{['5m','15m','1h','4h','1d'].map(x=><option key={x}>{x}</option>)}</select></label><label>Strategy<select value={btStrategy} onChange={e=>setBtStrategy(e.target.value)}><option value="ema_trend">EMA trend cross</option><option value="rsi_reversion">RSI mean reversion</option></select></label><label>Initial equity (abstract units)<input type="number" value={equity} onChange={e=>setEquity(e.target.value)} min="1"/></label><button className="primary">Run backtest</button><small>Costs are configurable bps assumptions. Position fraction is fixed at 10% in this starter.</small></form><form className="panel form-stack" onSubmit={e=>{e.preventDefault();void createPaper()}}><div className="eyebrow">SIMULATED EXECUTION</div><h2>Create paper order</h2><label>Eligible candidate ID<input value={candidate} onChange={e=>setCandidate(e.target.value)} required placeholder="Paste candidate ID"/></label><label>Quantity (abstract units)<input type="number" value={quantity} onChange={e=>setQuantity(e.target.value)} min="0.000001" step="any" required/></label><button className="secondary">Submit to paper broker</button><small>Only a previously scanned eligible candidate is accepted. Fill is simulated at the saved candidate entry price.</small></form></div><section className="panel"><div className="panel-head"><h2>Recent backtests</h2><span className="muted">{data.backtests?.length??0} runs</span></div>{(data.backtests??[]).map((b:any)=><div className="backtest-row" key={b.backtest_id}><div><b>{b.symbol} - {b.strategy_id}</b><small>{b.timeframe} - {b.trades} trades - {new Date(b.created_at).toLocaleString()}</small></div><strong className={Number(b.net_return_pct)>=0?'positive':'negative'}>{fmt(b.net_return_pct,2)}%</strong><span>DD {fmt(b.max_drawdown_pct,2)}%</span></div>)}{!data.backtests?.length&&<Empty title="No backtests yet" detail="Load demo bars, then run a baseline simulation."/>}</section><section className="panel"><h2>Paper orders & positions</h2><PaperTable positions={data.paper?.positions??[]} onClose={(id:string)=>void act('Paper position closed at latest stored 1h price',()=>post(`/paper/positions/${id}/close`))}/></section></>
-  if(page==='Data Hub')return <DataHub/>
-  return <><Header eyebrow="RUNTIME TELEMETRY" title="System health" subtitle="Local API, persistent archive and machine storage status."/><div className="metrics"><Metric label="API process" value="RUNNING" sub={`PID ${data.metrics?.pid??'-'}`}/><Metric label="Disk free" value={`${fmt((data.metrics?.disk_free_bytes??0)/1024**3,1)} GB`}/><Metric label="GPU needed" value="NO"/><Metric label="Live trading" value="DISABLED"/></div><section className="panel"><div className="panel-head"><h2>Archive recovery status</h2><button className="text-button" onClick={()=>void act('Checkpoint saved',()=>post('/recovery/checkpoint?component=dashboard'))}>Save checkpoint</button></div><div className="metrics"><Metric label="Bars" value={data.recovery?.counts?.bars??0}/><Metric label="Events" value={data.recovery?.counts?.events??0}/><Metric label="Agent runs" value={data.recovery?.counts?.agent_runs??0}/><Metric label="Decisions" value={data.recovery?.counts?.decisions??0}/></div><p className="muted">{data.recovery?.recovery_claim}</p><Pill value={data.recovery?.provider_gap_fill??'UNKNOWN'}/></section></>
- }
- return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark">N<span>X</span></div><div><b>NEXORA</b><small>RESEARCH CONTROL ROOM</small></div></div><div className="side-label">WORKSPACE</div><nav>{pages.map(p=><button key={p} onClick={()=>setPage(p)} className={page===p?'active':''}><span><span className="nav-icon"><UiIcon name={p}/></span></span>{p}{p==='Agent Observatory'&&<i>{data.agents?.length??'-'}</i>}</button>)}</nav><div className="sidebar-bottom"><div className="connection"><span className="live-dot"/> API CONNECTION <b>{error?'ERROR':busy?'SYNCING':'LOCAL'}</b></div><small>BUILD 0.3.0 - PAPER ONLY</small><small>NO LIVE ORDER ROUTE</small></div></aside><main className="main"><header className="topbar"><div><span className="crumb">NEXORA / </span><b>{page.toUpperCase()}</b></div><div className="top-actions"><span className="mode-tag">SIMULATION MODE</span><button className="refresh" onClick={()=>void refresh()} disabled={busy}><UiIcon name="refresh" /> {busy?'Syncing':'Refresh'}</button></div></header><div className="page-content">{error&&<div className="error-banner">{error}<button onClick={()=>setError('')}>Dismiss</button></div>}{toast&&<div className="toast">{toast}</div>}{renderPage()}</div><footer><span>(c) NEXORA</span><span>LOCAL ARCHIVE - UTC TIMESTAMPS - LIVE EXECUTION OFF</span></footer></main></div>
+
+function Status({ value }: { value?: string }) {
+  const text = value || 'UNKNOWN'
+  return <span className={`nx-status ${text.toLowerCase().replaceAll('_', '-')}`}>{text.replaceAll('_', ' ')}</span>
 }
-function Header({eyebrow,title,subtitle}:{eyebrow:string,title:string,subtitle:string}){return <div className="page-heading"><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{subtitle}</p></div>}
-function MarketRow({item,timeframe}:{item:any,timeframe:string}){const [state,setState]=useState<any>(null);useEffect(()=>{let active=true;fetch(`http://127.0.0.1:8000/api/market/bars?symbol=${item.symbol}&timeframe=${timeframe}&limit=500`).then(r=>r.json()).then(x=>{if(active)setState(x.features)}).catch(()=>{});return()=>{active=false}},[item.symbol,timeframe]);return <tr><td><b>{item.symbol}</b><small>{item.name}</small></td><td>{item.asset_class}</td><td>{state?.bars??0}</td><td>{fmt(state?.last_close,5)}</td><td>{state?.trend??'-'}</td><td>{fmt(state?.rsi14,1)}</td><td>{fmt(state?.atr14,5)}</td><td><Pill value={state?.status??'NO_DATA'}/></td></tr>}
-function PaperTable({positions,onClose}:{positions:any[],onClose?:(id:string)=>void}){return <div className="table-wrap"><table><thead><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Status</th><th>P&L (abstract)</th><th>Action</th></tr></thead><tbody>{positions.map(p=><tr key={p.position_id}><td>{p.symbol}</td><td>{p.side}</td><td>{fmt(p.quantity,5)}</td><td>{fmt(p.entry_price,5)}</td><td>{fmt(p.exit_price,5)}</td><td><Pill value={p.status}/></td><td>{fmt(p.realised_pnl,2)}</td><td>{p.status==='OPEN'&&onClose?<button className="small-button" onClick={()=>onClose(p.position_id)}>Close</button>:'-'}</td></tr>)}</tbody></table>{!positions.length&&<Empty title="No paper positions" detail="Only eligible scanned candidates may be simulated."/>}</div>}
+
+function PageHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
+  return <div className="nx-page-heading"><div className="nx-eyebrow">{eyebrow}</div><h1>{title}</h1><p>{subtitle}</p></div>
+}
+
+function Metric({ label, value, note, accent }: { label: string; value: string | number; note?: string; accent?: string }) {
+  return <div className={`nx-metric ${accent || ''}`}><span>{label}</span><strong>{value}</strong>{note && <small>{note}</small>}</div>
+}
+
+function Empty({ title, detail }: { title: string; detail: string }) {
+  return <div className="nx-empty"><span className="nx-empty-mark">N</span><b>{title}</b><small>{detail}</small></div>
+}
+
+function App() {
+  const [page, setPage] = useState<Page>('Overview')
+  const [mode, setMode] = useState<Mode>('HISTORICAL_PAPER')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [data, setData] = useState<any>({})
+  const [busy, setBusy] = useState(false)
+  const [runningHistorical, setRunningHistorical] = useState(false)
+  const [error, setError] = useState('')
+  const [toast, setToast] = useState('')
+  const [timeframe, setTimeframe] = useState('1h')
+  const [historySymbols, setHistorySymbols] = useState<string[]>([])
+  const [selectionInitialized, setSelectionInitialized] = useState(false)
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
+  const [initialCapital, setInitialCapital] = useState('100000')
+  const [strategy, setStrategy] = useState('ema_trend')
+  const [costBps, setCostBps] = useState('2')
+  const [slippageBps, setSlippageBps] = useState('1')
+  const [allocationPct, setAllocationPct] = useState('10')
+  const [historicalResult, setHistoricalResult] = useState<any>(null)
+  const [historicalRuns, setHistoricalRuns] = useState<any[]>([])
+  const [selectedSymbol, setSelectedSymbol] = useState('EURUSD')
+  const [selectedTimeframe, setSelectedTimeframe] = useState('1h')
+
+  const refresh = useCallback(async () => {
+    try {
+      const [overview, agents, agentRuns, opportunities, decisions, events, paper, experiments, backtests, recovery, metrics, instruments, coverage, historical] = await Promise.all([
+        api('/overview'), api('/agents'), api('/agent-runs'), api('/opportunities'), api('/decisions'), api('/events'), api('/paper/state'),
+        api('/research/experiments'), api('/backtests'), api('/recovery/status'), api('/system/metrics'), api('/instruments'),
+        api('/market/coverage'), api('/historical-paper/runs'),
+      ])
+      setData({ overview, agents: agents.items || [], agentRuns: agentRuns.items || [], opportunities: opportunities.items || [], decisions: decisions.items || [], events: events.items || [], paper, experiments: experiments.items || [], backtests: backtests.items || [], recovery, metrics, instruments: instruments.items || [], coverage: coverage.items || [] })
+      setHistoricalRuns(historical.items || [])
+      setError('')
+    } catch (reason) {
+      setError((reason as Error).message || 'Unable to reach the Nexora API')
+    }
+  }, [])
+
+  useEffect(() => {
+    void refresh()
+    const timer = window.setInterval(() => void refresh(), 15000)
+    return () => window.clearInterval(timer)
+  }, [refresh])
+
+  useEffect(() => {
+    if (menuOpen) {
+      const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+      window.addEventListener('keydown', closeOnEscape)
+      return () => window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [menuOpen])
+
+  const currentCoverage = useMemo(() => (data.coverage || []).filter((item: any) => item.timeframe === timeframe), [data.coverage, timeframe])
+  const availableSymbols = useMemo<string[]>(() => Array.from(new Set<string>(currentCoverage.map((item: any): string => String(item.symbol)))).sort(), [currentCoverage])
+
+  useEffect(() => {
+    if (!startDate && data.coverage?.length) {
+      const dates = data.coverage.map((item: any) => datePart(item.first_timestamp)).filter(Boolean).sort()
+      if (dates.length) setStartDate(dates[0])
+    }
+    if (!endDate && data.coverage?.length) {
+      const dates = data.coverage.map((item: any) => datePart(item.last_timestamp)).filter(Boolean).sort()
+      if (dates.length) setEndDate(dates[dates.length - 1])
+    }
+  }, [data.coverage, startDate, endDate])
+
+  useEffect(() => {
+    if (availableSymbols.length && !selectionInitialized) {
+      setHistorySymbols(availableSymbols)
+      setSelectionInitialized(true)
+    }
+  }, [availableSymbols, selectionInitialized])
+
+  const notify = (message: string) => {
+    setToast(message)
+    window.setTimeout(() => setToast(''), 3200)
+  }
+
+  const perform = async (message: string, action: () => Promise<any>) => {
+    setBusy(true)
+    setError('')
+    try {
+      await action()
+      notify(message)
+      await refresh()
+    } catch (reason) {
+      setError((reason as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const loadDemo = () => perform('Synthetic sample bars loaded. They are not real market history.', () => post('/demo/load'))
+
+  const runHistorical = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (mode !== 'HISTORICAL_PAPER') return
+    setRunningHistorical(true)
+    setError('')
+    setHistoricalResult(null)
+    try {
+      const result = await post('/historical-paper/run', {
+        symbols: historySymbols,
+        timeframe,
+        start_date: startDate,
+        end_date: endDate,
+        initial_capital: Number(initialCapital),
+        strategy_id: strategy,
+        cost_bps_per_side: Number(costBps),
+        slippage_bps_per_side: Number(slippageBps),
+        position_fraction: Number(allocationPct) / 100,
+      })
+      setHistoricalResult(result)
+      notify('Historical paper simulation completed')
+      await refresh()
+    } catch (reason) {
+      setError((reason as Error).message)
+    } finally {
+      setRunningHistorical(false)
+    }
+  }
+
+  const selectPage = (nextPage: Page) => {
+    setPage(nextPage)
+    setMenuOpen(false)
+  }
+
+  const chooseMode = (nextMode: Mode) => {
+    setMode(nextMode)
+    setPage('Overview')
+    if (nextMode === 'LIVE_REAL') notify('Live-real mode is locked. No broker order route exists in this build.')
+    if (nextMode === 'LIVE_PAPER') notify('Live-paper requires a connected live market-data provider. None is configured yet.')
+  }
+
+  const renderHistoricalPaper = () => (
+    <>
+      <PageHeading eyebrow="SIMULATION CONTROL ROOM" title="Historical paper trading" subtitle="Select the stored markets and date window. Nexora replays completed bars, evaluates its currently implemented baseline strategies and simulates fills. No broker orders are sent." />
+      <div className="nx-callout"><Icon name="shield" /><div><b>Historical-only simulation</b><span>Only data already stored in the Nexora archive is used. Missing dates are not invented or forward-filled. Each selected market receives an equal sub-account; the allocation setting limits the notional used for each entry.</span></div></div>
+      <form className="nx-panel nx-historical-form" onSubmit={runHistorical}>
+        <div className="nx-panel-title"><div><span className="nx-eyebrow">RUN CONFIGURATION</span><h2>Choose the replay window</h2></div><Status value={currentCoverage.length ? 'DATA_AVAILABLE' : 'NO_DATA'} /></div>
+        <div className="nx-form-grid">
+          <label>Start date<input type="date" value={startDate} max={endDate || undefined} onChange={event => setStartDate(event.target.value)} required /></label>
+          <label>End date<input type="date" value={endDate} min={startDate || undefined} onChange={event => setEndDate(event.target.value)} required /></label>
+          <label>Timeframe<select value={timeframe} onChange={event => { const next = event.target.value; setTimeframe(next); setHistorySymbols(current => current.filter(symbol => (data.coverage || []).some((item: any) => item.symbol === symbol && item.timeframe === next))) }}>{['1m', '5m', '15m', '1h', '4h', '1d'].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+          <label>Strategy<select value={strategy} onChange={event => setStrategy(event.target.value)}><option value="ema_trend">EMA trend cross</option><option value="rsi_reversion">RSI mean reversion</option></select></label>
+          <label>Starting capital (simulation units)<input type="number" min="1" step="any" value={initialCapital} onChange={event => setInitialCapital(event.target.value)} required /></label>
+          <label>Capital allocation per entry (%)<input type="number" min="1" max="50" step="1" value={allocationPct} onChange={event => setAllocationPct(event.target.value)} required /></label>
+          <label>Execution cost per side (bps)<input type="number" min="0" max="1000" step="0.1" value={costBps} onChange={event => setCostBps(event.target.value)} required /></label>
+          <label>Slippage per side (bps)<input type="number" min="0" max="1000" step="0.1" value={slippageBps} onChange={event => setSlippageBps(event.target.value)} required /></label>
+        </div>
+        <div className="nx-market-picker">
+          <div><span className="nx-eyebrow">MARKETS WITH STORED DATA</span><h3>Select markets to include</h3><p>Only symbols with archived bars for the selected timeframe appear here.</p></div>
+          {availableSymbols.length ? <div className="nx-symbol-grid">{availableSymbols.map((symbol: string) => <label className={`nx-symbol-option ${historySymbols.includes(symbol) ? 'selected' : ''}`} key={symbol}><input type="checkbox" checked={historySymbols.includes(symbol)} onChange={event => setHistorySymbols(current => event.target.checked ? [...current, symbol] : current.filter(item => item !== symbol))} /><span>{symbol}</span></label>)}</div> : <Empty title="No stored bars for this timeframe" detail="Import historical CSV data through Data Hub or load the synthetic sample to test the workflow." />}
+        </div>
+        <div className="nx-form-footer"><div className="nx-reserve-note"><b>{100 - Number(allocationPct || 0)}% reserve policy</b><span>Unallocated capital is kept out of each simulated entry. This is not a broker margin calculation.</span></div><button className="nx-primary" type="submit" disabled={runningHistorical || busy || historySymbols.length === 0 || !startDate || !endDate || Number(initialCapital) <= 0 || new Date(startDate) > new Date(endDate)}>{runningHistorical ? 'Replaying historical bars…' : 'Run historical paper'}</button></div>
+      </form>
+      {historicalResult && <section className="nx-results">
+        <div className="nx-panel-title"><div><span className="nx-eyebrow">LATEST SIMULATION</span><h2>Performance summary</h2></div><Status value="COMPLETED" /></div>
+        <div className="nx-result-grid">
+          <Metric label="Starting capital" value={money(historicalResult.initial_capital)} note="Simulation units" />
+          <Metric label="Gross profit" value={money(historicalResult.gross_profit)} accent="positive" />
+          <Metric label="Gross loss" value={money(historicalResult.gross_loss)} accent="negative" />
+          <Metric label="Total cuttings" value={money(historicalResult.total_costs)} note="Cost + slippage" />
+          <Metric label="Net P&L" value={money(historicalResult.net_pnl)} accent={historicalResult.net_pnl >= 0 ? 'positive' : 'negative'} note={`${fmt(historicalResult.net_return_pct, 2)}% return`} />
+          <Metric label="Ending balance" value={money(historicalResult.ending_capital)} />
+          <Metric label="Executed trades" value={fmt(historicalResult.trade_count, 0)} note={`${fmt(historicalResult.winning_trades, 0)} wins · ${fmt(historicalResult.losing_trades, 0)} losses`} />
+          <Metric label="Markets processed" value={`${historicalResult.processed_symbols?.length || 0}/${historicalResult.requested_symbols?.length || 0}`} note={`${historicalResult.skipped_symbols?.length || 0} skipped`} />
+        </div>
+        <div className="nx-result-foot"><span>{historicalResult.start_date} → {historicalResult.end_date} · {historicalResult.timeframe}</span><span>Allocation per entry: {fmt(historicalResult.position_fraction * 100, 0)}% · No order list displayed</span></div>
+        {historicalResult.skipped_symbols?.length > 0 && <div className="nx-inline-warning">Not processed: {historicalResult.skipped_symbols.map((item: any) => `${item.symbol} (${item.reason})`).join(' · ')}</div>}
+      </section>}
+      <section className="nx-panel nx-history-panel"><div className="nx-panel-title"><div><span className="nx-eyebrow">SAVED RUNS</span><h2>Previous simulations</h2></div><span className="nx-muted">Summary only · no order details</span></div>{historicalRuns.length ? historicalRuns.slice(0, 8).map((run: any) => <div className="nx-run-row" key={run.backtest_id}><div><b>{run.requested_symbols?.join(', ') || 'Multi-market'}</b><small>{run.start_date} → {run.end_date} · {run.timeframe} · {run.trade_count} trades</small></div><strong className={run.net_pnl >= 0 ? 'positive' : 'negative'}>{money(run.net_pnl)}</strong><span>{new Date(run.created_at).toLocaleString()}</span></div>) : <Empty title="No historical paper runs yet" detail="Your first completed simulation will appear here." />}</section>
+      {!currentCoverage.length && <div className="nx-empty-action"><p>Need sample bars to check the interface? The bundled sample data is synthetic and must never be treated as real historical performance.</p><button className="nx-secondary" onClick={() => void loadDemo()} disabled={busy}>Load synthetic sample data</button></div>}
+    </>
+  )
+
+  const renderLivePaper = () => <>
+    <PageHeading eyebrow="LIVE PAPER ENVIRONMENT" title="Live paper trading" subtitle="This mode will simulate orders against a live market-data feed. It does not use real capital." />
+    <div className="nx-mode-lock"><div className="nx-lock-icon"><Icon name="pulse" /></div><div><span className="nx-eyebrow">FEED NOT CONNECTED</span><h2>Live market data is not configured yet</h2><p>The current release has no MT5, broker or exchange streaming adapter. Imported CSVs and synthetic demo bars are historical records—not live prices—so automated paper execution is intentionally paused.</p><div className="nx-inline-stats"><span><b>Paper simulator</b><Status value="AVAILABLE" /></span><span><b>Live data collector</b><Status value="NOT_CONFIGURED" /></span><span><b>Real broker orders</b><Status value="DISABLED" /></span></div></div></div>
+    <div className="nx-grid-2"><div className="nx-panel"><span className="nx-eyebrow">NEXT CONNECTION</span><h2>International markets</h2><p>MT5 terminal bridge for a broker demo feed, plus historical downloads from a separate provider.</p></div><div className="nx-panel"><span className="nx-eyebrow">NEXT CONNECTION</span><h2>Indian markets</h2><p>One supported Indian broker API for permitted exchange instruments, with data permissions and rate limits checked before collection.</p></div></div>
+  </>
+
+  const renderLiveReal = () => <>
+    <PageHeading eyebrow="LIVE EXECUTION ENVIRONMENT" title="Real trading" subtitle="This environment is intentionally locked. Selecting it never sends an order." />
+    <div className="nx-mode-lock locked"><div className="nx-lock-icon"><Icon name="shield" /></div><div><span className="nx-eyebrow">EXECUTION LOCKED</span><h2>No real broker connection or order route exists</h2><p>Live execution requires an eligible broker and venue, verified instrument contract specifications, secure local credentials, complete risk limits, order-state reconciliation and an explicit activation procedure. None of these are enabled by this dashboard release.</p><div className="nx-inline-stats"><span><b>Order route</b><Status value="DISABLED" /></span><span><b>Credential storage</b><Status value="NOT_CONFIGURED" /></span><span><b>Risk governor</b><Status value="PROTOTYPE" /></span></div></div></div>
+  </>
+
+  const renderPage = () => {
+    if (page === 'Overview') {
+      if (mode === 'HISTORICAL_PAPER') return renderHistoricalPaper()
+      if (mode === 'LIVE_PAPER') return renderLivePaper()
+      return renderLiveReal()
+    }
+    if (page === 'Data Hub') return <><PageHeading eyebrow="DATA ARCHIVE" title="Data Hub" subtitle="Inspect stored datasets, source provenance, quality checks and safe timeframe derivation." /><DataHub /></>
+    if (page === 'Intelligence') return <><PageHeading eyebrow="READ-ONLY INTELLIGENCE OBSERVATORY" title="Intelligence" subtitle="Inspect the hierarchy, implementation state and actual recorded runtime traces. This area is observational; agents cannot be manually forced to trade from here." /><div className="nx-intel-summary"><Metric label="Registered modules" value={data.agents?.length || 0} /><Metric label="Implemented" value={(data.agents || []).filter((agent: Agent) => agent.status === 'IMPLEMENTED').length} /><Metric label="Partial / research" value={(data.agents || []).filter((agent: Agent) => ['PARTIAL', 'RESEARCH_ONLY'].includes(agent.status)).length} /><Metric label="Latest runtime records" value={data.agentRuns?.length || 0} /></div><div className="nx-panel"><div className="nx-panel-title"><div><span className="nx-eyebrow">AGENT HIERARCHY</span><h2>Intelligence modules</h2></div><span className="nx-muted">Read-only</span></div><div className="nx-agent-list">{(data.agents || []).map((agent: Agent) => <div className={`nx-agent ${agent.parent ? 'child' : 'root'}`} key={agent.id}><div className="nx-agent-marker"><Icon name="brain" /></div><div className="nx-agent-copy"><b>{agent.name}</b><small>{agent.description}</small><code>{agent.id}</code></div><Status value={agent.status} /></div>)}</div></div><div className="nx-panel"><div className="nx-panel-title"><div><span className="nx-eyebrow">RECENT EXECUTION</span><h2>What the modules actually did</h2></div><span className="nx-muted">Most recent 30 traces</span></div>{(data.agentRuns || []).slice(0, 30).map((run: any) => <div className="nx-run-row" key={run.run_id}><div><b>{run.agent_id}</b><small>{run.error || (typeof run.output === 'string' ? run.output : JSON.stringify(run.output || {}))}</small><code>{run.run_id}</code></div><Status value={run.status} /></div>)}{!data.agentRuns?.length && <Empty title="No runtime trace recorded" detail="A scan must be run before there are agent executions to inspect." />}</div></>
+    if (page === 'Market Monitor') return <><PageHeading eyebrow="MARKET COVERAGE" title="Market monitor" subtitle="Stored data only. A dataset appearing here does not imply that a live feed is connected." /><div className="nx-toolbar"><label>Inspect symbol<select value={selectedSymbol} onChange={event => setSelectedSymbol(event.target.value)}>{(data.instruments || []).map((instrument: any) => <option key={instrument.symbol}>{instrument.symbol}</option>)}</select></label><label>Timeframe<select value={selectedTimeframe} onChange={event => setSelectedTimeframe(event.target.value)}>{['1m', '5m', '15m', '1h', '4h', '1d'].map(value => <option key={value}>{value}</option>)}</select></label></div><div className="nx-panel nx-table-wrap"><table><thead><tr><th>Symbol</th><th>Timeframe</th><th>Bars</th><th>First bar</th><th>Last bar</th><th>Source status</th></tr></thead><tbody>{(data.coverage || []).map((item: any) => <tr key={`${item.symbol}-${item.timeframe}`}><td><b>{item.symbol}</b></td><td>{item.timeframe}</td><td>{fmt(item.count, 0)}</td><td>{datePart(item.first_timestamp)}</td><td>{datePart(item.last_timestamp)}</td><td><Status value="ARCHIVED" /></td></tr>)}</tbody></table>{!data.coverage?.length && <Empty title="No market data archived" detail="Import a validated CSV in Data Hub to populate the archive." />}</div></>
+    if (page === 'Decision Flow') return <><PageHeading eyebrow="AUDIT TRAIL" title="Decision flow" subtitle="Recorded decisions, including rejected opportunities and valid no-trade outcomes." /><div className="nx-panel">{(data.decisions || []).slice(0, 50).map((item: any) => <div className="nx-decision-row" key={item.decision_id}><div><b>{String(item.action || 'DECISION').replaceAll('_', ' ')}</b><small>{item.reason}</small><code>{item.trace_id}</code></div><time>{item.created_at ? new Date(item.created_at).toLocaleString() : ''}</time></div>)}{!data.decisions?.length && <Empty title="No decisions yet" detail="Run a market scan after importing usable data." />}</div></>
+    if (page === 'Opportunity Board') return <><PageHeading eyebrow="CANDIDATE COMPETITION" title="Opportunity board" subtitle="Research candidates are not live orders. The risk checks remain the authority for any future paper execution." /><div className="nx-panel nx-table-wrap"><table><thead><tr><th>Symbol</th><th>Strategy</th><th>Side</th><th>Net edge (bps)</th><th>Confidence</th><th>Status</th><th>Reason</th></tr></thead><tbody>{(data.opportunities || []).slice(0, 80).map((item: any) => <tr key={item.candidate_id}><td><b>{item.symbol}</b><small>{item.timeframe}</small></td><td>{item.strategy_id}</td><td>{item.direction}</td><td>{fmt(item.expected_net_bps)}</td><td>{fmt(item.confidence * 100, 1)}%</td><td><Status value={item.status} /></td><td>{item.rejection_reason || '—'}</td></tr>)}</tbody></table>{!data.opportunities?.length && <Empty title="No candidates available" detail="Import history and run a market scan first." />}</div></>
+    if (page === 'Portfolio & Risk') return <><PageHeading eyebrow="SIMULATED LEDGER" title="Portfolio & risk" subtitle="The current ledger is a simplified research simulator, not a broker account or a production risk engine." /><div className="nx-intel-summary"><Metric label="Open simulated positions" value={(data.paper?.positions || []).filter((item: any) => item.status === 'OPEN').length} /><Metric label="Closed positions" value={(data.paper?.positions || []).filter((item: any) => item.status === 'CLOSED').length} /><Metric label="Live order route" value="Disabled" /><Metric label="Risk model" value="Prototype" /></div><div className="nx-panel nx-table-wrap"><table><thead><tr><th>Symbol</th><th>Side</th><th>Quantity</th><th>Status</th><th>Opened</th><th>Realised P&L</th></tr></thead><tbody>{(data.paper?.positions || []).map((item: any) => <tr key={item.position_id}><td>{item.symbol}</td><td>{item.side}</td><td>{fmt(item.quantity)}</td><td><Status value={item.status} /></td><td>{item.opened_at ? new Date(item.opened_at).toLocaleString() : ''}</td><td>{item.realised_pnl == null ? '—' : money(item.realised_pnl)}</td></tr>)}</tbody></table>{!data.paper?.positions?.length && <Empty title="No paper positions" detail="The existing candidate-paper endpoint can create simplified simulated positions." />}</div></>
+    if (page === 'News & Events') return <><PageHeading eyebrow="EVENT MEMORY" title="News & events" subtitle="The archive currently stores manually entered events and observations. No external news feed is connected." /><div className="nx-panel">{(data.events || []).slice(0, 50).map((item: any) => <div className="nx-event-row" key={item.id}><div><Status value={item.event_type} /><b>{item.payload?.title || item.event_type}</b><p>{item.payload?.content || ''}</p><small>{item.source} · {item.symbol || 'GLOBAL'}</small></div><time>{item.event_time ? new Date(item.event_time).toLocaleString() : ''}</time></div>)}{!data.events?.length && <Empty title="No events archived" detail="News provider adapters will be added after data-provider selection." />}</div></>
+    if (page === 'Research Lab') return <><PageHeading eyebrow="ISOLATED RESEARCH" title="Research laboratory" subtitle="Track hypotheses and registered model metadata. Model training and automatic promotion are not enabled." /><div className="nx-panel">{(data.experiments || []).map((item: any) => <div className="nx-decision-row" key={item.experiment_id}><div><b>{item.name}</b><small>{item.hypothesis}</small></div><Status value={item.status} /></div>)}{!data.experiments?.length && <Empty title="No hypotheses recorded" detail="The experiment registry is empty." />}</div></>
+    return <><PageHeading eyebrow="SYSTEM TELEMETRY" title="System health" subtitle="Local process and archive status. A healthy API does not mean market feeds are connected." /><div className="nx-intel-summary"><Metric label="API process" value={data.metrics?.pid ? 'Running' : 'Unknown'} /><Metric label="Free disk" value={data.metrics?.disk_free_bytes ? `${fmt(data.metrics.disk_free_bytes / 1024 / 1024 / 1024, 1)} GB` : '—'} /><Metric label="GPU required" value={data.metrics?.gpu_required ? 'Yes' : 'No'} /><Metric label="Live execution" value="Disabled" /></div><div className="nx-panel"><div className="nx-panel-title"><h2>Recovery metadata</h2><Status value={data.recovery?.provider_gap_fill_status || 'NO_PROVIDER'} /></div><pre className="nx-json">{JSON.stringify(data.recovery || {}, null, 2)}</pre></div></>
+  }
+
+  const activeMode = modeOptions.find(option => option.value === mode)!
+  const navGroups = [...new Set(navigation.map(item => item.group))]
+
+  return <div className="nx-app">
+    <header className="nx-topbar">
+      <div className="nx-brand-area">
+        <button className="nx-menu-button" onClick={() => setMenuOpen(true)} aria-label="Open navigation menu"><Icon name="menu" /></button>
+        <div className="nx-brand-mark">N</div>
+        <div className="nx-brand-copy"><b>NEXORA</b><small>MARKET INTELLIGENCE</small></div>
+      </div>
+      <div className="nx-mode-switch" role="group" aria-label="Execution mode">{modeOptions.map(option => <button key={option.value} className={mode === option.value ? `active ${option.value.toLowerCase().replaceAll('_', '-')}` : ''} onClick={() => chooseMode(option.value)} title={option.description}>{option.label}</button>)}</div>
+      <div className="nx-top-actions"><span className="nx-current-mode"><i />{activeMode.short}</span><button className="nx-icon-button" onClick={() => void refresh()} title="Refresh dashboard" aria-label="Refresh dashboard"><Icon name="refresh" /></button><button className="nx-logout" onClick={() => notify('Authentication is not enabled in this local build. No session was changed.')}>Logout <Icon name="logout" /></button></div>
+    </header>
+
+    <main className="nx-main">
+      <div className="nx-context-row"><div><span className="nx-eyebrow">{activeMode.short} ENVIRONMENT</span><b>{page === 'Overview' && mode === 'HISTORICAL_PAPER' ? 'Historical simulation workspace' : page}</b></div><span className={`nx-mode-description ${mode.toLowerCase().replaceAll('_', '-')}`}>{activeMode.description}</span></div>
+      {error && <div className="nx-error"><span>{error}</span><button onClick={() => setError('')} aria-label="Dismiss error"><Icon name="close" /></button></div>}
+      {toast && <div className="nx-toast">{toast}</div>}
+      {renderPage()}
+    </main>
+    <footer className="nx-footer"><span>NEXORA · LOCAL RESEARCH CONTROL ROOM</span><span>REAL ORDERS DISABLED · DATA SOURCE PROVENANCE REQUIRED</span></footer>
+
+    {menuOpen && <div className="nx-menu-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setMenuOpen(false) }}>
+      <section className="nx-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="nx-menu-title">
+        <div className="nx-menu-head"><div><span className="nx-eyebrow">NEXORA WORKSPACES</span><h2 id="nx-menu-title">Navigation</h2></div><button className="nx-icon-button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close" /></button></div>
+        {navGroups.map(group => <div className="nx-menu-group" key={group}><span>{group}</span><div className="nx-menu-grid">{navigation.filter(item => item.group === group).map(item => <button key={item.page} className={page === item.page ? 'selected' : ''} onClick={() => selectPage(item.page)}><b>{item.page}</b><small>{item.description}</small><Icon name="arrow" /></button>)}</div></div>)}
+        <div className="nx-menu-foot"><span>Execution mode is selected from the top bar.</span><button className="nx-secondary" onClick={() => { setMode('HISTORICAL_PAPER'); setPage('Overview'); setMenuOpen(false) }}>Open Historical Paper</button></div>
+      </section>
+    </div>}
+  </div>
+}
+
 export default App
-
-
