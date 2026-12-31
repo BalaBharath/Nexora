@@ -390,3 +390,10 @@ NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
 ## Live quote research pipeline
 
 The live research path is source-scoped: MT5 tick-history polling → append-only valid quote ticks → completed midpoint/bid/ask bars → read-only features → deterministic regime labels → strategy candidates → heuristic ranking. The research path has no order dependency and cannot create paper fills.
+
+<!-- NEXORA_BUILDS_1_9_TO_2_2 -->
+## Builds 1.9.0–2.2.0 data and validation flow
+
+The data-operations service inspects only the local `.data` directory and SQLite manifests. It groups raw BI5 ticks, normalized Parquet, derived tick bars, raw GDELT archives, SQLite files and other data; estimates daily historical archive bytes only from completed local sample days; and emits a bounded weekday-aware acquisition plan. It makes no provider requests.
+
+The batch PIT importer reuses completed local tick-derived bars and writes mid-price bars through the existing immutable point-in-time service. Provider identity and source-availability delay remain explicit. Quote-side research and walk-forward validation continue to use the provider-scoped tick-bar Parquet archive directly, with bid/ask-side fills and no synthetic OHLC fallback.

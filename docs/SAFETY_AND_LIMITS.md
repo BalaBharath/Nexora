@@ -17,3 +17,13 @@ NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
 ## Live paper and research intelligence
 
 New paper entry/exit fills require the active MT5 adapter and the same provider/broker source. The intelligence panel is read-only; its candidate signals are never routed into the paper simulator. MT5 polling is not guaranteed lossless. `LIVE_TRADING_ENABLED` remains false and no broker order API is called.
+
+<!-- NEXORA_BUILDS_1_9_TO_2_2 -->
+## Builds 1.9.0–2.2.0 safety and limits
+
+- Data operations and dry-run planning make zero network requests. Dukascopy S3 remains Requester Pays and requires the existing explicit local configuration flags plus command-line acknowledgements.
+- Storage forecasts are calculated from observed completed local archive samples. Missing-pair daily rates are reported as unavailable rather than invented. Weekday estimates do not account for FX holidays or missing provider objects and do not estimate AWS charges.
+- Batch PIT import reads existing local tick-derived bars only, is limited to 31 calendar days and no more than 10,000 possible bars per pair, and writes mid-price bars with reconstructed availability timing. This does not certify exact historical public availability.
+- Cost sensitivity uses bid/ask quote sides for spread plus deterministic adverse slippage; commission is an additional assumed cost. It does not model order-book depth, partial fills, latency distributions, liquidity impact or broker financing.
+- Walk-forward windows are chronological and independent from flat. Fixed baseline rules are evaluated; no parameter fitting or selection occurs. Results are diagnostics, not evidence of predictive edge or future profitability.
+- Real execution remains hard-disabled. No broker order route is added.

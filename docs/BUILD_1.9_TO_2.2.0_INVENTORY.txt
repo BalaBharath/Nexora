@@ -1,0 +1,85 @@
+NEXORA BUILDS 1.9.0–2.2.0 — DETAILED FILE AND FUNCTION INVENTORY
+================================================================
+Base source revision: b049334220b2889296cf09a81866c67c59359e37
+Combined release: 1.9.0, 2.0.0, 2.1.0, 2.2.0
+
+NEW BACKEND SERVICES
+--------------------
+apps/api/app/services/data_operations.py
+- _safe_data_path(value): resolves archive paths only within configured DATA_DIR.
+- _file_sizes(root): non-symlink recursive byte and file-count scan.
+- _bytes_at(value): reports an existing safe local file's byte size.
+- _archive_rows(provider_id): reads local historical-tick manifest rows.
+- get_data_operations_summary(provider_id): groups disk usage, per-pair tick
+  coverage, raw/Parquet bytes, PIT facts/bars and GDELT fact counts.
+- plan_tick_download(symbols,start_date,end_date,provider_id): sample-based,
+  bounded weekday estimate; deliberately makes no network request.
+- import_tick_archive_batch_to_pit(...): reuses local complete derived bars and
+  the existing immutable PIT import path, with per-pair outcomes and limits.
+
+apps/api/app/services/tick_cost_sensitivity.py
+- run_tick_cost_sensitivity(...): calls the existing quote-side tick-bar
+  backtester at baseline, 2x and 3x commission/slippage assumptions.
+
+apps/api/app/services/walk_forward.py
+- _segment_metrics(...): simulates one chronological segment from flat using
+  causal features, previous-bar signals, next-bar bid/ask fills and explicit
+  segment-end liquidation; computes trade, return, spread and drawdown metrics.
+- run_walk_forward_validation(...): loads one provider-scoped bounded tick-bar
+  dataset, computes causal EMA/RSI features, evaluates expanding train/validate/
+  OOS folds, hashes the selected dataset and saves a research_experiments row.
+- list_walk_forward_runs(limit): reads recent persisted walk-forward reports.
+
+NEW API ROUTERS
+---------------
+apps/api/app/api/data_operations.py
+- PitArchiveBatchRequest
+- data_operations_summary
+- historical_download_plan
+- import_local_tick_bars_to_pit
+
+apps/api/app/api/research_validation.py
+- ValidationRequest
+- WalkForwardRequest
+- cost_sensitivity
+- walk_forward
+- walk_forward_runs
+
+EXISTING FILES EXTENDED BY THE APPLY SCRIPT
+-------------------------------------------
+- apps/api/app/main.py: register both routers and expose release 2.2.0.
+- apps/api/app/services/tick_research.py: explicit provider_id is passed to
+  read_tick_bars and included in result/config provenance.
+- apps/dashboard/src/DataHub.tsx: mount new data-operations and validation UI.
+- pyproject.toml: project version 2.2.0.
+- README.md, apps/api/README.md, docs/ARCHITECTURE.md,
+  docs/IMPLEMENTATION_STATUS.md, docs/SAFETY_AND_LIMITS.md,
+  docs/FILE_AND_FUNCTION_INVENTORY.md and the existing master project TXT.
+
+NEW DASHBOARD COMPONENTS
+------------------------
+- apps/dashboard/src/DataOperationsPanel.tsx: local archive size/coverage,
+  observed pair-level storage and dry-run/local PIT controls.
+- apps/dashboard/src/ResearchValidationPanel.tsx: cost-sensitivity comparison
+  and per-fold walk-forward OOS metrics.
+
+TESTS ADDED
+-----------
+- tests/test_data_operations.py
+- tests/test_research_validation.py
+
+REUSED EXISTING MODULES
+-----------------------
+- services.tick_archive / tick_ingestion / tick_bars for archive manifests,
+  normalized tick storage, checksum verification and complete quote bars.
+- services.point_in_time for immutable PIT fact/bar ingestion.
+- services.tick_research for quote-side next-bar fills, adverse slippage and
+  baseline strategy signals.
+- existing research_experiments and backtest_runs SQLite tables; no schema
+  migration is added by this release.
+
+NO NEW DOWNLOAD OR EXECUTION PATH
+---------------------------------
+No provider download is initiated by the new endpoints or dashboard. Dukascopy
+S3 remains explicitly gated and Requester Pays. No MT5 order_send or live order
+endpoint is introduced; real trading remains disabled.

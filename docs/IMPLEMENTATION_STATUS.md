@@ -1,4 +1,4 @@
-# Nexora implementation status — Build 1.0.1
+# Nexora implementation status — Build 2.2.0
 
 ## Implemented foundations
 
@@ -337,3 +337,10 @@ NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
 ## Builds 1.4.0–1.8.0
 
 Implemented: live-paper UI/adapter wiring, active-source paper readiness/guards, completed-bar feature calculations, rule-based regimes, three research-only strategies and cross-pair ranking. Still not implemented: automatic paper strategy execution, live broker order routing, calibrated ML probabilities, validated profitable strategies, guaranteed-lossless streaming, and full portfolio-level risk allocation.
+
+<!-- NEXORA_BUILDS_1_9_TO_2_2 -->
+## Builds 1.9.0–2.2.0 status
+
+Implemented in the combined overlay: local storage and archive coverage reporting; sample-based Dukascopy dry-run acquisition plans; batch import of existing local tick-derived mid bars into PIT; provider-aware tick-bar backtest selection; deterministic 1x/2x/3x commission/slippage sensitivity runs; and expanding-window chronological train/validation/out-of-sample research diagnostics persisted in the existing research experiment table.
+
+Not implemented: automatic provider downloads from the dashboard; article full-text crawling; event-by-event per-tick order simulation; order-book/queue, latency distribution, market impact, margin/financing/contract conversion; parameter optimization or machine-learning fitting; visual TradingView-style three-mode cockpit; real broker execution.

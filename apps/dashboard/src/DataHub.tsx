@@ -6,6 +6,8 @@ import LiveMarketPanel from './LiveMarketPanel'
 import LiveRecorderPanel from './LiveRecorderPanel'
 import LivePaperPanel from './LivePaperPanel'
 import LiveIntelligencePanel from './LiveIntelligencePanel'
+import DataOperationsPanel from './DataOperationsPanel'
+import ResearchValidationPanel from './ResearchValidationPanel'
 import { api } from './api'
 import './data-hub.css'
 
@@ -189,6 +191,8 @@ function DataHub() {
       </div>
 
       <TickResearchPanel />
+      <DataOperationsPanel />
+      <ResearchValidationPanel />
       <PointInTimeReplayPanel />
       <NewsMacroPanel />
       <LiveMarketPanel />

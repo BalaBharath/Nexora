@@ -1,0 +1,27 @@
+NEXORA BUILD 2.1.0 — EXECUTION-COST SENSITIVITY
+===============================================
+
+Purpose
+-------
+Show how baseline quote-side historical research changes under more demanding
+commission and slippage assumptions.
+
+Added
+-----
+- Baseline, 2x and 3x scenario runs over the same provider-scoped archived
+  tick-derived bid/ask bars and the same baseline strategy rules.
+- Each scenario uses the existing tick-bar backtester, persists as a normal
+  tick-bar backtest, and reports return, drawdown, trades, profit factor,
+  observed spread and commission for comparison.
+- Base commission and slippage are each limited to 333.333 bps/side so the
+  3x sensitivity case stays inside the underlying 1,000 bps/side cap; scenarios
+  are never silently capped while retaining a misleading 2x/3x label.
+- The selected provider ID is now explicit in the underlying tick-bar reader,
+  saved backtest configuration and result provenance.
+
+Execution interpretation
+------------------------
+Bid/ask-side fills already represent spread. cost_bps_per_side is an
+additional commission assumption; slippage is an explicit adverse adjustment.
+This is a deterministic sensitivity analysis, not a measured latency, market
+impact or liquidity model. No per-tick order-book replay or real order exists.

@@ -1,0 +1,28 @@
+NEXORA BUILD 1.9.0 — HISTORICAL DATA OPERATIONS AND STORAGE VISIBILITY
+=======================================================================
+
+Purpose
+-------
+Make the existing historical archive measurable before expanding downloads.
+
+Added
+-----
+- Local .data accounting by raw BI5, normalized tick Parquet, derived tick
+  bars, raw GDELT archive, SQLite database/WAL and other local data.
+- Per-pair Dukascopy archive coverage: complete/no-data/no-ticks/failed days,
+  tick counts, valid/flagged ticks, raw bytes and actual normalized Parquet
+  bytes where the manifest path is present and safe.
+- Observed daily storage averages calculated only from completed manifest
+  days where both raw BI5 and normalized Parquet files still exist locally.
+  Missing files and pairs without samples do not become fabricated 0-byte
+  estimates.
+- A date/pair acquisition dry-run with calendar days, weekday count, estimated
+  upper-bound/weekday object counts and sample-based raw+Parquet size estimates.
+
+Safety
+------
+The summary and plan are local-only and return network_requests_made=0.
+Neither dashboard refresh nor dry-run contacts S3. The plan does not estimate
+AWS billing. Dukascopy S3 is Requester Pays; actual downloads still require the
+existing local configuration gates, provider data-rights review and explicit
+CLI acknowledgements. No download starts in this build.

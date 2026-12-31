@@ -67,6 +67,7 @@ def run_tick_bar_backtest(
     cost_bps_per_side: float = 0.0,
     slippage_bps_per_side: float = 0.5,
     position_fraction: float = 0.1,
+    provider_id: str = "dukascopy_s3",
 ) -> dict:
     symbol = symbol.upper().replace("/", "").strip()
     if not get_instrument(symbol):
@@ -86,7 +87,7 @@ def run_tick_bar_backtest(
     if not 0 <= cost_bps_per_side <= 1000 or not 0 <= slippage_bps_per_side <= 1000:
         raise ValueError("cost and slippage assumptions must be between 0 and 1000 bps per side")
 
-    bars = read_tick_bars(symbol, timeframe, start_date, end_date, limit=MAX_BACKTEST_BARS, require_complete=True)
+    bars = read_tick_bars(symbol, timeframe, start_date, end_date, limit=MAX_BACKTEST_BARS, provider_id=provider_id, require_complete=True)
     if len(bars) < 60:
         raise ValueError(f"At least 60 tick-derived {timeframe} bars are required; found {len(bars)}")
     closes = [float(row["mid_close"]) for row in bars]
@@ -187,6 +188,7 @@ def run_tick_bar_backtest(
         "created_at": utc_now(),
         "mode": "TICK_DERIVED_QUOTE_SIDE_RESEARCH",
         "symbol": symbol,
+        "provider_id": provider_id,
         "timeframe": timeframe,
         "strategy_id": strategy_id,
         "start_date": start_date.isoformat(),
@@ -219,7 +221,7 @@ def run_tick_bar_backtest(
         ],
     }
     config = {
-        "symbol": symbol, "timeframe": timeframe, "strategy_id": strategy_id,
+        "symbol": symbol, "provider_id": provider_id, "timeframe": timeframe, "strategy_id": strategy_id,
         "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
         "initial_equity": float(initial_equity), "cost_bps_per_side": float(cost_bps_per_side),
         "slippage_bps_per_side": float(slippage_bps_per_side),

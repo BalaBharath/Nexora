@@ -904,3 +904,23 @@ Python named function/method definitions (including nested/test/tooling definiti
 TypeScript/TSX files scanned: 13
 TypeScript/TSX named function/component declarations (function + named arrow declarations): 63
 Scan roots: the complete project folder, excluding .git, .venv, .data, node_modules, caches, dist and build.
+
+<!-- NEXORA_BUILDS_1_9_TO_2_2 -->
+## Builds 1.9.0–2.2.0 inventory appendix
+
+New service modules:
+- `apps/api/app/services/data_operations.py`: `_safe_data_path`, `_file_sizes`, `_bytes_at`, `_archive_rows`, `get_data_operations_summary`, `plan_tick_download`, `import_tick_archive_batch_to_pit`.
+- `apps/api/app/services/tick_cost_sensitivity.py`: `run_tick_cost_sensitivity`.
+- `apps/api/app/services/walk_forward.py`: `_segment_metrics`, `run_walk_forward_validation`, `list_walk_forward_runs`.
+
+New API modules:
+- `apps/api/app/api/data_operations.py`: `PitArchiveBatchRequest`, `data_operations_summary`, `historical_download_plan`, `import_local_tick_bars_to_pit`.
+- `apps/api/app/api/research_validation.py`: `ValidationRequest`, `WalkForwardRequest`, `cost_sensitivity`, `walk_forward`, `walk_forward_runs`.
+
+New dashboard panels:
+- `DataOperationsPanel.tsx`: local storage categories, pair-level archive measurements, dry-run download estimates and local PIT batch import.
+- `ResearchValidationPanel.tsx`: tick-bar commission/slippage sensitivity and chronological walk-forward results.
+
+Existing files extended by the updater: `apps/api/app/main.py`, `apps/api/app/services/tick_research.py`, `apps/dashboard/src/DataHub.tsx`, root/API documentation and the master project TXT.
+
+Tests added: `tests/test_data_operations.py`, `tests/test_research_validation.py`.

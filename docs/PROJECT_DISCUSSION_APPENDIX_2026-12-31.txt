@@ -1,0 +1,92 @@
+NEXORA PROJECT DISCUSSION — DEFERRED VISUAL WORKSPACE AND STORAGE REQUIREMENTS
+===============================================================================
+Recorded: 31 December 2026
+Status: DISCUSSED AND RECORDED. The three-mode visual cockpit and expanded daily storage-retention controls are deferred. Builds 1.9.0–2.2.0 include only the initial local storage accounting and research-data workflow.
+
+A. VISUAL TRADING WORKSPACE (DEFERRED)
+--------------------------------------
+After the core research, data validation, backtesting and paper-execution work
+is completed, revisit a unified TradingView-style visual workspace shared by
+all three modes:
+- Live · Real: eventually show broker-confirmed orders, fills, positions and
+  account changes; never display a local intention as a confirmed broker fill.
+- Live · Paper: show active live quotes and simulated orders/fills.
+- Historical · Paper: show historical replay, playback controls and simulated
+  decision/order/fill markers.
+
+The shared screen should include candle charts, selected indicators, strategy
+signals, agent approvals/rejections and explanations, entry/exit markers,
+protective levels, position and order lifecycle, fills, P&L/equity/drawdown,
+and timestamped event/audit logs. The interface should remain consistent while
+each mode uses its own data and execution backend. Visual parity does not imply
+identical paper/real outcomes; latency, spreads, slippage, liquidity, broker
+rules and operational failures can differ. This feature is deferred and must
+not be silently pulled into the current data/backtesting release.
+
+B. STORAGE AND DAILY DATA-GROWTH REQUIREMENTS (PLANNING ESTIMATES)
+------------------------------------------------------------------
+Nexora must account for all local data, not only Forex ticks:
+- Raw historical BI5 tick files and normalized Parquet ticks.
+- Derived tick bars and ordinary OHLC candles.
+- Live MT5 polling ticks and their SQLite database/WAL growth.
+- Raw GDELT GKG news ZIP archives and extracted point-in-time news facts.
+- GDELT DOC metadata, FRED/ALFRED revisions, economic calendar facts.
+- Point-in-time bars/facts, replay snapshots/steps, paper/backtest ledgers,
+  walk-forward experiment results, caches and temporary files.
+
+Conversation planning estimates for seven active Forex pairs (not measured
+production guarantees): historical ticks plus normalized Parquet about
+10–25 MB per active Forex weekday; GDELT raw archive plus extracted relevant
+facts about 15–42 MB per calendar day; combined market-tick and news archive
+about 25–67 MB on an active Forex weekday and 15–42 MB on a weekend. Live MT5
+SQLite recorder growth was discussed as a provisional 100–300 MB per active
+recording day; this must be measured against the user's actual broker feed and
+SQLite schema before using it for capacity commitments. Macro/calendar records
+are expected to be relatively small compared with tick/news archives.
+
+These figures are estimates only. The actual rate depends on pair, provider,
+market activity, data compression, metadata/index overhead and retention rules.
+Future storage management must measure actual bytes by provider, pair, date
+and archive type; report per-day averages and projections; include free disk
+space and warning thresholds; and provide retention/compaction controls. Never
+extrapolate a missing pair's rate as if it had been measured. Do not start
+large provider downloads automatically. Dukascopy S3 is Requester Pays and
+requires a separate review of current data-use terms and AWS charges.
+
+C. IMPLEMENTATION SEQUENCE
+--------------------------
+Builds 1.9.0–2.2.0 establish data operations, local PIT preparation, cost
+sensitivity and chronological validation. The unified three-mode visual
+trading workspace remains a deferred later-stage deliverable, to be discussed
+again when the core research and paper workflow is mature.
+
+D. BUILDS 1.9.0–2.2.0 DELIVERED IN THE COMBINED UPDATE
+-----------------------------------------------------
+Build 1.9.0 adds local storage/coverage reporting for raw BI5, normalized tick
+Parquet, derived bars, GDELT archives, SQLite and other .data files. Daily size
+rates are measured only from existing completed local archive samples. The
+acquisition planner is a bounded dry-run and makes no network request.
+
+Build 2.0.0 adds a bounded batch importer for already-built local tick-derived
+mid-price bars into the immutable point-in-time archive. It supports up to
+seven active pairs, a 31-calendar-day range and a 10,000-possible-bars-per-pair
+safety ceiling. It does not download provider data or add bid/ask columns to
+PIT bars; quote-side research continues to use the tick-bar archive.
+
+Build 2.1.0 adds baseline, 2x and 3x commission/adverse-slippage sensitivity
+runs using the same provider-scoped tick-derived bid/ask bars and existing
+EMA/RSI baseline rules. Spread remains represented by bid/ask-side fills;
+commission is additional and slippage remains a deterministic assumption.
+
+Build 2.2.0 adds expanding chronological train/validation/out-of-sample
+windows, per-window metrics and a SHA-256 data digest. Each segment starts
+flat and is liquidated at its end. No strategy parameters are fitted or
+optimized; these are diagnostics, not proof of a profitable edge.
+
+Verification boundary for the delivered overlay: Python syntax compilation,
+TSX syntax transpilation and a twice-run idempotent apply-script fixture were
+verified in the isolated build workspace. The complete local Nexora pytest
+suite, production dashboard build, actual .data archive, MT5 terminal and
+provider requests were not run here; the user must run the supplied local
+suite and inspect the UI before committing. Real broker execution remains
+hard-disabled.

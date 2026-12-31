@@ -23,3 +23,14 @@ quote-derived bars, and explicit-parameter paper-only fills. Routes are under
 NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
 
 Builds 1.4.0–1.8.0 add `GET /api/live-market/paper/readiness` and `GET /api/live-market/intelligence/snapshot`. The latter uses only completed bars recorded from the active MT5 quote source. Paper entries/exits are restricted to the currently connected provider/broker identity. Feature, regime and strategy endpoints are read-only; strategy candidates do not submit paper orders. Real broker execution remains hard-disabled.
+
+<!-- NEXORA_BUILDS_1_9_TO_2_2 -->
+## Builds 1.9.0–2.2.0 API additions
+
+- `GET /api/data-ops/summary`: local disk categories, historical tick coverage, PIT facts and bars; no network calls.
+- `GET /api/data-ops/plan`: a bounded, sample-based Dukascopy date/pair acquisition estimate; dry-run only.
+- `POST /api/data-ops/import-pit-bars`: imports existing local tick-derived mid bars to the immutable PIT store; no provider download.
+- `POST /api/research-validation/cost-sensitivity`: replays the same provider-scoped tick-derived bid/ask bars at 1x/2x/3x commission and slippage assumptions.
+- `POST /api/research-validation/walk-forward` and `GET /api/research-validation/walk-forward`: expanding chronological train/validation/OOS diagnostics, persisted in `research_experiments`.
+
+The walk-forward runner does not fit or optimize parameters. Real execution remains disabled.

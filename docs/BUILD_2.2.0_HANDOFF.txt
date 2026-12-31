@@ -1,0 +1,35 @@
+NEXORA BUILD 2.2.0 — CHRONOLOGICAL WALK-FORWARD VALIDATION
+==========================================================
+
+Purpose
+-------
+Assess whether fixed baseline rules behave consistently across sequential
+historical windows rather than relying on one in-sample backtest.
+
+Added
+-----
+- Expanding chronological folds with separate train-prefix diagnostics,
+  validation windows and sequential non-overlapping out-of-sample windows.
+- EMA/RSI features are computed in timestamp order. Signals use only the
+  previous completed bar; entry/exit uses the next bar's appropriate bid/ask
+  quote side, adverse slippage and commission.
+- Segments start flat and any open position is closed at the segment boundary.
+- Each run records provider, date range, parameters, per-window metrics and a
+  SHA-256 digest over the selected quote-bar series in research_experiments.
+- The dashboard displays out-of-sample summary and fold-level returns,
+  drawdown and trade counts.
+
+Limits
+-----
+- The run is bounded to 365 calendar days and 10,000 tick-derived bars.
+- At least 600 tick-derived bars are required for every supported fold count
+  (3–5); fewer folds do not lower the minimum in this release.
+- Only baseline EMA trend and RSI reversion are supported.
+- No parameter training, optimization or model fitting is performed. Train and
+  validation figures are diagnostics; they do not choose parameters.
+- Each window uses independent starting equity and is flattened at boundaries.
+- This uses tick-derived quote OHLC bars, not event-by-event tick replay,
+  order-book depth, queue position, latency distributions, partial fills,
+  financing, margin or broker contract conversion.
+- A walk-forward result is research evidence to inspect, not proof of an edge
+  or permission to enable real trading.

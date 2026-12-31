@@ -1,0 +1,50 @@
+NEXORA BUILDS 1.9.0–2.2.0 — FILE MANIFEST
+========================================
+Base revision: b049334220b2889296cf09a81866c67c59359e37
+
+NEW FILES
+---------
+apps/api/app/services/data_operations.py
+apps/api/app/services/tick_cost_sensitivity.py
+apps/api/app/services/walk_forward.py
+apps/api/app/api/data_operations.py
+apps/api/app/api/research_validation.py
+apps/dashboard/src/DataOperationsPanel.tsx
+apps/dashboard/src/ResearchValidationPanel.tsx
+scripts/apply-build-1.9-to-2.2.py
+tests/test_data_operations.py
+tests/test_research_validation.py
+docs/BUILD_1.9.0_HANDOFF.txt
+docs/BUILD_2.0.0_HANDOFF.txt
+docs/BUILD_2.1.0_HANDOFF.txt
+docs/BUILD_2.2.0_HANDOFF.txt
+docs/BUILD_1.9_TO_2.2.0_INVENTORY.txt
+docs/PROJECT_DISCUSSION_APPENDIX_2026-12-31.txt
+README-BUILDS-1.9-2.2-APPLY.txt
+NEXORA-BUILD-1.9-2.2.0-FILE-MANIFEST.txt
+
+EXISTING FILES PATCHED BY APPLY SCRIPT
+--------------------------------------
+apps/api/app/main.py
+apps/api/app/services/tick_research.py
+apps/dashboard/src/DataHub.tsx
+pyproject.toml
+README.md
+apps/api/README.md
+docs/ARCHITECTURE.md
+docs/IMPLEMENTATION_STATUS.md
+docs/SAFETY_AND_LIMITS.md
+docs/FILE_AND_FUNCTION_INVENTORY.md
+Everything about project/Everythign about Project.txt
+
+RUNTIME FILES EXCLUDED
+----------------------
+.env and all secrets
+.data and all local SQLite databases/WAL files, raw BI5, Parquet archives,
+GDELT ZIPs and runtime logs
+.venv, node_modules, caches, build outputs and user-specific local settings
+
+NO NETWORK DOWNLOADS OR REAL EXECUTION
+--------------------------------------
+No S3/GDELT/FRED download is launched by this package or its apply script.
+No broker order endpoint or real execution implementation is added.

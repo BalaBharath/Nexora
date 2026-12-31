@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 1.8.0 — Live Forex Research Intelligence
+**Release:** Build 2.2.0 — Historical Data Operations and Research Validation
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -241,3 +241,8 @@ See `docs/BUILD_1.1.0_HANDOFF.txt`, `docs/BUILD_1.2.0_HANDOFF.txt`,
 NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
 
 Nexora Builds 1.4.0–1.8.0 repair the Live · Paper dashboard workflow, connect the paper simulator to the active MT5 broker source with an explicit fresh-quote readiness check, and add read-only live features, regime heuristics, multi-strategy research candidates and transparent candidate ranking. Strategy candidates are not orders and do not automatically control paper positions. See `docs/BUILD_1.4_TO_1.8.0_INVENTORY.txt`.
+
+<!-- NEXORA_BUILDS_1_9_TO_2_2 -->
+## Current release: Builds 1.9.0–2.2.0
+
+This combined release adds local historical archive accounting and dry-run acquisition planning, bounded local tick-bar imports into the point-in-time archive, provider-aware quote-side cost sensitivity, and chronological expanding-window validation. Historical provider downloads remain manual, require the existing data-rights and Requester Pays acknowledgements, and are never triggered by dashboard refreshes. See `README-BUILDS-1.9-2.2-APPLY.txt`.

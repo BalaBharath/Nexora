@@ -1,0 +1,26 @@
+NEXORA BUILD 2.0.0 — BATCH POINT-IN-TIME PREPARATION
+====================================================
+
+Purpose
+-------
+Make existing local tick-derived bar history easier to prepare for temporal
+research across multiple active Forex pairs.
+
+Added
+-----
+- A bounded batch import accepts one to seven active Forex pairs, one supported
+  timeframe, a 31-calendar-day maximum range and a provider ID.
+- It reuses the existing import_tick_archive_range and immutable record_bar
+  path. Each pair is processed independently and receives a status/result.
+- Source availability remains reconstructed as UTC completed-bar close plus
+  the explicitly selected delay. Nexora observed time remains separately
+  recorded at import.
+- A 10,000-possible-bars-per-pair safety limit prevents unsafe wide 1m imports.
+
+Important
+---------
+This imports complete tick-derived MID OHLC bars from the local archive. It
+makes no S3 request. It does not add bid/ask fields to the PIT candle table,
+claim exact historical public availability, or blend different providers.
+The dedicated tick-bar research engine remains the source for bid/ask quote-side
+backtesting.
