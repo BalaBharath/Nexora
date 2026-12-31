@@ -1,0 +1,19 @@
+NEXORA BUILD 0.9.0 FIX 3 — FILE MANIFEST
+========================================
+
+Overlay files
+-------------
+scripts/apply-build-0.9.0-fix-3.py
+    Safe, idempotent exact-anchor patcher. Changes only the replay-time block
+    in apps/api/app/services/historical_replay.py.
+
+docs/BUILD_0.9.0_FIX_3_HANDOFF.txt
+    Root cause, exact expected replay behavior, Windows apply/test steps, and
+    safety notes.
+
+Target modified by updater
+--------------------------
+apps/api/app/services/historical_replay.py
+
+No .data, .env, secrets, credentials, databases, imported market archives,
+market datasets, or paper records are included in this ZIP.

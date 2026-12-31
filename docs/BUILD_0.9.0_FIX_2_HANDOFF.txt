@@ -1,0 +1,54 @@
+NEXORA BUILD 0.9.0 — FIX 2 HANDOFF
+=================================
+
+Purpose
+-------
+Fix the remaining replay regression reported after Fix 1.
+
+Root cause
+----------
+The replay scheduler generated evaluation timestamps only from completed/available
+bar timestamps and newly available fact timestamps. In the reported test window,
+the scheduler returned only the 01:30 news availability timestamp, so it did not
+create the expected initial 01:00 snapshot or final 02:00 snapshot.
+
+Correction
+----------
+When at least one eligible temporal record exists inside the requested replay
+window, the scheduler now also evaluates the exact start_at and end_at boundaries.
+It still adds all intermediate bar/fact availability instants. If the window has
+no eligible bars and no eligible facts, it returns no steps rather than inventing
+an empty replay.
+
+This ensures the news/macro agent is evaluated before and after an in-window
+publication and can demonstrate that the fact is absent before availability and
+present afterward.
+
+Apply
+-----
+Extract the overlay into the project root, then run:
+
+  cd "D:\Project - S"
+  .\.venv\Scripts\python.exe scripts\apply-build-0.9.0-fix-2.py
+  .\.venv\Scripts\python.exe -m pytest
+  cd apps\dashboard
+  npm run build
+
+Expected result
+---------------
+The previously failing test
+test_historical_news_macro_agent_uses_only_facts_available_in_each_snapshot
+should now observe replay steps at:
+  2025-01-01T01:00:00+00:00
+  2025-01-01T01:30:00+00:00
+  2025-01-01T02:00:00+00:00
+
+At 01:00, the 01:30 fact must not be visible. At 01:30 and afterward it may be
+visible according to PUBLIC_INFORMATION_REPLAY.
+
+Safety
+------
+This fix changes replay scheduling only. It does not change strategy signals,
+risk limits, fills, providers, live execution, or data retention. It does not
+touch .data, .env, imported bars, tick archives, paper records or credentials.
+Live trading remains disabled.

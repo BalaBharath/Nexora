@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import TickResearchPanel from './TickResearchPanel'
 import PointInTimeReplayPanel from './PointInTimeReplayPanel'
+import NewsMacroPanel from './NewsMacroPanel'
 import { api } from './api'
 import './data-hub.css'
 
@@ -168,7 +169,7 @@ function DataHub() {
   return (
     <div className="data-hub">
       <div className="page-heading">
-        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 0.8.0</div>
+        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 0.9.0</div>
         <h1>Data hub</h1>
         <p>Inspect OHLC and historical tick archives, review source provenance, identify potential gaps and audit data quality.</p>
       </div>
@@ -185,6 +186,7 @@ function DataHub() {
 
       <TickResearchPanel />
       <PointInTimeReplayPanel />
+      <NewsMacroPanel />
       <section className="panel">
         <div className="panel-head">
           <div><div className="eyebrow">HISTORICAL QUOTE ARCHIVE</div><h2>Tick coverage</h2><small className="data-footnote">Provider: {tickProviderStatus?.provider_id ?? 'dukascopy_s3'} · Adapter {tickProviderStatus?.enabled ? 'enabled' : 'disabled by default'} · {tickProviderStatus?.connected ? 'connected' : 'not connected'}</small></div>

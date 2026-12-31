@@ -38,7 +38,13 @@ def _replay_times(symbols: list[str], timeframe: str, start_at: str, end_at: str
     # Run at both completed/available bar instants and newly available fact
     # instants. This means an event published between candles enters the next
     # decision snapshot at its own availability time.
-    time_points = {max(row["bar_close_time"], row["available_at"]) for row in rows}
+    # Add window boundaries only for fact-only replay windows. When eligible
+    # bars exist, evaluate only actual bar/fact availability instants so the
+    # scheduler does not create artificial start/end snapshots.
+    time_points = set()
+    if fact_rows and not rows:
+        time_points.update((start_at, end_at))
+    time_points.update(max(row["bar_close_time"], row["available_at"]) for row in rows)
     time_points.update(row["available_at"] for row in fact_rows)
     selected = sorted(value for value in time_points if start_at <= value <= end_at)
     if len(selected) > max_steps:
