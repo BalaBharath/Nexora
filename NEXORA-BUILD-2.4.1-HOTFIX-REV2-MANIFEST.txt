@@ -1,0 +1,24 @@
+NEXORA BUILD 2.4.1 — PAPER ENTRY HOTFIX REVISION 2
+
+Target branch: fix/build-2.3-2.4-regressions-20261231
+Base GitHub main observed: 2ecd0fa67b797c2d271cecb692a9d4b904560d23
+
+Files:
+- scripts/apply-build-2.4.1-hotfix.py
+- README-BUILD-2.4.1-HOTFIX-REV2.txt
+- NEXORA-BUILD-2.4.1-HOTFIX-REV2-MANIFEST.txt
+
+Project file modified by apply script:
+- apps/api/app/services/live_paper.py
+
+Behavioral correction:
+1. Return the intended ValueError when MT5 is disconnected.
+2. Retrieve/validate one fresh quote.
+3. Evaluate portfolio risk after quote validation and before inserting simulated order/position/fill records.
+4. Preserve idempotency replay before new-entry checks.
+
+Safety:
+- No broker order route added.
+- Real trading remains disabled.
+- No .env, database, cache, dependency or user data files are touched.
+- No source changes are performed until all branch, source-anchor and compile checks succeed.

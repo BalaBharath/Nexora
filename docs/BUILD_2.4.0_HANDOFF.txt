@@ -1,0 +1,13 @@
+BUILD 2.4.0 — PORTFOLIO RISK VISIBILITY
+
+Implemented
+- GET /api/risk/portfolio returns open live-paper positions, policy limits,
+  pair concentration and remaining position slots.
+- POST /api/risk/paper-preflight previews a proposed live-paper entry without
+  placing an order.
+- Data Hub panel shows the current open paper portfolio and explicit policy
+  limitations.
+
+The dashboard is not a TradingView-style chart cockpit. The shared Live Real,
+Live Paper and Historical Paper workspace remains deferred as previously
+recorded in the master project handoff.

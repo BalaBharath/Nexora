@@ -924,3 +924,13 @@ New dashboard panels:
 Existing files extended by the updater: `apps/api/app/main.py`, `apps/api/app/services/tick_research.py`, `apps/dashboard/src/DataHub.tsx`, root/API documentation and the master project TXT.
 
 Tests added: `tests/test_data_operations.py`, `tests/test_research_validation.py`.
+
+## Builds 2.3.0–2.4.0 inventory appendix
+
+- `apps/api/app/services/portfolio_risk.py`: `_open_positions`, `portfolio_risk_snapshot`, `evaluate_paper_entry`.
+- `apps/api/app/api/portfolio_risk.py`: `PaperRiskPreflightRequest`, `portfolio_risk`, `paper_preflight`.
+- `apps/dashboard/src/PortfolioRiskPanel.tsx`: read-only live-paper portfolio concentration display.
+- `tests/test_portfolio_risk.py`: initial policy contract check.
+- `apps/api/app/services/live_paper.py`: new entries invoke the governor within the existing order transaction before quote-side simulated fill creation.
+- `apps/api/app/main.py` and `apps/dashboard/src/DataHub.tsx`: register the new router and panel.
+NEXORA_BUILDS_2_3_TO_2_4

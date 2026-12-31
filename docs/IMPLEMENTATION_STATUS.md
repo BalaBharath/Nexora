@@ -344,3 +344,8 @@ Implemented: live-paper UI/adapter wiring, active-source paper readiness/guards,
 Implemented in the combined overlay: local storage and archive coverage reporting; sample-based Dukascopy dry-run acquisition plans; batch import of existing local tick-derived mid bars into PIT; provider-aware tick-bar backtest selection; deterministic 1x/2x/3x commission/slippage sensitivity runs; and expanding-window chronological train/validation/out-of-sample research diagnostics persisted in the existing research experiment table.
 
 Not implemented: automatic provider downloads from the dashboard; article full-text crawling; event-by-event per-tick order simulation; order-book/queue, latency distribution, market impact, margin/financing/contract conversion; parameter optimization or machine-learning fitting; visual TradingView-style three-mode cockpit; real broker execution.
+
+## Builds 2.3.0–2.4.0 status
+
+Implemented: live-paper open-position concentration snapshot; preflight endpoint; atomic guard limiting concurrent live-paper positions to five and open positions per pair to one; dashboard portfolio-risk panel. Not implemented: currency-normalized exposure aggregation, stop-distance risk sizing, account-currency P&L conversion, leverage/margin, daily-loss or drawdown circuit breakers, historical-paper portfolio governor, autonomous strategy execution, or real execution.
+NEXORA_BUILDS_2_3_TO_2_4

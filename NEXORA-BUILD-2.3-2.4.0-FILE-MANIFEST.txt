@@ -1,0 +1,31 @@
+NEXORA BUILDS 2.3.0–2.4.0 — FILE MANIFEST
+Base revision: 2ecd0fa67b797c2d271cecb692a9d4b904560d23
+
+NEW FILES
+- apps/api/app/services/portfolio_risk.py
+- apps/api/app/api/portfolio_risk.py
+- apps/dashboard/src/PortfolioRiskPanel.tsx
+- tests/test_portfolio_risk.py
+- scripts/apply-build-2.3-to-2.4.py
+- docs/BUILD_2.3.0_HANDOFF.txt
+- docs/BUILD_2.4.0_HANDOFF.txt
+- README-BUILDS-2.3-2.4-APPLY.txt
+- NEXORA-BUILD-2.3-2.4.0-FILE-MANIFEST.txt
+
+PATCHED BY APPLY SCRIPT
+- apps/api/app/main.py
+- apps/api/app/services/live_paper.py
+- apps/dashboard/src/DataHub.tsx
+- pyproject.toml
+- README.md
+- apps/api/README.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/SAFETY_AND_LIMITS.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- Everything about project/Everythign about Project.txt
+
+RUNTIME DATA EXCLUDED
+.env, .data, SQLite databases/WAL, raw BI5, Parquet, GDELT archives,
+.venv, node_modules, caches, logs and build outputs.
+
+No provider downloads, no broker order routes, no real execution.

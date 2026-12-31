@@ -2463,3 +2463,33 @@ suite, production dashboard build, actual .data archive, MT5 terminal and
 provider requests were not run here; the user must run the supplied local
 suite and inspect the UI before committing. Real broker execution remains
 hard-disabled.
+
+NEXORA BUILDS 2.3.0–2.4.0 — PORTFOLIO RISK GOVERNANCE
+
+This release adds a conservative live-paper concentration guard: at most five
+concurrent open positions and at most one open position per Forex pair. It is
+checked in the same SQLite transaction as paper entry creation. The Data Hub
+shows the open live-paper portfolio and exposes a preflight check.
+
+This is not full portfolio risk management. Currency exposures are not
+converted into a common account currency; stop-distance sizing, margin,
+leverage, financing, daily-loss and drawdown circuit breakers are not yet
+implemented. Historical-paper is not governed by this first guard. Autonomous
+strategy execution and all real broker execution remain disabled.
+
+DEFERRED PROJECT DISCUSSION — VISUAL WORKSPACE AND STORAGE
+The intended future TradingView-style workspace is one reusable chart and
+execution view shared by Live Real, Live Paper and Historical Paper, with
+mode-specific data and execution adapters. It should show candles, indicators,
+strategy/agent decisions and explanations, order lifecycle, entry/exit markers,
+protective levels, positions, fills, equity and event-by-event audit history.
+This remains deferred until the core research and paper-risk foundation is
+completed.
+
+Storage planning must measure Forex tick archives, candles, GDELT/news archives,
+macro facts, SQLite/WAL, logs, backtest outputs and temporary processing files.
+The prior discussion's daily storage figures are estimates only; future data
+operations should report actual bytes by provider, pair, date and format, plus
+retention and free-disk forecasts. Do not bulk-download data without explicit
+cost and data-rights review.
+NEXORA_BUILDS_2_3_TO_2_4

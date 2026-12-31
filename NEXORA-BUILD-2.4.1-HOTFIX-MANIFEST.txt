@@ -1,0 +1,25 @@
+NEXORA BUILD 2.4.1 HOTFIX MANIFEST
+
+Files in package:
+- scripts/apply-build-2.4.1-hotfix.py
+- README-BUILD-2.4.1-HOTFIX.txt
+- NEXORA-BUILD-2.4.1-HOTFIX-MANIFEST.txt
+
+Runtime source file patched:
+- apps/api/app/services/live_paper.py
+
+No other source files are changed by the apply script.
+
+Fix details:
+1. Check preferred_source is not None before tuple expansion.
+2. Call _quote exactly once.
+3. Check the live quote before portfolio eligibility so stale quotes remain
+   distinguishable from portfolio rejections.
+4. Restore evaluate_paper_entry using the existing SQLite connection.
+5. Keep risk evaluation before order/position/fill insertion.
+6. Leave API route exception mapping unchanged; ValueError maps to HTTP 400.
+
+Safety:
+- Research/paper only; no broker order endpoint or real execution enabled.
+- No .env, .data, database, dependency, cache, or credential files included.
+- No commits, pushes, or branch operations performed by this package.

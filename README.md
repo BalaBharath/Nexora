@@ -246,3 +246,8 @@ Nexora Builds 1.4.0–1.8.0 repair the Live · Paper dashboard workflow, connect
 ## Current release: Builds 1.9.0–2.2.0
 
 This combined release adds local historical archive accounting and dry-run acquisition planning, bounded local tick-bar imports into the point-in-time archive, provider-aware quote-side cost sensitivity, and chronological expanding-window validation. Historical provider downloads remain manual, require the existing data-rights and Requester Pays acknowledgements, and are never triggered by dashboard refreshes. See `README-BUILDS-1.9-2.2-APPLY.txt`.
+
+## Builds 2.3.0–2.4.0 — Portfolio concentration governance
+
+Adds a read-only view of open live-paper positions, a paper-entry preflight endpoint, and an atomic concentration guard in the existing live-paper entry transaction. The initial policy permits at most five concurrent live-paper positions and one open position per Forex pair. It is deliberately not represented as a complete account-risk, margin or currency-conversion model. See `README-BUILDS-2.3-2.4-APPLY.txt`.
+NEXORA_BUILDS_2_3_TO_2_4
