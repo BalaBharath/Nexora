@@ -1,4 +1,4 @@
-# Nexora implementation status — Build 1.0.0
+# Nexora implementation status — Build 1.0.1
 
 ## Implemented foundations
 
@@ -237,3 +237,88 @@ and manual terminal connection test.
 
 No existing .data database, historical tick archive, PIT archive, news/macro
 facts, paper ledger or .env file is included in or overwritten by the overlay.
+
+NEXORA_BUILD_1_0_1_MT5_SERVER_TIMESTAMP_CORRECTION
+
+## Build 1.0.1 — MT5 server timestamp correction
+
+NEXORA BUILD 1.0.1 — MT5 BROKER TIMESTAMP CORRECTION
+==================================================
+
+Release purpose
+---------------
+Build 1.0.1 fixes the Build 1.0.0 MT5 quote adapter's assumption that the
+raw MT5 tick timestamp is already UTC. The user's MetaQuotes-Demo terminal
+reported tick timestamps consistently about 7,197 seconds ahead of the
+Windows UTC clock during five checks on 2026-12-31. The observed difference
+was approximately two hours.
+
+This release adds an explicit, configurable broker-server UTC offset. It
+preserves the raw MT5 timestamp and computes a separate corrected UTC event
+timestamp for quote-age validation and dashboard display. For the observed
+MetaQuotes-Demo feed, the local updater adds
+NEXORA_MT5_SERVER_UTC_OFFSET_HOURS=2 to the user's local .env if the setting
+does not already exist. An existing user value is never overwritten.
+
+Timestamp semantics
+-------------------
+- source_event_ts_ms: original integer timestamp returned by MT5, unchanged.
+  It is retained as the raw source timestamp representation and must not be
+  labelled UTC without applying the configured offset.
+- server_utc_offset_seconds: configured broker-server UTC offset in seconds.
+- event_ts_ms: corrected UTC timestamp = source_event_ts_ms minus the
+  configured server offset in milliseconds.
+- event_time: ISO-8601 UTC form of event_ts_ms.
+- age_seconds: Nexora UTC observation time minus corrected event_ts_ms.
+- NEXORA_MT5_SERVER_UTC_OFFSET_HOURS: signed offset (including fractional
+  offsets such as 5.5), accepted range -14 through +14. A server at UTC+2
+  requires value 2; a source whose timestamps are already UTC requires 0.
+
+The offset is explicit configuration, not automatic timezone discovery. The
+user must review it when changing brokers/servers and when the broker changes
+its server clock for seasonal time changes. Do not blindly assume all MT5
+brokers use UTC+2. Check a fresh tick against a trusted UTC clock.
+
+Database and compatibility
+--------------------------
+- The existing live_quote_snapshots table receives two additive columns:
+  source_event_ts_ms and server_utc_offset_seconds.
+- The migration uses PRAGMA table_info and ALTER TABLE only when a column is
+  missing. Existing rows are not rewritten, deleted or reinterpreted.
+- New snapshots retain both the original source timestamp and corrected UTC
+  timestamp. The existing append-only update/delete triggers remain active.
+- Old Build 1.0.0 snapshots keep their old FUTURE_TIMESTAMP classification;
+  they are historical records and are intentionally not mutated. A new
+  capture after applying this release produces corrected rows.
+- API status/history responses expose the source timestamp and applied offset.
+
+Scope and safety
+----------------
+- Read-only quotes only. No order_send, order, position, account-info or
+  credential handling is introduced.
+- LIVE_TRADING_ENABLED remains hard-coded false.
+- Continuous tick recording, live candles, strategy consumption and live
+  execution remain outside this release.
+- Existing .data, SQLite data, historical archives, PIT facts/bars, news and
+  macro facts, paper records and local .env are preserved.
+
+Apply and validate
+------------------
+1. Extract the overlay ZIP into D:\Project - S and replace files when asked.
+2. In PowerShell run:
+   cd "D:\Project - S"
+   .\.venv\Scripts\python.exe scripts\apply-build-1.0.1.py
+3. Stop the running backend with Ctrl+C and restart it:
+   .\scripts\run-backend.ps1
+4. Keep MT5 open and signed in, then refresh Nexora in the browser. Reconnect
+   MT5 and capture a new quote snapshot.
+5. Confirm all seven pairs have reasonable positive ages and VALID quality.
+   For the currently observed demo server, the expected correction is UTC+2.
+6. Run regression tests and the dashboard production build:
+   .\.venv\Scripts\python.exe -m pytest
+   cd apps\dashboard
+   npm run build
+   cd ..\..
+
+No complete local regression suite or user's broker recapture is claimed by
+the package author. Those validations must be performed on the user's laptop.

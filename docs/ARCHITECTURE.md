@@ -1,4 +1,4 @@
-# Nexora Forex architecture — Build 1.0.0
+# Nexora Forex architecture — Build 1.0.1
 
 ## Runtime
 
@@ -369,3 +369,9 @@ NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
 The optional MT5 provider connects to the user's locally installed terminal and reads broker-specific latest bid/ask snapshots. The adapter is disabled by default, lazily imports its Windows-only dependency, and uses the terminal's current session without passing account credentials. Each snapshot preserves broker/provider identity, MT5 symbol mapping, source event time and Nexora observation time. Snapshots are append-only and do not receive a fabricated public-availability timestamp.
 
 This is a manual snapshot bridge, not a continuous stream. It does not populate the PIT bar archive, build live candles, feed strategies or expose order functions. Historical Dukascopy S3 files remain a distinct historical source; provider quotes are never blended into a synthetic consolidated Forex tape. Real execution remains hard-disabled.
+
+NEXORA_BUILD_1_0_1_MT5_SERVER_TIMESTAMP_CORRECTION
+
+## Build 1.0.1 — MT5 timestamp normalization
+
+The MT5 boundary retains the raw source timestamp (`source_event_ts_ms`) and the configured server UTC offset (`server_utc_offset_seconds`). Nexora derives `event_ts_ms` and `event_time` in UTC by subtracting the explicit server offset, then computes quote age from the corrected event timestamp. The offset is configuration, not automatic timezone discovery; verify it for every broker/server and revisit it when seasonal server time changes. Existing snapshot records are not rewritten.

@@ -1,8 +1,8 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 0.9.0 — Point-in-Time Intelligence & Historical Multi-Agent Replay  
-**Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.  
-**Execution:** Research and historical decision replay only. Live broker feeds and real execution remain disabled.
+**Release:** Build 1.0.1 — MT5 Server Timestamp Correction
+**Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
+**Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
 ## Build 0.8.0
 
@@ -221,3 +221,9 @@ NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
 ## Build 1.0.0 — optional MT5 quote snapshots
 
 Nexora now includes an optional, disabled-by-default, read-only MetaTrader 5 terminal bridge for explicit latest bid/ask snapshots. Install it only on Windows with `requirements-mt5.txt` after reviewing your provider's terms. It stores append-only broker-attributed snapshots; it is not a continuous tick recorder, strategy feed or order-execution connection. See `docs/BUILD_1.0.0_HANDOFF.txt`.
+
+NEXORA_BUILD_1_0_1_MT5_SERVER_TIMESTAMP_CORRECTION
+
+## Build 1.0.1 — MT5 server timestamp correction
+
+The read-only MT5 adapter now preserves the raw MT5 timestamp and applies the explicitly configured `NEXORA_MT5_SERVER_UTC_OFFSET_HOURS` before calculating UTC event time and quote age. The setting is broker/server-specific; it is not a universal MT5 default. Existing snapshots are preserved. See `docs/BUILD_1.0.1_HANDOFF.txt`.

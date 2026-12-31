@@ -5,6 +5,8 @@ type LiveQuote = {
   symbol: string
   source_symbol: string
   event_time: string | null
+  source_event_ts_ms: number | null
+  server_utc_offset_seconds: number | null
   bid: number | null
   ask: number | null
   spread: number | null
@@ -25,12 +27,21 @@ type LiveStatus = {
   last_snapshot_at: string | null
   last_error: string | null
   latest_quotes: LiveQuote[]
+  server_utc_offset_hours: number
   live_trading_enabled: boolean
   note: string
 }
 
 const formatPrice = (value: number | null) => value == null ? '—' : value.toFixed(6)
 const formatTime = (value: string | null) => value ? new Date(value).toLocaleString() : '—'
+const formatUtcTime = (value: string | null) => value ? new Date(value).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' }) : '—'
+const formatUtcOffset = (hours: number) => {
+  const totalMinutes = Math.round(Math.abs(hours) * 60)
+  const sign = hours >= 0 ? '+' : '-'
+  const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0')
+  const mm = String(totalMinutes % 60).padStart(2, '0')
+  return `UTC${sign}${hh}:${mm}`
+}
 
 function LiveMarketPanel() {
   const [status, setStatus] = useState<LiveStatus | null>(null)
@@ -73,14 +84,16 @@ function LiveMarketPanel() {
   }
 
   const latest = status?.latest_quotes ?? []
+  const offsetLabel = status ? formatUtcOffset(status.server_utc_offset_hours) : '—'
 
   return (
     <section className="panel live-market-panel">
       <div className="panel-head">
         <div>
-          <div className="eyebrow">BUILD 1.0.0 / READ-ONLY LIVE DATA</div>
+          <div className="eyebrow">BUILD 1.0.1 / READ-ONLY LIVE DATA</div>
           <h2>MT5 broker quote bridge</h2>
-          <small className="data-footnote">{status?.connected ? `Connected · ${status.broker_label ?? 'Broker terminal'}` : 'Not connected'} · {status?.enabled ? 'Adapter enabled' : 'Adapter disabled'} · Real execution disabled</small>
+          <small className="data-footnote">{status?.connected ? `Connected · ${status.broker_label ?? 'Broker terminal'}` : 'Not connected'} · Adapter {status?.enabled ? 'enabled' : 'disabled'} · Real execution disabled</small>
+          <small className="data-footnote">Configured MT5 server timestamp correction: {offsetLabel}</small>
         </div>
         <span className={`pill ${status?.connected ? 'implemented' : 'research-only'}`}>{status?.connected ? 'CONNECTED' : 'DISCONNECTED'}</span>
       </div>
@@ -117,7 +130,7 @@ function LiveMarketPanel() {
                 <td><b>{item.symbol}</b></td><td>{item.source_symbol}</td>
                 <td>{formatPrice(item.bid)}</td><td>{formatPrice(item.ask)}</td>
                 <td>{item.spread == null ? '—' : item.spread.toFixed(6)}</td>
-                <td>{formatTime(item.event_time)}</td><td>{item.age_seconds == null ? '—' : item.age_seconds.toFixed(1)}</td>
+                <td>{formatUtcTime(item.event_time)}</td><td>{item.age_seconds == null ? '—' : item.age_seconds.toFixed(1)}</td>
                 <td><span className={`pill ${item.quality_status === 'VALID' ? 'implemented' : 'research-only'}`}>{item.quality_status}</span>{item.error ? <small>{item.error}</small> : null}</td>
               </tr>
             ))}

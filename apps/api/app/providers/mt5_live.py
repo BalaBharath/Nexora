@@ -1,9 +1,9 @@
 """Read-only MetaTrader 5 quote snapshot adapter.
 
-This module deliberately uses only terminal initialization, symbol metadata,
-Market Watch selection and the last-tick API. It has no order/position code.
-The optional MetaTrader5 wheel is imported lazily so CI and non-Windows
-research environments do not require it.
+MT5 broker timestamps can be encoded in the broker server's wall-clock zone.
+When an explicit server UTC offset is configured, this adapter preserves the
+raw MT5 timestamp and converts a separate timestamp to UTC for age checks.
+No account, order, or position API is used.
 """
 from __future__ import annotations
 
@@ -25,11 +25,20 @@ class MetaTrader5QuoteProvider:
         terminal_path: str | None = None,
         symbol_map: dict[str, str] | None = None,
         max_quote_age_seconds: int = 60,
+        server_utc_offset_hours: float = 0.0,
         mt5_module: Any | None = None,
     ) -> None:
         self.terminal_path = terminal_path.strip() if terminal_path else ""
         self.symbol_map = dict(symbol_map or {})
         self.max_quote_age_seconds = max(1, int(max_quote_age_seconds))
+        try:
+            offset = float(server_utc_offset_hours)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("MT5 server UTC offset must be a number between -14 and +14 hours") from exc
+        if not math.isfinite(offset) or not -14.0 <= offset <= 14.0:
+            raise ValueError("MT5 server UTC offset must be between -14 and +14 hours")
+        self.server_utc_offset_hours = offset
+        self.server_utc_offset_seconds = int(round(offset * 3600))
         self._mt5 = mt5_module
         self._connected = False
         self._terminal: dict[str, Any] = {}
@@ -76,10 +85,11 @@ class MetaTrader5QuoteProvider:
 
         # Keep only non-account metadata. Account number, balance and credentials
         # are never requested or retained by this adapter.
+        version = mt5.version()
         self._terminal = {
             "name": str(getattr(terminal_info, "name", "MetaTrader 5")),
             "company": str(getattr(terminal_info, "company", "") or "Unknown broker"),
-            "version": list(mt5.version()) if mt5.version() else None,
+            "version": list(version) if version else None,
         }
         self._connected = True
         return dict(self._terminal)
@@ -105,6 +115,7 @@ class MetaTrader5QuoteProvider:
             raise RuntimeError("MT5 is not connected. Connect the terminal first.")
         mt5 = self._module()
         observed_at = datetime.now(timezone.utc)
+        observed_epoch_ms = int(observed_at.timestamp() * 1000)
         quotes: list[dict[str, Any]] = []
 
         for instrument in get_instruments():
@@ -113,7 +124,9 @@ class MetaTrader5QuoteProvider:
             quote: dict[str, Any] = {
                 "symbol": symbol,
                 "source_symbol": source_symbol,
-                "event_ts_ms": None,
+                "event_ts_ms": None,  # Corrected UTC timestamp used by Nexora.
+                "source_event_ts_ms": None,  # Unmodified MT5 timestamp representation.
+                "server_utc_offset_seconds": self.server_utc_offset_seconds,
                 "event_time": None,
                 "bid": None,
                 "ask": None,
@@ -141,13 +154,17 @@ class MetaTrader5QuoteProvider:
 
                 bid = self._finite_float(self._get(tick, "bid", 0.0))
                 ask = self._finite_float(self._get(tick, "ask", 0.0))
-                event_ts_ms = int(self._get(tick, "time_msc", 0) or 0)
-                if event_ts_ms <= 0:
-                    event_ts_ms = int(self._get(tick, "time", 0) or 0) * 1000
-                if event_ts_ms > 0:
-                    event_time = datetime.fromtimestamp(event_ts_ms / 1000, tz=timezone.utc).isoformat()
-                    age_seconds = (observed_at.timestamp() * 1000 - event_ts_ms) / 1000
+                source_event_ts_ms = int(self._get(tick, "time_msc", 0) or 0)
+                if source_event_ts_ms <= 0:
+                    source_event_ts_ms = int(self._get(tick, "time", 0) or 0) * 1000
+                if source_event_ts_ms > 0:
+                    corrected_event_ts_ms = source_event_ts_ms - self.server_utc_offset_seconds * 1000
+                    event_time = datetime.fromtimestamp(
+                        corrected_event_ts_ms / 1000, tz=timezone.utc
+                    ).isoformat()
+                    age_seconds = (observed_epoch_ms - corrected_event_ts_ms) / 1000
                 else:
+                    corrected_event_ts_ms = 0
                     event_time = None
                     age_seconds = None
                 point = self._finite_float(self._get(info, "point", 0.0))
@@ -166,7 +183,9 @@ class MetaTrader5QuoteProvider:
                     quality = "STALE"
 
                 quote.update({
-                    "event_ts_ms": event_ts_ms or None,
+                    "event_ts_ms": corrected_event_ts_ms or None,
+                    "source_event_ts_ms": source_event_ts_ms or None,
+                    "server_utc_offset_seconds": self.server_utc_offset_seconds,
                     "event_time": event_time,
                     "bid": bid,
                     "ask": ask,

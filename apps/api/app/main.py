@@ -18,11 +18,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Nexora Forex Research API",
-    version="1.0.0",
+    version="1.0.1",
     description=(
         "Single-user Forex research platform with provider-scoped historical quotes, "
         "point-in-time facts/bars, historical news and macro intelligence, and read-only MT5 quote snapshots. "
-        "The optional MT5 adapter is disabled by default; real execution remains hard-disabled."
+        "MT5 broker timestamp conversion is explicitly configurable; real execution remains hard-disabled."
     ),
     lifespan=lifespan,
 )
@@ -47,5 +47,5 @@ def root():
         "api": "/docs",
         "mode": "LOCAL_FOREX_RESEARCH_AND_PAPER",
         "live_trading_enabled": False,
-        "release": "1.0.0",
+        "release": "1.0.1",
     }

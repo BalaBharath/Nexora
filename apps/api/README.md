@@ -9,3 +9,7 @@ Build 0.9.0 exposes GDELT recent-news sync, FRED/ALFRED vintage-aware macro impo
 NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
 
 Build 1.0.0 adds optional read-only MT5 quote snapshot endpoints under `/api/live-market`. The MetaTrader5 Python wheel is an optional Windows-only dependency in `requirements-mt5.txt`; it is not required for offline tests.
+
+NEXORA_BUILD_1_0_1_MT5_SERVER_TIMESTAMP_CORRECTION
+
+Build 1.0.1 supports `NEXORA_MT5_SERVER_UTC_OFFSET_HOURS`. Raw MT5 tick timestamps are preserved as `source_event_ts_ms`; `event_ts_ms` and `event_time` are corrected UTC values used for quote freshness. SQLite migration is additive.

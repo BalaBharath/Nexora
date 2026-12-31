@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS live_quote_snapshots (
     symbol TEXT NOT NULL,
     source_symbol TEXT NOT NULL,
     event_ts_ms INTEGER,
+    source_event_ts_ms INTEGER,
+    server_utc_offset_seconds INTEGER,
     event_time TEXT,
     observed_at TEXT NOT NULL,
     bid REAL,
@@ -62,6 +64,15 @@ class LiveMarketDataService:
     def _ensure_schema(self) -> None:
         with db_session() as conn:
             conn.executescript(LIVE_MARKET_SCHEMA)
+            # Additive migration for databases created by Build 1.0.0.
+            existing = {row[1] for row in conn.execute("PRAGMA table_info(live_quote_snapshots)")}
+            migrations = {
+                "source_event_ts_ms": "INTEGER",
+                "server_utc_offset_seconds": "INTEGER",
+            }
+            for column, sql_type in migrations.items():
+                if column not in existing:
+                    conn.execute(f"ALTER TABLE live_quote_snapshots ADD COLUMN {column} {sql_type}")
 
     def _guard_configuration(self) -> None:
         if not config.MT5_LIVE_DATA_ENABLED:
@@ -84,6 +95,7 @@ class LiveMarketDataService:
                 terminal_path=config.MT5_TERMINAL_PATH,
                 symbol_map=config.MT5_SYMBOL_MAP,
                 max_quote_age_seconds=config.MT5_MAX_QUOTE_AGE_SECONDS,
+                server_utc_offset_hours=config.MT5_SERVER_UTC_OFFSET_HOURS,
             )
             try:
                 terminal = provider.connect()
@@ -112,13 +124,14 @@ class LiveMarketDataService:
                     conn.execute(
                         """INSERT INTO live_quote_snapshots
                         (row_id,snapshot_id,provider_id,broker_label,symbol,source_symbol,
-                         event_ts_ms,event_time,observed_at,bid,ask,spread,spread_points,age_seconds,
-                         quality_status,error,payload_json)
-                        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                         event_ts_ms,source_event_ts_ms,server_utc_offset_seconds,event_time,observed_at,
+                         bid,ask,spread,spread_points,age_seconds,quality_status,error,payload_json)
+                        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                         (
                             str(uuid4()), snapshot_id, self._provider.provider_id,
                             self._broker_label, quote["symbol"], quote["source_symbol"],
-                            quote.get("event_ts_ms"), quote.get("event_time"), observed_at,
+                            quote.get("event_ts_ms"), quote.get("source_event_ts_ms"),
+                            quote.get("server_utc_offset_seconds"), quote.get("event_time"), observed_at,
                             quote.get("bid"), quote.get("ask"), quote.get("spread"),
                             quote.get("spread_points"), quote.get("age_seconds"),
                             quote.get("quality_status", "UNAVAILABLE"), quote.get("error"),
@@ -136,6 +149,7 @@ class LiveMarketDataService:
                 "quote_count": len(quotes),
                 "valid_quote_count": sum(q.get("quality_status") == "VALID" for q in quotes),
                 "quotes": quotes,
+                "server_utc_offset_hours": config.MT5_SERVER_UTC_OFFSET_HOURS,
                 "mode": "READ_ONLY_QUOTE_SNAPSHOT",
                 "live_trading_enabled": False,
             }
@@ -160,7 +174,8 @@ class LiveMarketDataService:
             for symbol in config.MT5_SYMBOL_MAP:
                 row = conn.execute(
                     """SELECT snapshot_id,provider_id,broker_label,symbol,source_symbol,
-                              event_time,observed_at,bid,ask,spread,spread_points,age_seconds,quality_status,error
+                              event_time,observed_at,bid,ask,spread,spread_points,age_seconds,
+                              quality_status,error,source_event_ts_ms,server_utc_offset_seconds
                        FROM live_quote_snapshots WHERE symbol=?
                        ORDER BY observed_at DESC,row_id DESC LIMIT 1""",
                     (symbol,),
@@ -178,10 +193,12 @@ class LiveMarketDataService:
             "last_snapshot_at": self._last_snapshot_at,
             "last_error": self._last_error,
             "latest_quotes": latest,
+            "server_utc_offset_hours": config.MT5_SERVER_UTC_OFFSET_HOURS,
             "live_trading_enabled": False,
             "note": (
                 "Broker-specific MT5 quote snapshots only. This is not a consolidated global Forex feed, "
-                "not a continuous tick recorder and not an execution connection."
+                "not a continuous tick recorder and not an execution connection. MT5 timestamps are "
+                "converted using the configured broker-server UTC offset; raw timestamps are retained."
             ),
         }
 
@@ -195,14 +212,16 @@ class LiveMarketDataService:
             if normalized:
                 rows = conn.execute(
                     """SELECT snapshot_id,provider_id,broker_label,symbol,source_symbol,
-                              event_time,observed_at,bid,ask,spread,spread_points,age_seconds,quality_status,error,payload_json
+                              event_time,observed_at,bid,ask,spread,spread_points,age_seconds,
+                              quality_status,error,source_event_ts_ms,server_utc_offset_seconds,payload_json
                        FROM live_quote_snapshots WHERE symbol=? ORDER BY observed_at DESC LIMIT ?""",
                     (normalized, bounded),
                 ).fetchall()
             else:
                 rows = conn.execute(
                     """SELECT snapshot_id,provider_id,broker_label,symbol,source_symbol,
-                              event_time,observed_at,bid,ask,spread,spread_points,age_seconds,quality_status,error,payload_json
+                              event_time,observed_at,bid,ask,spread,spread_points,age_seconds,
+                              quality_status,error,source_event_ts_ms,server_utc_offset_seconds,payload_json
                        FROM live_quote_snapshots ORDER BY observed_at DESC LIMIT ?""",
                     (bounded,),
                 ).fetchall()

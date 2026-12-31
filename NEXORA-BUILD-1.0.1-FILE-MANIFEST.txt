@@ -1,0 +1,27 @@
+NEXORA BUILD 1.0.1 OVERLAY MANIFEST
+==================================
+
+Changed runtime/source files:
+- apps/api/app/core/config.py
+- apps/api/app/main.py
+- apps/api/app/providers/mt5_live.py
+- apps/api/app/services/live_market_data.py
+- apps/dashboard/src/LiveMarketPanel.tsx
+- tests/test_live_market_data.py
+- pyproject.toml
+- .env.example
+
+Updater:
+- scripts/apply-build-1.0.1.py
+
+Release documentation:
+- docs/BUILD_1.0.1_HANDOFF.txt
+- docs/BUILD_1.0.1_INVENTORY_APPENDIX.md
+- docs/PROVIDER_SETUP_BUILD_1.0.1.md
+
+No .env, .data, SQLite database, historical tick data, PIT data, user credentials,
+.venv, node_modules, caches or build outputs are included.
+
+Existing Build 1.0.0 snapshot rows are not modified. The updater only adds the
+new local .env offset key when it does not already exist and performs an
+additive SQLite column migration at runtime.
