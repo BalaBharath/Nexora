@@ -1,0 +1,40 @@
+
+BUILD 0.9.0 FIX 1 — SHARED ORCHESTRATOR REGRESSION REPAIR
+
+Reason for fix:
+The original Build 0.9.0 updater used a partial string match when adding
+news_macro_context to an orchestrator input dictionary. The pattern matched
+the global root_input dictionary instead of the per-symbol `common` dictionary.
+This referenced news_macro_summary before initialization and referenced the
+per-loop symbol outside its scope, raising UnboundLocalError during both
+normal /api/scan and historical replay.
+
+Corrected implementation:
+- Restore the complete Build 0.8.0 shared orchestrator pipeline; do not replace
+  it with a reduced/stub scan implementation.
+- Determine the source of facts before constructing the root agent input.
+- Normal scans read only actually observed facts from NEXORA_OBSERVED_REPLAY.
+- Historical replay consumes only `facts` supplied by that replay's immutable
+  point-in-time snapshot. It never falls back to current observed facts.
+- Run a dedicated news_macro_intelligence agent trace for every scan/replay step.
+- Pass pair-scoped context into per-symbol market, feature, strategy and risk
+  agent inputs and attach it to candidate/decision audit payloads.
+- News/macro intelligence remains context-only: no BUY/SELL direction is
+  inferred, no strategy ranking or risk rule is changed, and no order is placed.
+- The updater validates that the corrected orchestrator file is present rather
+  than attempting ambiguous partial text replacement.
+
+Regression tests added:
+- Live scan stores/returns its news-macro agent result and continues through
+  the existing shared scan pipeline with orders_placed=0.
+- Historical replay hides a fact before its explicit publication time and
+  makes it visible only at/after the point-in-time snapshot that includes it.
+
+Apply:
+1. Extract the Fix 1 overlay into D:\Project - S and replace matching files.
+2. Run .\.venv\Scripts\python.exe scripts\apply-build-0.9.0.py
+3. Run .\.venv\Scripts\python.exe -m pytest
+4. Run npm run build from apps\dashboard.
+
+This is a code correction only. It does not alter `.data`, `.env`, paper state,
+tick archives, provider credentials, data imports or live execution settings.

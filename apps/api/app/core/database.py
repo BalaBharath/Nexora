@@ -107,3 +107,20 @@ def init_db():
     with db_session() as conn:
         conn.executescript(SCHEMA)
         conn.executescript(PIT_SCHEMA)
+        conn.executescript(INTELLIGENCE_SCHEMA)
+
+INTELLIGENCE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS intelligence_sync_runs (
+ sync_id TEXT PRIMARY KEY, provider_id TEXT NOT NULL, dataset_type TEXT NOT NULL,
+ started_at TEXT NOT NULL, finished_at TEXT NOT NULL, status TEXT NOT NULL,
+ request_json TEXT NOT NULL, records_seen INTEGER NOT NULL DEFAULT 0,
+ facts_inserted INTEGER NOT NULL DEFAULT 0, duplicates_ignored INTEGER NOT NULL DEFAULT 0,
+ error TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_intelligence_sync_runs_time
+ ON intelligence_sync_runs(finished_at DESC);
+CREATE TRIGGER IF NOT EXISTS intelligence_sync_runs_no_update BEFORE UPDATE ON intelligence_sync_runs
+ BEGIN SELECT RAISE(ABORT, 'intelligence_sync_runs are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS intelligence_sync_runs_no_delete BEFORE DELETE ON intelligence_sync_runs
+ BEGIN SELECT RAISE(ABORT, 'intelligence_sync_runs are append-only'); END;
+"""

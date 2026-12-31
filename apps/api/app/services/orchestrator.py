@@ -1,44 +1,103 @@
 import json
 from uuid import uuid4
+
 from .market_data import get_bars
 from .features import summarize
 from .strategies import generate_candidates
 from .risk import evaluate_candidate
 from .event_store import utc_now, record_event
 from .agent_runtime import start_agent_run, finish_agent_run, fail_agent_run
+from .news_macro_intelligence import summarize_news_macro_facts
+from .point_in_time import list_facts_as_of
 from ..core.database import db_session
+
+
+def _news_agent_inputs(facts):
+    """Keep the agent trace compact while preserving IDs and source timestamps."""
+    items = []
+    for fact in facts:
+        payload = fact.get("payload") or {}
+        items.append({
+            "fact_id": fact.get("fact_id"),
+            "fact_type": fact.get("fact_type"),
+            "scope": fact.get("scope"),
+            "available_at": fact.get("available_at"),
+            "source_name": fact.get("source_name"),
+            "title": (payload.get("headline") or payload.get("event_name") or
+                      payload.get("series_title") or ""),
+            "market_intelligence": payload.get("market_intelligence"),
+        })
+    return items
 
 
 def run_scan(symbols=None, timeframe="1h", estimated_cost_bps=4.0,
              bars_by_symbol=None, simulation_time=None, point_in_time_context=None):
-    """Run the shared live/replay research pipeline.
+    """BUILD_0_9_0_NEWS_MACRO_CONTEXT_FIXED. Run the shared live/replay pipeline.
 
-    When bars_by_symbol is supplied, every agent in this invocation receives
-    data from the caller's immutable point-in-time snapshot. simulation_time
-    becomes the logical clock for traces and decisions; it is never used as
-    an observed/ingestion timestamp.
+    Historical runs only consume facts supplied by the immutable replay snapshot.
+    Current runs consume facts Nexora has actually observed and persisted.
+    News/macro intelligence is context-only in 0.9.0; it does not change strategy
+    direction, candidate generation, risk rules, or order placement.
     """
     symbols = symbols or ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"]
     trace_id = str(uuid4())
     clock = simulation_time or utc_now()
     replay_mode = simulation_time is not None
+
     snapshot_context = None
     if point_in_time_context:
         snapshot_context = {key: point_in_time_context.get(key) for key in
                             ("snapshot_id", "snapshot_sha256", "availability_policy", "simulated_at",
                              "bar_ids", "fact_ids", "fact_count")}
-    root_input = {"symbols": symbols, "timeframe": timeframe, "trace_id": trace_id,
-                  "simulation_time": simulation_time, "point_in_time_snapshot": snapshot_context}
+
+    # Critical separation: replay must never fall back to today's observed facts.
+    if replay_mode:
+        temporal_facts = list((point_in_time_context or {}).get("facts", []))
+    else:
+        temporal_facts = list_facts_as_of(utc_now(), "NEXORA_OBSERVED_REPLAY", limit=500)
+
+    news_macro_summary = summarize_news_macro_facts(temporal_facts, symbols)
+    news_agent_facts = _news_agent_inputs(temporal_facts)
+    root_input = {
+        "symbols": symbols,
+        "timeframe": timeframe,
+        "trace_id": trace_id,
+        "simulation_time": simulation_time,
+        "point_in_time_snapshot": snapshot_context,
+        "news_macro_intelligence": {
+            "status": news_macro_summary.get("status"),
+            "fact_count": news_macro_summary.get("fact_count", 0),
+            "by_symbol": news_macro_summary.get("by_symbol", {}),
+        },
+    }
+
     candidates, market_states, rejected = [], [], []
     run_id = start_agent_run("global_orchestrator", None, root_input, at_time=simulation_time)
 
+    news_macro_run = start_agent_run(
+        "news_macro_intelligence", run_id,
+        {"simulation_time": simulation_time,
+         "snapshot_id": (snapshot_context or {}).get("snapshot_id"),
+         "fact_ids": [fact.get("fact_id") for fact in temporal_facts],
+         "facts": news_agent_facts},
+        at_time=simulation_time,
+    )
+    finish_agent_run(news_macro_run, news_macro_summary, at_time=simulation_time)
+
     for symbol in symbols:
-        common = {"symbol": symbol, "timeframe": timeframe,
-                  "simulation_time": simulation_time, "point_in_time_snapshot": snapshot_context}
+        common = {
+            "symbol": symbol,
+            "timeframe": timeframe,
+            "simulation_time": simulation_time,
+            "point_in_time_snapshot": snapshot_context,
+            "news_macro_context": news_macro_summary["by_symbol"].get(symbol, {}),
+        }
         market_run = start_agent_run("market_data_quality", run_id, common, at_time=simulation_time)
         try:
-            bars = (bars_by_symbol or {}).get(symbol, []) if bars_by_symbol is not None else get_bars(symbol, timeframe, limit=2000)
-            quality = {"bars": len(bars), "status": "READY" if len(bars) >= 50 else "WARMING_UP" if bars else "NO_DATA"}
+            bars = ((bars_by_symbol or {}).get(symbol, []) if bars_by_symbol is not None
+                    else get_bars(symbol, timeframe, limit=2000))
+            quality = {"bars": len(bars),
+                       "status": "READY" if len(bars) >= 50 else "WARMING_UP" if bars else "NO_DATA"}
             finish_agent_run(market_run, quality, at_time=simulation_time)
         except Exception as exc:
             fail_agent_run(market_run, exc, at_time=simulation_time)
@@ -79,7 +138,8 @@ def run_scan(symbols=None, timeframe="1h", estimated_cost_bps=4.0,
                 candidate["status"] = "ELIGIBLE" if check["eligible"] else "REJECTED"
                 candidate["rejection_reason"] = ";".join(check["reasons"]) or None
                 candidate["risk_authority"] = check["authority"]
-                finish_agent_run(risk_run, {"eligible": check["eligible"], "reasons": check["reasons"]}, at_time=simulation_time)
+                finish_agent_run(risk_run, {"eligible": check["eligible"], "reasons": check["reasons"]},
+                                 at_time=simulation_time)
             except Exception as exc:
                 fail_agent_run(risk_run, exc, at_time=simulation_time)
                 candidate["status"] = "REJECTED"
@@ -87,6 +147,7 @@ def run_scan(symbols=None, timeframe="1h", estimated_cost_bps=4.0,
             candidate["trace_id"] = trace_id
             if snapshot_context:
                 candidate["point_in_time_snapshot"] = snapshot_context
+            candidate["news_macro_context"] = common["news_macro_context"]
             candidates.append(candidate)
             if candidate["status"] != "ELIGIBLE":
                 rejected.append(candidate)
@@ -112,7 +173,8 @@ def run_scan(symbols=None, timeframe="1h", estimated_cost_bps=4.0,
                 "symbol": ranked[0]["symbol"] if ranked else None,
                 "candidate_id": ranked[0]["candidate_id"] if ranked else None,
                 "reason": "No candidate passed hard gates" if not ranked else
-                          "Top candidate ranked by expected net edge then confidence; no order was placed"}
+                          "Top candidate ranked by expected net edge then confidence; no order was placed",
+                "news_macro_intelligence": news_macro_summary}
     if snapshot_context:
         decision["point_in_time_snapshot"] = snapshot_context
     with db_session() as conn:
@@ -128,7 +190,7 @@ def run_scan(symbols=None, timeframe="1h", estimated_cost_bps=4.0,
                       "no_trade_is_valid": True})
     return {"trace_id": trace_id, "market_states": market_states, "candidates": candidates,
             "ranked_candidates": ranked, "rejected_candidates": rejected, "decision": decision,
-            "orders_placed": 0}
+            "news_macro_intelligence": news_macro_summary, "orders_placed": 0}
 
 
 def list_decisions(limit=100):
