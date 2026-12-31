@@ -322,3 +322,12 @@ Apply and validate
 
 No complete local regression suite or user's broker recapture is claimed by
 the package author. Those validations must be performed on the user's laptop.
+
+NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
+
+## Builds 1.1.0–1.3.0 — live research layers
+
+- Build 1.1.0: manually started/stopped, bounded MT5 quote-tick history polling; append-only raw/source and normalized timestamp retention; per-symbol watermarks, overlap deduplication, heartbeat and per-symbol errors.
+- Build 1.2.0: completed UTC-aligned quote-derived OHLC bars at 1m, 5m, 15m and 1h; midpoint OHLC plus retained bid/ask OHLC; late-tick corrections are new revisions, not in-place changes.
+- Build 1.3.0: explicitly parameterized simulated market fills using bid/ask, user-supplied slippage and commission, idempotency keys, paper positions and append-only fill events. P&L is in quote currency.
+- The recorder does not auto-start. The terminal must be connected. `LIVE_TRADING_ENABLED` remains hard-disabled. The MT5 polling interface is not claimed to be a guaranteed lossless or exchange-grade streaming feed.

@@ -45,3 +45,23 @@ MT5_SYMBOL_MAP = {
     "USDCHF": os.getenv("NEXORA_MT5_SYMBOL_USDCHF", "USDCHF").strip() or "USDCHF",
     "NZDUSD": os.getenv("NEXORA_MT5_SYMBOL_NZDUSD", "NZDUSD").strip() or "NZDUSD",
 }
+
+# NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
+try:
+    MT5_TICK_POLL_INTERVAL_SECONDS = float(os.getenv("NEXORA_MT5_TICK_POLL_INTERVAL_SECONDS", "1.0"))
+except (TypeError, ValueError, OverflowError) as exc:
+    raise ValueError("NEXORA_MT5_TICK_POLL_INTERVAL_SECONDS must be between 0.25 and 10") from exc
+if not math.isfinite(MT5_TICK_POLL_INTERVAL_SECONDS) or not 0.25 <= MT5_TICK_POLL_INTERVAL_SECONDS <= 10:
+    raise ValueError("NEXORA_MT5_TICK_POLL_INTERVAL_SECONDS must be between 0.25 and 10")
+try:
+    MT5_TICK_BATCH_SIZE = int(os.getenv("NEXORA_MT5_TICK_BATCH_SIZE", "1000"))
+    MT5_TICK_OVERLAP_MS = int(os.getenv("NEXORA_MT5_TICK_OVERLAP_MS", "1000"))
+    MT5_TICK_BOOTSTRAP_SECONDS = int(os.getenv("NEXORA_MT5_TICK_BOOTSTRAP_SECONDS", "5"))
+except (TypeError, ValueError, OverflowError) as exc:
+    raise ValueError("MT5 tick recorder integer settings are invalid") from exc
+if not 1 <= MT5_TICK_BATCH_SIZE <= 5000:
+    raise ValueError("NEXORA_MT5_TICK_BATCH_SIZE must be between 1 and 5000")
+if not 0 <= MT5_TICK_OVERLAP_MS <= 10000:
+    raise ValueError("NEXORA_MT5_TICK_OVERLAP_MS must be between 0 and 10000")
+if not 1 <= MT5_TICK_BOOTSTRAP_SECONDS <= 60:
+    raise ValueError("NEXORA_MT5_TICK_BOOTSTRAP_SECONDS must be between 1 and 60")

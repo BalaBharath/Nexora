@@ -1,0 +1,67 @@
+NEXORA BUILD 1.1.0 — CONTINUOUS MT5 TICK-HISTORY RECORDER
+========================================================
+
+Purpose
+-------
+Add a manually controlled, CPU-conscious recorder that repeatedly requests
+bounded quote-tick history from the connected MT5 terminal and writes those
+ticks into Nexora's local SQLite database. The recorder is off until the user
+clicks Start recording in Data Hub.
+
+Implementation
+--------------
+- Uses MetaTrader5.copy_ticks_from with COPY_TICKS_INFO (bid/ask updates),
+  a timezone-aware UTC query datetime, and a bounded batch size. The internal
+  watermark is normalized UTC; before a request it is translated back into
+  the configured source timestamp domain using the explicit server offset.
+- Polls the seven active Forex symbols, with default 1.0-second interval,
+  1,000 ticks per symbol per poll and 1,000 ms overlap.
+- Keeps a per-symbol high-water event-time cursor. Re-reading the overlap is
+  intentional: a SHA-256 identity plus a UNIQUE constraint makes retries and
+  repeated boundary rows idempotent.
+- Stores source_event_ts_ms/source_event_time unchanged, the configured server
+  offset, normalized event_ts_ms/event_time, observation time, bid/ask/last,
+  volume fields, flags and quality state.
+- Stores operational poll state separately from append-only tick rows. Tick identity,
+  cursors and counts are source-scoped by provider, broker label and symbol so
+  switching servers cannot reuse another server's cursor or blend tick rows.
+- Serializes terminal access with the existing MT5 connection lock.
+- The worker is stopped during API application shutdown and before the MT5
+  terminal is disconnected.
+
+Important limitations
+---------------------
+This is periodic retrieval through the MT5 terminal's history API, not an
+exchange-grade streaming socket and not a guarantee that every market event
+will be captured. A bounded API batch may take multiple poll cycles to catch
+up during bursts. Broker history availability, terminal connectivity and
+local CPU scheduling can create gaps. Status exposes per-pair errors and last
+poll times; users should not interpret silence outside trading activity as a
+proven missing tick.
+
+Ticks are appended to .data/quant_local.sqlite3 and are not automatically
+pruned. Stop recording when collection is not needed and monitor database
+growth. Existing .data is not included in the overlay and is never deleted.
+The MT5 source timestamp and server offset are preserved. The offset remains
+an explicit per-server setting; do not assume every broker or seasonal server
+clock uses UTC+2.
+
+New API
+-------
+GET  /api/live-market/recorder/status
+POST /api/live-market/recorder/start
+POST /api/live-market/recorder/stop
+
+Configuration defaults (also added to .env.example)
+----------------------------------------------------
+NEXORA_MT5_TICK_POLL_INTERVAL_SECONDS=1.0   # allowed 0.25 to 10 seconds
+NEXORA_MT5_TICK_BATCH_SIZE=1000             # allowed 1 to 5000 per symbol
+NEXORA_MT5_TICK_OVERLAP_MS=1000             # allowed 0 to 10000
+NEXORA_MT5_TICK_BOOTSTRAP_SECONDS=5         # allowed 1 to 60
+
+Validation
+----------
+Automated fake-provider tests cover deduplication, persistence, status and
+append-only behaviour. A real user-terminal test is required to assess actual
+broker history delivery and workload. Run the full local pytest suite and
+Vite build after applying the combined 1.1.0–1.3.0 overlay.

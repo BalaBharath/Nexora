@@ -1,0 +1,46 @@
+NEXORA BUILD 1.3.0 — EXPLICIT-PARAMETER LIVE PAPER FILLS
+=======================================================
+
+Purpose
+-------
+Provide a strictly simulated paper execution path using recent recorded
+broker bid/ask quotes. This gives the project a testable price-side-aware
+paper ledger without adding any broker order function.
+
+Entry assumptions
+-----------------
+- LONG entry reference: current ask; SHORT entry reference: current bid.
+- LONG exit reference: current bid; SHORT exit reference: current ask.
+- User must explicitly supply quantity in base-currency units, slippage basis
+  points per side, and commission basis points per side. Zero is allowed only
+  when explicitly entered.
+- The latest recorded quote must be VALID and no older than the configured
+  MT5 maximum quote age (default 60 seconds). Future-dated or stale quotes are
+  rejected. Entry source identity is recorded; exit quotes must come from the
+  same provider/broker stream that opened the simulated position.
+- Simulated slippage is applied adversely to the reference quote.
+- Commission is computed per side as quantity_units * fill_price * bps/10000.
+- Gross and net P&L are calculated in the pair's quote currency. No account
+  currency conversion is attempted.
+- Idempotency keys protect both entry and exit fills from duplicate requests.
+- Fill events are append-only. Position state is a mutable projection so an
+  open position can transition to closed; the fill audit events remain fixed.
+
+New API
+-------
+POST /api/live-market/paper/orders
+POST /api/live-market/paper/positions/{position_id}/close
+GET  /api/live-market/paper/state
+
+Limits and exclusions
+---------------------
+- This does not call MT5 order_send or any broker order/position endpoint.
+- LIVE_TRADING_ENABLED stays hard-coded false.
+- It is not a strategy-driven order generator; the user explicitly opens and
+  closes simulated positions from Data Hub.
+- Quantity is base units, not lots. The simulator does not calculate margin,
+  leverage, swap/financing, pip-value conversions, contract multipliers,
+  partial fills, queue priority, liquidity impact or rejection behaviour.
+- It assumes immediate top-of-book fills plus the user-specified slippage and
+  commission. Those assumptions must be calibrated before interpreting P&L.
+- No profitability or readiness-for-live-trading claim is made.

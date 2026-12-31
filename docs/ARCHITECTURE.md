@@ -375,3 +375,12 @@ NEXORA_BUILD_1_0_1_MT5_SERVER_TIMESTAMP_CORRECTION
 ## Build 1.0.1 — MT5 timestamp normalization
 
 The MT5 boundary retains the raw source timestamp (`source_event_ts_ms`) and the configured server UTC offset (`server_utc_offset_seconds`). Nexora derives `event_ts_ms` and `event_time` in UTC by subtracting the explicit server offset, then computes quote age from the corrected event timestamp. The offset is configuration, not automatic timezone discovery; verify it for every broker/server and revisit it when seasonal server time changes. Existing snapshot records are not rewritten.
+
+NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
+
+## Builds 1.1.0–1.3.0 — live research layers
+
+- Build 1.1.0: manually started/stopped, bounded MT5 quote-tick history polling; append-only raw/source and normalized timestamp retention; per-symbol watermarks, overlap deduplication, heartbeat and per-symbol errors.
+- Build 1.2.0: completed UTC-aligned quote-derived OHLC bars at 1m, 5m, 15m and 1h; midpoint OHLC plus retained bid/ask OHLC; late-tick corrections are new revisions, not in-place changes.
+- Build 1.3.0: explicitly parameterized simulated market fills using bid/ask, user-supplied slippage and commission, idempotency keys, paper positions and append-only fill events. P&L is in quote currency.
+- The recorder does not auto-start. The terminal must be connected. `LIVE_TRADING_ENABLED` remains hard-disabled. The MT5 polling interface is not claimed to be a guaranteed lossless or exchange-grade streaming feed.

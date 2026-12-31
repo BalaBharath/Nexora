@@ -1,0 +1,41 @@
+NEXORA BUILD 1.2.0 — LIVE QUOTE BAR BUILDER
+===========================================
+
+Purpose
+-------
+Derive completed OHLC bars from the live MT5 tick archive without mixing
+sources or inventing candles in periods where no valid quote tick exists.
+
+Implementation
+--------------
+- Supports UTC-aligned 1m, 5m, 15m and 1h buckets.
+- Each provider/broker/symbol is a separate candle stream. Price histories from
+  different OTC quote sources are never merged into one synthetic candle.
+- The primary OHLC series is midpoint: (bid + ask) / 2.
+- Bid OHLC and ask OHLC are retained separately; average spread, tick count,
+  first/last event timestamp and source identity are retained too.
+- Only completed time buckets are published. A candle still forming is not
+  visible as a completed bar.
+- Missing/quiet buckets are not synthesized.
+- Each result is stored with a content hash and revision number. Rebuilding
+  unchanged input is idempotent; late-arriving ticks that change a completed
+  candle append a new revision rather than modifying the prior row.
+- The recorder rebuilds a short lookback of completed 1m bars periodically.
+  Higher timeframes or larger lookbacks can be built explicitly from Data Hub.
+- Each symbol query is bounded to the latest 50,000 source ticks in the
+  requested window to limit local memory use.
+
+New API
+-------
+POST /api/live-market/bars/build
+     JSON: {"timeframe":"1m","lookback_minutes":60}
+GET  /api/live-market/bars?symbol=EURUSD&timeframe=1m&limit=100
+
+Data interpretation
+-------------------
+These are broker-specific quote bars, not exchange-traded volume bars. Tick
+count is the number of captured quote updates in a bucket; it is not traded
+volume and not market depth. A 1m candle with sparse ticks can be less
+representative than a complete historical bar dataset. The bars are not yet
+inserted into the existing historical PIT store or used by the strategy
+orchestrator in this release.

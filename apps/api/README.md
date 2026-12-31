@@ -13,3 +13,9 @@ Build 1.0.0 adds optional read-only MT5 quote snapshot endpoints under `/api/liv
 NEXORA_BUILD_1_0_1_MT5_SERVER_TIMESTAMP_CORRECTION
 
 Build 1.0.1 supports `NEXORA_MT5_SERVER_UTC_OFFSET_HOURS`. Raw MT5 tick timestamps are preserved as `source_event_ts_ms`; `event_ts_ms` and `event_time` are corrected UTC values used for quote freshness. SQLite migration is additive.
+
+NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
+
+Builds 1.1.0–1.3.0 add manually controlled MT5 tick-history polling, completed
+quote-derived bars, and explicit-parameter paper-only fills. Routes are under
+`/api/live-market`. No broker order route or live execution capability exists.

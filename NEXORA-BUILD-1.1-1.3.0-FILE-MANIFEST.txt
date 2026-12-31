@@ -1,0 +1,45 @@
+NEXORA BUILDS 1.1.0–1.3.0 COMBINED OVERLAY MANIFEST
+==================================================
+
+This is one cumulative overlay to apply once after Build 1.0.1. The updater
+scripts/apply-build-1.3.0.py wires all three milestones into the existing app.
+
+New files:
+- apps/api/app/services/live_tick_recorder.py
+- apps/api/app/services/live_tick_bars.py
+- apps/api/app/services/live_paper.py
+- apps/api/app/api/live_research.py
+- apps/dashboard/src/LiveRecorderPanel.tsx
+- apps/dashboard/src/LivePaperPanel.tsx
+- tests/test_live_research.py
+- scripts/apply-build-1.3.0.py
+- docs/BUILD_1.1.0_HANDOFF.txt
+- docs/BUILD_1.2.0_HANDOFF.txt
+- docs/BUILD_1.3.0_HANDOFF.txt
+- docs/BUILD_1.1_TO_1.3.0_INVENTORY.txt
+- docs/PROVIDER_SETUP_BUILDS_1.1_TO_1.3.md
+- NEXORA-BUILD-1.1-1.3.0-FILE-MANIFEST.txt
+- README-BUILDS-1.1-1.3.0-APPLY.txt
+- docs/VALIDATION_NOTES_BUILDS_1.1_TO_1.3.0.txt
+
+Modified/overlaid files:
+- apps/api/app/providers/mt5_live.py
+- apps/api/app/services/live_market_data.py
+- apps/api/app/core/config.py (updater patch)
+- apps/api/app/main.py (updater patch)
+- apps/dashboard/src/DataHub.tsx (updater patch)
+- .env.example (updater patch)
+- README.md (updater patch)
+- apps/api/README.md (updater patch)
+- pyproject.toml (updater patch)
+- docs/ARCHITECTURE.md (updater patch)
+- docs/IMPLEMENTATION_STATUS.md (updater patch)
+- docs/FILE_AND_FUNCTION_INVENTORY.md (updater patch)
+- Everything about project/Everythign about Project.txt (updater patch)
+
+Safety exclusions:
+- .env and all account credentials
+- .data and local SQLite/runtime/history files
+- .venv, node_modules, caches, dist and build output
+- no broker order_send, account or position endpoints
+- LIVE_TRADING_ENABLED remains hard-disabled

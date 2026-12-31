@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 1.0.1 — MT5 Server Timestamp Correction
+**Release:** Build 1.3.0 — Live Forex Research Stack
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -227,3 +227,13 @@ NEXORA_BUILD_1_0_1_MT5_SERVER_TIMESTAMP_CORRECTION
 ## Build 1.0.1 — MT5 server timestamp correction
 
 The read-only MT5 adapter now preserves the raw MT5 timestamp and applies the explicitly configured `NEXORA_MT5_SERVER_UTC_OFFSET_HOURS` before calculating UTC event time and quote age. The setting is broker/server-specific; it is not a universal MT5 default. Existing snapshots are preserved. See `docs/BUILD_1.0.1_HANDOFF.txt`.
+
+NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
+
+## Builds 1.1.0–1.3.0 — live research stack
+
+Nexora adds manually controlled MT5 tick-history polling, completed UTC quote-derived
+bars, and explicit-parameter simulated paper fills. The recorder is off until started
+from Data Hub. No broker orders are sent; `LIVE_TRADING_ENABLED` remains hard-disabled.
+See `docs/BUILD_1.1.0_HANDOFF.txt`, `docs/BUILD_1.2.0_HANDOFF.txt`,
+`docs/BUILD_1.3.0_HANDOFF.txt` and `docs/BUILD_1.1_TO_1.3.0_INVENTORY.txt`.

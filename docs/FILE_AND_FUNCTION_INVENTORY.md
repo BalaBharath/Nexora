@@ -617,3 +617,161 @@ Runtime safety
 --------------
 No order or position methods are introduced. LIVE_TRADING_ENABLED remains
 hard-disabled. No .data database file or snapshot is packaged in this ZIP.
+
+NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
+
+NEXORA BUILDS 1.1.0–1.3.0 FILE / FUNCTION INVENTORY
+==================================================
+
+Combined overlay contents (runtime additions and integration updates)
+--------------------------------------------------------------------
+Modified runtime files:
+1. apps/api/app/providers/mt5_live.py
+2. apps/api/app/services/live_market_data.py
+3. apps/api/app/core/config.py (updated by updater)
+4. apps/api/app/main.py (updated by updater)
+5. apps/dashboard/src/DataHub.tsx (updated by updater)
+
+New runtime files:
+6. apps/api/app/services/live_tick_recorder.py
+7. apps/api/app/services/live_tick_bars.py
+8. apps/api/app/services/live_paper.py
+9. apps/api/app/api/live_research.py
+10. apps/dashboard/src/LiveRecorderPanel.tsx
+11. apps/dashboard/src/LivePaperPanel.tsx
+12. tests/test_live_research.py
+13. scripts/apply-build-1.3.0.py
+
+Release documentation:
+14. docs/BUILD_1.1.0_HANDOFF.txt
+15. docs/BUILD_1.2.0_HANDOFF.txt
+16. docs/BUILD_1.3.0_HANDOFF.txt
+17. docs/BUILD_1.1_TO_1.3.0_INVENTORY.txt
+18. docs/PROVIDER_SETUP_BUILDS_1.1_TO_1.3.md
+19. NEXORA-BUILD-1.1-1.3.0-FILE-MANIFEST.txt
+
+Existing documentation/metadata updated by updater:
+- .env.example
+- README.md
+- apps/api/README.md
+- pyproject.toml
+- docs/ARCHITECTURE.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- Everything about project/Everythign about Project.txt
+
+Function and method inventory
+-----------------------------
+apps/api/app/providers/mt5_live.py
+- MetaTrader5QuoteProvider.__init__: validates provider options, symbol map and server UTC offset.
+- MetaTrader5QuoteProvider._module: lazy-loads the optional Windows MetaTrader5 package.
+- MetaTrader5QuoteProvider.connect: initializes the local terminal and stores non-account metadata only.
+- MetaTrader5QuoteProvider._get: reads dict, structured NumPy record or object fields.
+- MetaTrader5QuoteProvider._finite_float: converts only finite numeric values.
+- MetaTrader5QuoteProvider._timestamp_fields: preserves source time and computes normalized UTC time.
+- MetaTrader5QuoteProvider.snapshot: reads and validates the seven latest bid/ask quotes.
+- MetaTrader5QuoteProvider.read_ticks_from: requests a bounded UTC-cursor tick batch and normalizes each tick.
+- MetaTrader5QuoteProvider.disconnect: shuts down the local terminal session.
+
+apps/api/app/services/live_market_data.py
+- _utc_now: produces an aware UTC ISO timestamp.
+- LiveMarketDataService.__init__: initializes provider/session state and synchronization lock.
+- LiveMarketDataService._ensure_schema: creates quote snapshot table and additive Build 1.0.1 columns.
+- LiveMarketDataService._guard_configuration: enforces adapter opt-in and data-use acknowledgement.
+- LiveMarketDataService.connect: connects to MT5 without passing account credentials.
+- LiveMarketDataService.capture_snapshot: stores append-only broker quote snapshots.
+- LiveMarketDataService.read_ticks_from: serializes access to the connected provider's bounded tick API.
+- LiveMarketDataService.disconnect: stops the recorder before closing the terminal bridge.
+- LiveMarketDataService.status: reports configuration, connection and latest quote state.
+- LiveMarketDataService.history: retrieves bounded quote snapshot history.
+- LiveMarketDataService.reset_for_tests: resets service state for test fixtures.
+
+apps/api/app/services/live_tick_recorder.py
+- _utc_now: creates the recorder observation timestamp.
+- _hash_tick: generates a deterministic SHA-256 tick identity for duplicate suppression.
+- LiveTickRecorder.__init__: initializes worker lifecycle state and locks.
+- LiveTickRecorder._ensure_schema: creates append-only tick storage and mutable poll-state tables.
+- LiveTickRecorder.start: validates MT5 connection and starts the manually requested polling worker.
+- LiveTickRecorder.stop: signals and joins the worker without discarding saved data.
+- LiveTickRecorder._run: repeatedly polls at the configured interval until stopped and aggregates cycle-level/per-symbol errors.
+- LiveTickRecorder._record_cycle_error: persists per-symbol polling errors.
+- LiveTickRecorder.poll_once: retrieves bounded batches, overlap-deduplicates and persists ticks; periodically requests a 1m bar build.
+- LiveTickRecorder.status: reports running state, counts, last tick/poll, FRESH/STALE/NO_DATA state and per-symbol errors.
+
+apps/api/app/services/live_tick_bars.py
+- _iso: converts an epoch-millisecond value to UTC ISO format.
+- LiveTickBarService._ensure_schema: creates append-only live bar revision storage.
+- LiveTickBarService.build_bars: builds complete UTC-aligned midpoint and bid/ask OHLC bars and appends revisions on changed content.
+- LiveTickBarService.list_bars: returns the latest revision per symbol/timeframe/bucket.
+
+apps/api/app/services/live_paper.py
+- _now: gets an aware UTC datetime.
+- _iso: formats the current or supplied datetime.
+- _ensure_schema: creates simulated orders, positions and append-only fill events.
+- _current_source: reads active MT5 provider identity before a SQLite transaction to preserve lock ordering.
+- _quote: retrieves the latest valid fresh recorded quote from one source and validates age/price sides.
+- create_live_paper_order: creates idempotent simulated entry fill using ask for LONG or bid for SHORT.
+- close_live_paper_position: simulates exit using bid for LONG or ask for SHORT and calculates quote-currency P&L/costs.
+- live_paper_state: returns bounded paper order, position and fill history.
+
+apps/api/app/api/live_research.py
+- BarBuildRequest: validates supported bar timeframe and bounded lookback.
+- PaperOrderRequest: validates paper entry side, base-unit size, cost assumptions and idempotency key.
+- PaperCloseRequest: validates exit cost assumptions and idempotency key.
+- recorder_status: returns recorder health and per-symbol progress.
+- recorder_start: starts manual tick polling.
+- recorder_stop: stops polling while retaining stored ticks.
+- build_live_bars: requests completed quote-bar aggregation.
+- get_live_bars: returns latest bar revisions.
+- create_paper_order: exposes simulated entry only.
+- close_paper_position: exposes simulated close only.
+- get_paper_state: returns the simulated-only ledger.
+
+apps/dashboard/src/LiveRecorderPanel.tsx
+- LiveRecorderPanel: displays recorder state, controls start/stop, refreshes status, requests higher-timeframe bar builds and displays completed bars.
+- refresh (component callback): loads recorder status and bars.
+- control (component callback): starts/stops the recorder.
+- buildBars (component callback): requests selected completed-bar aggregation.
+
+apps/dashboard/src/LivePaperPanel.tsx
+- LivePaperPanel: exposes explicit simulated-only entry/exit controls and paper state.
+- refresh (component callback): loads paper positions, orders and fills.
+- openPosition (component callback): sends user-entered paper entry parameters with a unique idempotency key.
+- closePosition (component callback): prompts for exit slippage/commission and simulates the close.
+
+scripts/apply-build-1.3.0.py
+- write_text: writes normalized UTF-8 text.
+- replace_once: performs an exact one-anchor text patch.
+- append_once: appends a marked documentation/config block once.
+- patch_config: adds validated recorder polling settings.
+- patch_main: wires the API router, stops the recorder and releases the MT5 bridge during API shutdown; advances release metadata.
+- patch_dashboard: wires recorder/paper panels into Data Hub.
+- patch_metadata: updates .env.example, README, API README and pyproject version.
+- patch_master: advances the existing master handoff and appends the release inventory.
+- validate_layout: verifies expected existing project paths.
+- main: applies patches, syntax-compiles release modules and verifies router/panel wiring.
+
+Automated release test functions
+---------------------------------
+- test_recorder_persists_ticks_and_deduplicates
+- test_recorder_watermarks_are_scoped_to_broker_source
+- test_live_bars_are_completed_midpoint_ohlc_and_append_only
+- test_live_bars_do_not_blend_different_brokers
+- test_live_paper_entry_and_exit_use_correct_quote_sides
+- test_paper_entry_prefers_currently_connected_broker_source
+- test_paper_slippage_and_commission_are_applied_adversely
+- test_paper_order_idempotency_and_quote_staleness
+- test_mt5_tick_history_reader_uses_utc_cursor_and_preserves_raw_time
+- test_recorder_and_paper_routes_are_wired
+
+Database tables introduced by the new services
+-----------------------------------------------
+- live_ticks: append-only raw/normalized tick records, unique by provider/broker/symbol/tick hash.
+- live_tick_recorder_state: source-scoped poll watermarks and health state keyed by provider/broker/symbol.
+- live_tick_bars: append-only completed bar revisions, independently keyed per provider/broker/symbol/timeframe/bucket.
+- live_paper_orders: idempotent simulated entry orders with quote-source attribution.
+- live_paper_positions: current open/closed paper position projection, bound to the entry quote source.
+- live_paper_fills: append-only paper entry/exit audit fills with quote-source attribution.
+
+No existing tables are dropped or rewritten. The overlay/updater does not
+include, delete or modify .data, .env, .venv, node_modules or historical data.

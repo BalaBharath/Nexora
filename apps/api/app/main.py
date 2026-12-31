@@ -8,17 +8,23 @@ from .api.tick_research import router as tick_research_router
 from .api.point_in_time import router as point_in_time_router
 from .api.news_macro import router as news_macro_router
 from .api.live_market import router as live_market_router
+from .api.live_research import router as live_research_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    yield
+    try:
+        yield
+    finally:
+        # Stop polling and release the Python bridge cleanly on API shutdown.
+        from .services.live_market_data import live_market_service
+        live_market_service.disconnect()
 
 
 app = FastAPI(
     title="Nexora Forex Research API",
-    version="1.0.1",
+    version="1.3.0",
     description=(
         "Single-user Forex research platform with provider-scoped historical quotes, "
         "point-in-time facts/bars, historical news and macro intelligence, and read-only MT5 quote snapshots. "
@@ -38,6 +44,7 @@ app.include_router(tick_research_router)
 app.include_router(point_in_time_router)
 app.include_router(news_macro_router)
 app.include_router(live_market_router)
+app.include_router(live_research_router)
 
 
 @app.get("/")
@@ -47,5 +54,5 @@ def root():
         "api": "/docs",
         "mode": "LOCAL_FOREX_RESEARCH_AND_PAPER",
         "live_trading_enabled": False,
-        "release": "1.0.1",
+        "release": "1.3.0",
     }

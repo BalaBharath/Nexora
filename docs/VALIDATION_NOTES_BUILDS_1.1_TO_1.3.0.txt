@@ -1,0 +1,38 @@
+NEXORA BUILDS 1.1.0–1.3.0 — VALIDATION NOTES
+============================================
+
+Checks run while preparing this combined overlay
+------------------------------------------------
+- Python compileall completed successfully for the staged apps, scripts and tests.
+- The 10 focused live-research tests passed in an isolated fake-provider harness:
+  recorder persistence/deduplication, source-scoped watermarks, completed bars,
+  late-tick revisions, broker-source separation, paper bid/ask sides, active
+  broker preference, adverse slippage/commission, stale-quote rejection,
+  idempotency, append-only fills, MT5 cursor normalization and route wiring.
+- TypeScript transpile/syntax diagnostics passed for LiveRecorderPanel.tsx and
+  LivePaperPanel.tsx.
+- The cumulative updater was applied twice to an integration fixture. Router
+  and panel wiring, config/master/inventory markers, version metadata and
+  graceful MT5 shutdown wiring were each verified to occur exactly once.
+- A whitespace audit passed for the staged release files.
+- No real broker order endpoint or order_send call was introduced.
+
+Checks NOT claimed
+------------------
+- The complete Nexora pytest suite was not run in the packaging environment;
+  the complete application repository and its Windows venv were not available
+  as a local checkout here. The user must run the full suite after extraction.
+- The complete dashboard Vite production build was not run here. Only TSX
+  syntax/transpile diagnostics were run. The user must run npm run build.
+- No real MT5 terminal recorder soak test was run from this environment.
+  The user must connect their own terminal, start recording, inspect per-pair
+  tick counts/feed states and completed bars, and stop recording afterward.
+
+Interpretation
+--------------
+These checks validate the release code in focused isolated tests and updater
+fixtures; they do not establish that the user's MT5 history feed is complete,
+lossless, licensed for every intended use, or suitable for live orders.
+The MT5 history API is polled in bounded batches, and gaps can occur. The
+paper simulator is explicitly manual and simulated-only. Real trading remains
+hard-disabled.
