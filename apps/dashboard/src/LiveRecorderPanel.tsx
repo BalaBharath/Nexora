@@ -41,7 +41,7 @@ type LiveBar = {
   revision: number
 }
 
-const timeText = (value: string | null) => value ? new Date(value).toLocaleString() : '—'
+const timeText = (value: string | null) => value ? new Date(value).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' }) : '—'
 
 export default function LiveRecorderPanel() {
   const [status, setStatus] = useState<RecorderStatus | null>(null)

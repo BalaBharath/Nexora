@@ -157,7 +157,9 @@ def create_live_paper_order(
             ).fetchone()
             return {"order": dict(previous), "position": dict(position), "replayed": True, "simulated": True}
 
-        quote = _quote(conn, symbol, *(preferred_source or (None, None)))
+        if preferred_source is None:
+            raise ValueError("The MT5 live market-data adapter is disconnected. Connect MT5 before creating a live paper fill.")
+        quote = _quote(conn, symbol, *preferred_source)
         reference = quote["ask"] if side == "LONG" else quote["bid"]
         fill_price = reference * (1.0 + slip / 10000.0) if side == "LONG" else reference * (1.0 - slip / 10000.0)
         commission = quantity * fill_price * commission_rate / 10000.0
@@ -212,6 +214,7 @@ def close_live_paper_position(
         raise ValueError("slippage_bps and commission_bps_per_side must each be between 0 and 1000")
     if not idempotency_key or not 8 <= len(idempotency_key) <= 128:
         raise ValueError("idempotency_key must contain 8 to 128 characters")
+    active_source = _current_source()
     with db_session() as conn:
         replay = conn.execute(
             "SELECT * FROM live_paper_fills WHERE idempotency_key=?", (idempotency_key,)
@@ -229,6 +232,11 @@ def close_live_paper_position(
         ).fetchone()
         if not position:
             raise ValueError("Open live paper position not found.")
+        if active_source is None:
+            raise ValueError("The MT5 live market-data adapter is disconnected. Reconnect MT5 before closing a live paper position.")
+        position_source = (str(position["provider_id"]), str(position["broker_label"]))
+        if active_source != position_source:
+            raise ValueError("The active MT5 broker source differs from the position entry source. Reconnect the original broker before closing this paper position.")
         quote = _quote(conn, position["symbol"], position["provider_id"], position["broker_label"])
         side = position["side"]
         reference = quote["bid"] if side == "LONG" else quote["ask"]

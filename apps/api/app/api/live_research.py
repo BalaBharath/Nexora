@@ -1,12 +1,16 @@
-"""Live data research controls: recorder, tick-derived bars and simulated-only paper fills."""
+"""Live data research controls, live-paper readiness and read-only intelligence."""
 from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ..services.live_tick_recorder import live_tick_recorder
 from ..services.live_tick_bars import live_tick_bar_service
+from ..services.live_intelligence import live_intelligence_service
 from ..services.live_paper import (
-    create_live_paper_order, close_live_paper_position, live_paper_state,
+    create_live_paper_order,
+    close_live_paper_position,
+    live_paper_state,
 )
 
 router = APIRouter(prefix="/api/live-market", tags=["Live Forex research"])
@@ -72,6 +76,15 @@ def get_live_bars(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@router.get("/paper/readiness")
+def paper_readiness(symbol: str = "EURUSD"):
+    """Explain whether a new paper fill can use a fresh quote from active MT5."""
+    try:
+        return live_intelligence_service.paper_readiness(symbol)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @router.post("/paper/orders")
 def create_paper_order(request: PaperOrderRequest):
     try:
@@ -95,3 +108,12 @@ def close_paper_position(position_id: str, request: PaperCloseRequest):
 @router.get("/paper/state")
 def get_paper_state(limit: int = Query(default=100, ge=1, le=500)):
     return live_paper_state(limit)
+
+
+@router.get("/intelligence/snapshot")
+def intelligence_snapshot(timeframe: Literal["1m", "5m", "15m", "1h"] = "1m"):
+    """Return read-only per-pair features, regime heuristics and candidates."""
+    try:
+        return live_intelligence_service.snapshot(timeframe)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

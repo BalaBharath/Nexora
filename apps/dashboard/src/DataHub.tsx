@@ -5,6 +5,7 @@ import NewsMacroPanel from './NewsMacroPanel'
 import LiveMarketPanel from './LiveMarketPanel'
 import LiveRecorderPanel from './LiveRecorderPanel'
 import LivePaperPanel from './LivePaperPanel'
+import LiveIntelligencePanel from './LiveIntelligencePanel'
 import { api } from './api'
 import './data-hub.css'
 
@@ -193,6 +194,7 @@ function DataHub() {
       <LiveMarketPanel />
       <LiveRecorderPanel />
       <LivePaperPanel />
+      <LiveIntelligencePanel />
       <section className="panel">
         <div className="panel-head">
           <div><div className="eyebrow">HISTORICAL QUOTE ARCHIVE</div><h2>Tick coverage</h2><small className="data-footnote">Provider: {tickProviderStatus?.provider_id ?? 'dukascopy_s3'} · Adapter {tickProviderStatus?.enabled ? 'enabled' : 'disabled by default'} · {tickProviderStatus?.connected ? 'connected' : 'not connected'}</small></div>

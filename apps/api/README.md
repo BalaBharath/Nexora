@@ -19,3 +19,7 @@ NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
 Builds 1.1.0–1.3.0 add manually controlled MT5 tick-history polling, completed
 quote-derived bars, and explicit-parameter paper-only fills. Routes are under
 `/api/live-market`. No broker order route or live execution capability exists.
+
+NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
+
+Builds 1.4.0–1.8.0 add `GET /api/live-market/paper/readiness` and `GET /api/live-market/intelligence/snapshot`. The latter uses only completed bars recorded from the active MT5 quote source. Paper entries/exits are restricted to the currently connected provider/broker identity. Feature, regime and strategy endpoints are read-only; strategy candidates do not submit paper orders. Real broker execution remains hard-disabled.

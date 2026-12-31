@@ -1,0 +1,24 @@
+NEXORA BUILD 1.8.0 — CROSS-PAIR OPPORTUNITY COMPETITION
+======================================================
+
+Purpose
+-------
+Combine current eligible candidates across the seven active Forex major pairs
+for the selected live timeframe and rank them consistently.
+
+Ranking
+-------
+- Candidate set is limited to active-source-connected, fresh quote data and
+  sufficiently recent completed bars with at least 50 valid feature bars.
+- Sorts candidates by deterministic rule-strength heuristic, highest first.
+- Preserves candidate reason, strategy, direction, regime and pair.
+- A candidate list of zero is a legitimate result; the engine does not force
+  an opportunity or fabricate data.
+
+Important interpretation
+------------------------
+The ranking score is not expected net return, probability of profit, win
+rate, risk-adjusted return or a validated edge. Candidates do not generate
+paper orders. The main project still needs genuine multi-year historical
+bid/ask data, point-in-time event research, realistic costs, walk-forward and
+out-of-sample validation, portfolio-level risk and controlled promotion.

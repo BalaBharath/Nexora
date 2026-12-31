@@ -1,0 +1,17 @@
+NEXORA BUILD 1.6.0 — MARKET REGIME INTELLIGENCE
+==============================================
+
+Regime labels
+-------------
+- TRENDING_UP / TRENDING_DOWN: directional efficiency, EMA ordering and
+  20-bar momentum agree.
+- RANGING: 20-bar net displacement is small relative to path travelled.
+- HIGH_VOLATILITY: latest 20-bar realised volatility is at least 1.5 times
+  the recent rolling-median baseline.
+- TRANSITIONAL: directional and range rules do not agree strongly.
+- INSUFFICIENT_DATA: fewer than 50 valid completed bars.
+
+The rules and explanations are visible in the API response and dashboard.
+The optional rule_strength is a bounded heuristic value, not a probability,
+confidence calibration or expected return. The classifier can abstain and
+labels one market/timeframe at a time.

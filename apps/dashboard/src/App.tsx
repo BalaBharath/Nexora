@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api, post } from './api'
 import DataHub from './DataHub'
+import LiveMarketPanel from './LiveMarketPanel'
+import LiveRecorderPanel from './LiveRecorderPanel'
+import LivePaperPanel from './LivePaperPanel'
+import LiveIntelligencePanel from './LiveIntelligencePanel'
 
 type Mode = 'LIVE_REAL' | 'LIVE_PAPER' | 'HISTORICAL_PAPER'
 type Page = 'Overview' | 'Market Monitor' | 'Intelligence' | 'Decision Flow' | 'Opportunity Board' | 'Portfolio & Risk' | 'News & Events' | 'Research Lab' | 'Data Hub' | 'System Health'
@@ -23,7 +27,7 @@ const navigation: NavItem[] = [
 
 const modeOptions: { value: Mode; label: string; short: string; description: string }[] = [
   { value: 'LIVE_REAL', label: 'Live · Real', short: 'REAL', description: 'Real broker execution. Locked until a supported broker, legal venue and risk gates are configured.' },
-  { value: 'LIVE_PAPER', label: 'Live · Paper', short: 'LIVE PAPER', description: 'Paper fills using a live feed. No live market-data adapter is connected in this build.' },
+  { value: 'LIVE_PAPER', label: 'Live · Paper', short: 'LIVE PAPER', description: 'MT5 quote bridge, continuous tick recorder, live-quote paper fills and read-only strategy research.' },
   { value: 'HISTORICAL_PAPER', label: 'Historical · Paper', short: 'HISTORICAL', description: 'Replay stored historical bars and simulate decisions and fills without sending orders to a broker.' },
 ]
 
@@ -199,7 +203,6 @@ function App() {
     setMode(nextMode)
     setPage('Overview')
     if (nextMode === 'LIVE_REAL') notify('Live-real mode is locked. No broker order route exists in this build.')
-    if (nextMode === 'LIVE_PAPER') notify('Live-paper requires a connected live market-data provider. None is configured yet.')
   }
 
   const renderHistoricalPaper = () => (
@@ -245,9 +248,12 @@ function App() {
   )
 
   const renderLivePaper = () => <>
-    <PageHeading eyebrow="LIVE PAPER ENVIRONMENT" title="Live paper trading" subtitle="This mode will simulate orders against a live market-data feed. It does not use real capital." />
-    <div className="nx-mode-lock"><div className="nx-lock-icon"><Icon name="pulse" /></div><div><span className="nx-eyebrow">FEED NOT CONNECTED</span><h2>Live market data is not configured yet</h2><p>The current release has no connected Forex broker/MT5 streaming adapter. Imported CSVs and synthetic demo bars are historical records—not live prices—so automated paper execution is intentionally paused.</p><div className="nx-inline-stats"><span><b>Paper simulator</b><Status value="AVAILABLE" /></span><span><b>Live data collector</b><Status value="NOT_CONFIGURED" /></span><span><b>Real broker orders</b><Status value="DISABLED" /></span></div></div></div>
-    <div className="nx-grid-2"><div className="nx-panel"><span className="nx-eyebrow">NEXT CONNECTION</span><h2>Forex data providers</h2><p>Broker-specific MT5 live feed candidate plus a separate historical tick and quote archive. Neither provider is connected yet.</p></div><div className="nx-panel"><span className="nx-eyebrow">NEXT CONNECTION</span><h2>Forex microstructure</h2><p>Broker-specific bid/ask, spread and available market-book data. OTC spot Forex has no single consolidated global order book.</p></div></div>
+    <PageHeading eyebrow="LIVE PAPER ENVIRONMENT" title="Live paper trading" subtitle="Connect the local MT5 quote bridge, record fresh broker ticks, and simulate fills against the active broker's bid/ask. No real broker orders are sent." />
+    <div className="nx-callout"><Icon name="shield" /><div><b>Recorded-quote simulation only</b><span>Connect MT5, start the continuous tick recorder and wait for a fresh valid quote. The paper simulator reads the same active provider/broker stream. A disconnected or stale feed blocks new fills. Live broker execution remains disabled.</span></div></div>
+    <LiveMarketPanel />
+    <LiveRecorderPanel />
+    <LivePaperPanel />
+    <LiveIntelligencePanel />
   </>
 
   const renderLiveReal = () => <>

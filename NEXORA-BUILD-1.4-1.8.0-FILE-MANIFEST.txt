@@ -1,0 +1,47 @@
+NEXORA BUILDS 1.4.0–1.8.0 — COMBINED OVERLAY MANIFEST
+======================================================
+Base GitHub main revision: 5ee13cd97c0c43a4bfd616697040e84d5d190156
+Release sequence: 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0
+
+NEW SOURCE
+----------
+apps/api/app/services/live_intelligence.py
+apps/dashboard/src/LiveIntelligencePanel.tsx
+tests/test_live_intelligence.py
+scripts/apply-build-1.4-to-1.8.py
+
+REPLACED SOURCE
+---------------
+apps/api/app/api/live_research.py
+apps/dashboard/src/LivePaperPanel.tsx
+
+RELEASE DOCUMENTATION
+---------------------
+README-BUILDS-1.4-1.8-APPLY.txt
+docs/BUILD_1.4.0_HANDOFF.txt
+docs/BUILD_1.5.0_HANDOFF.txt
+docs/BUILD_1.6.0_HANDOFF.txt
+docs/BUILD_1.7.0_HANDOFF.txt
+docs/BUILD_1.8.0_HANDOFF.txt
+docs/BUILD_1.4_TO_1.8.0_INVENTORY.txt
+
+FILES PATCHED BY APPLY SCRIPT IN THE EXISTING PROJECT ROOT
+----------------------------------------------------------
+apps/api/app/services/live_paper.py
+apps/dashboard/src/App.tsx
+apps/dashboard/src/DataHub.tsx
+apps/dashboard/src/LiveRecorderPanel.tsx
+apps/api/app/main.py
+pyproject.toml
+README.md
+apps/api/README.md
+docs/ARCHITECTURE.md
+docs/IMPLEMENTATION_STATUS.md
+docs/SAFETY_AND_LIMITS.md
+docs/FILE_AND_FUNCTION_INVENTORY.md
+Everything about project/Everythign about Project.txt
+
+LOCAL FILES EXCLUDED FROM ZIP
+-----------------------------
+.env, .data, .venv, node_modules, SQLite databases, caches and local runtime
+files are not packaged or overwritten by this overlay.

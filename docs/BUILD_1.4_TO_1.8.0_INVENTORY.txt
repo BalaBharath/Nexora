@@ -1,0 +1,115 @@
+NEXORA BUILDS 1.4.0–1.8.0 — FILE AND FUNCTION INVENTORY
+=======================================================
+
+Release range: 1.4.0 through 1.8.0
+Base source revision: 5ee13cd97c0c43a4bfd616697040e84d5d190156
+Scope: live quote-paper integration and read-only Forex research intelligence.
+
+OVERLAY FILES
+-------------
+New:
+- apps/api/app/services/live_intelligence.py
+- apps/dashboard/src/LiveIntelligencePanel.tsx
+- tests/test_live_intelligence.py
+- docs/BUILD_1.4.0_HANDOFF.txt
+- docs/BUILD_1.5.0_HANDOFF.txt
+- docs/BUILD_1.6.0_HANDOFF.txt
+- docs/BUILD_1.7.0_HANDOFF.txt
+- docs/BUILD_1.8.0_HANDOFF.txt
+- docs/BUILD_1.4_TO_1.8.0_INVENTORY.txt
+- scripts/apply-build-1.4-to-1.8.py
+- README-BUILDS-1.4-1.8-APPLY.txt
+- NEXORA-BUILD-1.4-1.8.0-FILE-MANIFEST.txt
+
+Replaced in overlay:
+- apps/api/app/api/live_research.py
+- apps/dashboard/src/LivePaperPanel.tsx
+
+Patched by the apply script in the user's existing root:
+- apps/api/app/services/live_paper.py
+- apps/dashboard/src/App.tsx
+- apps/dashboard/src/DataHub.tsx
+- apps/dashboard/src/LiveRecorderPanel.tsx
+- apps/api/app/main.py
+- pyproject.toml
+- README.md (release line and release addendum)
+- apps/api/README.md (API endpoint and safety addendum)
+- docs/ARCHITECTURE.md (live research data-flow addendum)
+- docs/IMPLEMENTATION_STATUS.md (implemented vs not-implemented scope)
+- docs/SAFETY_AND_LIMITS.md (active-source paper-fill limits)
+- docs/FILE_AND_FUNCTION_INVENTORY.md (release appendix and recalculated counts)
+- Everything about project/Everythign about Project.txt (same master document,
+  version advanced and release/inventory addendum plus project-wide counts)
+
+Backend functions and methods
+-----------------------------
+apps/api/app/services/live_intelligence.py
+- _finite(value): returns a finite float or None for invalid/missing input.
+- _mean(values): calculates an arithmetic mean for a non-empty sequence.
+- _std(values): calculates population standard deviation for at least two values.
+- _ema(values, period): calculates an exponential moving average.
+- _rsi(values, period=14): calculates Wilder RSI with warm-up validation.
+- _atr(bars, period=14): calculates Wilder-smoothed average true range.
+- compute_live_features(source_bars): validates/sorts completed bars and
+  calculates EMA, RSI, ATR, return, realised-volatility, efficiency and spread
+  features with a 50-bar minimum warm-up.
+- classify_live_regime(source_bars, features): produces deterministic trend,
+  range, volatility, transitional or insufficient-data labels with reasons.
+- generate_strategy_candidates(symbol, timeframe, bars, features, regime):
+  creates trend continuation, range mean-reversion and prior-range breakout
+  candidates. It does not create orders.
+- LiveIntelligenceService._active_source(): reads active MT5 provider/broker
+  identity under the existing terminal lock.
+- LiveIntelligenceService.paper_readiness(symbol): returns active-adapter,
+  recorder, quote validity/freshness and paper-fill readiness diagnostics.
+- LiveIntelligenceService.snapshot(timeframe): reads source-scoped completed
+  bars and ticks, computes features/regimes/candidates across seven pairs and
+  ranks candidates by transparent rule strength.
+
+apps/api/app/api/live_research.py
+- BarBuildRequest: validates supported bar timeframe and bounded lookback.
+- PaperOrderRequest: validates side, quantity, costs and idempotency key.
+- PaperCloseRequest: validates exit costs and idempotency key.
+- recorder_status / recorder_start / recorder_stop: recorder API controls.
+- build_live_bars / get_live_bars: completed live-bar API controls.
+- paper_readiness: returns explicit readiness for one selected pair.
+- create_paper_order / close_paper_position / get_paper_state: simulated fill
+  and ledger API controls.
+- intelligence_snapshot: returns read-only per-pair intelligence snapshot.
+
+Dashboard components
+--------------------
+- LivePaperPanel: refreshes paper state and pair readiness, displays active
+  MT5 source, recorder state and bid/ask; only enables entry when readiness is
+  true; records/refreshes simulated entry/exit history.
+- LiveIntelligencePanel: selects timeframe, refreshes per-pair features and
+  regimes, displays strategy candidates and their rank/reasons.
+- App.tsx renderLivePaper: composes the actual MT5, recorder, paper and
+  intelligence panels instead of the stale pre-integration lock screen.
+- DataHub.tsx: adds the new intelligence panel to the existing Data Hub.
+- LiveRecorderPanel timeText: formats recorder/bar event times explicitly in
+  UTC instead of browser-local time.
+
+Automated test functions added
+------------------------------
+tests/test_live_intelligence.py
+- test_live_features_are_finite_and_warm_up_before_50_bars
+- test_regime_classifier_identifies_persistent_directional_move
+- test_regime_classifier_abstains_with_insufficient_data
+- test_strategy_candidates_are_research_only_and_not_execution_instructions
+- test_breakout_reference_excludes_current_completed_bar
+- test_live_readiness_and_snapshot_routes_report_actual_disconnected_state
+
+Safety and data guarantees
+--------------------------
+- Live paper orders continue to use recorded MT5 quote bid/ask sides.
+- New entry fills require the currently active MT5 adapter. New close fills
+  require the same active provider and broker identity as the entry.
+- Previously recorded idempotent fills can be replayed without a new fill.
+- Feature, regime, strategy and ranking endpoints are read-only.
+- Research candidates are not connected to paper order endpoints.
+- No live broker order function was added; LIVE_TRADING_ENABLED remains false.
+- Only completed recorded MT5 quote bars feed this intelligence panel. The
+  bundled synthetic demo dataset is not a live source and is not used here.
+- MT5 tick-history polling is not guaranteed lossless streaming. No claim of
+  trading profitability, strategy validity or live-trading readiness is made.

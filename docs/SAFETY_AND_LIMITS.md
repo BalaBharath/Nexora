@@ -11,3 +11,9 @@
 9. Research metadata is isolated. No RL, meta-RL, evolutionary strategy generation, neural model training, GPU worker or automated model promotion is present.
 10. News/macro feeds and authoritative Forex calendars are not connected. Events currently require manual entry or are system observations.
 11. API authentication is not enabled because the application is intended for loopback local use. Do not expose it publicly or to a LAN without authentication, authorisation, TLS, rate limits and operational controls.
+
+NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
+
+## Live paper and research intelligence
+
+New paper entry/exit fills require the active MT5 adapter and the same provider/broker source. The intelligence panel is read-only; its candidate signals are never routed into the paper simulator. MT5 polling is not guaranteed lossless. `LIVE_TRADING_ENABLED` remains false and no broker order API is called.

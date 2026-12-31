@@ -384,3 +384,9 @@ NEXORA_BUILD_1_1_0_TO_1_3_0_LIVE_RESEARCH_STACK
 - Build 1.2.0: completed UTC-aligned quote-derived OHLC bars at 1m, 5m, 15m and 1h; midpoint OHLC plus retained bid/ask OHLC; late-tick corrections are new revisions, not in-place changes.
 - Build 1.3.0: explicitly parameterized simulated market fills using bid/ask, user-supplied slippage and commission, idempotency keys, paper positions and append-only fill events. P&L is in quote currency.
 - The recorder does not auto-start. The terminal must be connected. `LIVE_TRADING_ENABLED` remains hard-disabled. The MT5 polling interface is not claimed to be a guaranteed lossless or exchange-grade streaming feed.
+
+NEXORA_BUILDS_1_4_TO_1_8_LIVE_INTELLIGENCE_STACK
+
+## Live quote research pipeline
+
+The live research path is source-scoped: MT5 tick-history polling → append-only valid quote ticks → completed midpoint/bid/ask bars → read-only features → deterministic regime labels → strategy candidates → heuristic ranking. The research path has no order dependency and cannot create paper fills.

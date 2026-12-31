@@ -1,0 +1,19 @@
+NEXORA BUILD 1.7.0 — MULTI-STRATEGY RESEARCH ENGINE
+===================================================
+
+Initial specialist candidate families
+--------------------------------------
+- Trend continuation: requires a trending regime, aligned EMA20/EMA50 and
+  positive/negative short-term momentum.
+- Range mean reversion: requires a ranging regime and RSI14 at or beyond
+  the explicit research thresholds 30/70.
+- Range breakout: latest completed close must exceed the prior 20 completed
+  bars' high or low. The current bar is excluded from its own range.
+
+Each candidate records pair, timeframe, strategy ID, direction, source-time
+context, regime, deterministic signal strength, reason and explicit
+RESEARCH_ONLY / NOT_CONNECTED_TO_PAPER_ORDERS status.
+
+Candidates are not orders or recommendations. There is no automatic paper
+entry, paper close, position sizing or strategy promotion. A no-candidate
+result is valid and expected when the data or rules do not qualify.

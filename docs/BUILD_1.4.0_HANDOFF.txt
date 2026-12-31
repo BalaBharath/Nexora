@@ -1,0 +1,44 @@
+NEXORA BUILD 1.4.0 — LIVE MT5 PAPER WORKFLOW INTEGRATION
+=======================================================
+
+Problem repaired
+----------------
+The main dashboard still contained the old pre-MT5 message:
+"No live market-data adapter is connected in this build." It also blocked
+Live · Paper and failed to render the MT5 controls already delivered in
+Builds 1.0–1.3. The message was a stale UI statement, not an accurate summary
+of the existing backend implementation.
+
+Changes
+-------
+- Live · Paper now renders the existing MT5 quote bridge, recorder, paper
+  simulator and the new read-only intelligence panel.
+- Removes the stale mode description and obsolete "no provider" notification.
+- Adds GET /api/live-market/paper/readiness?symbol=EURUSD. It explains whether
+  the active terminal is connected and whether that pair has a fresh, valid,
+  two-sided recorded quote.
+- The Open simulated position button is disabled until readiness is true.
+- A new paper entry requires an active MT5 provider/broker source. It may not
+  fall back to a recent database quote from a disconnected terminal.
+- A new paper close requires the same active provider and broker identity
+  that opened the paper position. The existing idempotent replay path remains
+  read-only and can return a previously recorded fill.
+- The tick recorder's dashboard timestamps now explicitly render in UTC.
+
+User workflow
+-------------
+1. Open MetaTrader 5 and sign in manually.
+2. Start Nexora and choose Live · Paper.
+3. Click Connect MT5 in the quote bridge.
+4. Start recording in the MT5 tick recorder.
+5. Wait for the selected pair's valid quote to be fresh and for readiness to
+   show LIVE QUOTE READY.
+6. Enter base units, slippage and commission explicitly, then open a simulated
+   position. Close it while connected to the same broker source.
+
+Safety
+------
+No MT5 order endpoint was added. No MT5 account, positions or order_send calls
+were added. LIVE_TRADING_ENABLED remains hard-disabled. This is simulated
+execution only. The MT5 quote recorder is polling-based, not a guaranteed
+lossless low-latency streaming service.

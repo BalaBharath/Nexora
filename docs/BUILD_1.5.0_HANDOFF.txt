@@ -1,0 +1,34 @@
+NEXORA BUILD 1.5.0 — LIVE MARKET FEATURE ENGINE
+===============================================
+
+Purpose
+-------
+Compute reusable market features from completed bars stored by Nexora's
+active MT5 tick recorder and quote-bar builder. No imported CSV or bundled
+synthetic demo bars are used as the live feature source.
+
+Features
+--------
+- EMA20 and EMA50.
+- Wilder RSI14.
+- Wilder ATR14 and ATR as basis points of price.
+- 1-, 5- and 20-bar close-to-close returns in basis points.
+- 20-return realised volatility (standard deviation of log returns).
+- 20-bar directional efficiency (net displacement divided by path length).
+- Average recorded spread and spread in basis points.
+- Spread-to-ATR ratio, last completed bar time and tick count.
+- Data warm-up state: at least 50 valid completed bars before READY.
+
+The engine maintains provider/broker identity and reads only completed,
+source-scoped live bars. Invalid prices are excluded. This release does not
+train ML models or estimate a distribution of future returns.
+
+Warm-up expectation
+-------------------
+At least 50 completed bars are required per pair and timeframe. For 1m this
+means roughly 50 active market minutes; for 5m, roughly 250 active market
+minutes; for 15m and 1h, longer still. Nexora does not backfill this live
+feature warm-up from the bundled synthetic demo OHLC archive. The 1m builder
+runs as part of the live recorder; build 5m/15m/1h bars explicitly from the
+recorder panel. Until then the status remains WARMING_UP and no candidates
+are emitted.

@@ -32,9 +32,29 @@ type PaperFill = {
   quote_age_seconds: number
 }
 type PaperState = { positions: Position[]; orders: any[]; fills: PaperFill[]; simulated_only: boolean; live_trading_enabled: boolean }
+type Readiness = {
+  symbol: string
+  ready: boolean
+  can_open_paper_fill: boolean
+  reason: string
+  adapter_connected: boolean
+  provider_id: string | null
+  broker_label: string | null
+  recorder_running: boolean
+  recorder_feed_state: string
+  recorder_cycles: number
+  quote: { bid: number | null; ask: number | null; spread: number | null; age_seconds: number; event_time: string; quality_status: string } | null
+  maximum_quote_age_seconds: number
+  live_trading_enabled: boolean
+  paper_only: boolean
+}
+
+const price = (value: number | null | undefined) => value == null ? '—' : value.toFixed(6)
+const utc = (value: string | null | undefined) => value ? new Date(value).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' }) : '—'
 
 export default function LivePaperPanel() {
   const [state, setState] = useState<PaperState | null>(null)
+  const [readiness, setReadiness] = useState<Readiness | null>(null)
   const [symbol, setSymbol] = useState('EURUSD')
   const [side, setSide] = useState<'LONG' | 'SHORT'>('LONG')
   const [quantity, setQuantity] = useState('')
@@ -46,10 +66,22 @@ export default function LivePaperPanel() {
   const [message, setMessage] = useState('')
 
   const refresh = async () => {
-    try { setState(await api<PaperState>('/live-market/paper/state')); setError('') }
-    catch (err) { setError((err as Error).message) }
+    try {
+      const [paper, status] = await Promise.all([
+        api<PaperState>('/live-market/paper/state'),
+        api<Readiness>(`/live-market/paper/readiness?symbol=${symbol}`),
+      ])
+      setState(paper)
+      setReadiness(status)
+      setError('')
+    } catch (err) { setReadiness(null); setError((err as Error).message) }
   }
-  useEffect(() => { void refresh() }, [])
+
+  useEffect(() => {
+    void refresh()
+    const timer = window.setInterval(() => void refresh(), 3000)
+    return () => window.clearInterval(timer)
+  }, [symbol])
 
   const openPosition = async () => {
     setBusy(true); setError(''); setMessage('')
@@ -61,7 +93,7 @@ export default function LivePaperPanel() {
       setMessage(`Paper ${side} opened for ${symbol}. Simulated fill: ${Number(result.position.entry_price).toFixed(6)}.`)
       setEntryKey(`entry-${crypto.randomUUID()}`)
       await refresh()
-    } catch (err) { setError((err as Error).message) }
+    } catch (err) { setError((err as Error).message); await refresh() }
     finally { setBusy(false) }
   }
 
@@ -82,25 +114,40 @@ export default function LivePaperPanel() {
       }) as any
       setMessage(`Paper position closed. Net simulated P&L: ${Number(result.fill.net_pnl).toFixed(4)} in quote currency.`)
       await refresh()
-    } catch (err) { setError((err as Error).message) }
+    } catch (err) { setError((err as Error).message); await refresh() }
     finally { setBusy(false) }
   }
 
+  const canOpen = readiness?.can_open_paper_fill === true
+
   return (
     <section className="panel">
-      <div className="panel-head"><div><div className="eyebrow">BUILD 1.3.0 / SIMULATED-ONLY EXECUTION</div><h2>Live paper trading</h2>
-        <small className="data-footnote">No broker orders · fills use the latest recorded bid/ask quote · not a profitability or execution guarantee</small></div>
-        <span className="pill research-only">PAPER ONLY</span>
+      <div className="panel-head"><div><div className="eyebrow">BUILD 1.4.0 / LIVE-QUOTE PAPER EXECUTION</div><h2>Live paper trading</h2>
+        <small className="data-footnote">Fills use the active MT5 broker's latest valid recorded bid/ask quote · no broker orders</small></div>
+        <span className={`pill ${canOpen ? 'implemented' : 'research-only'}`}>{canOpen ? 'LIVE QUOTE READY' : 'WAITING FOR LIVE QUOTE'}</span>
       </div>
       {error && <div className="data-message data-error">{error}</div>}
       {message && <div className="data-message data-success">{message}</div>}
+      <div className="data-kpis data-kpis-compact">
+        <div className="data-kpi"><span>MT5 adapter</span><b>{readiness?.adapter_connected ? 'CONNECTED' : 'DISCONNECTED'}</b><small>{readiness?.broker_label ?? 'No active broker source'}</small></div>
+        <div className="data-kpi"><span>Tick recorder</span><b>{readiness?.recorder_running ? 'RUNNING' : 'STOPPED'}</b><small>{readiness?.recorder_cycles ?? 0} polling cycles</small></div>
+        <div className="data-kpi"><span>Selected pair feed</span><b>{readiness?.recorder_feed_state ?? 'CHECKING'}</b><small>{readiness?.quote ? `${readiness.quote.age_seconds.toFixed(1)} s old` : 'No recorded quote'}</small></div>
+        <div className="data-kpi"><span>Live execution</span><b>DISABLED</b><small>Paper only</small></div>
+      </div>
+      <div className={`data-message ${canOpen ? 'data-success' : 'data-error'}`}>
+        {readiness?.reason ?? 'Checking the active MT5 quote source…'}
+      </div>
+      {readiness?.quote && <p className="data-footnote">
+        {symbol} · Bid {price(readiness.quote.bid)} · Ask {price(readiness.quote.ask)} · Spread {price(readiness.quote.spread)} ·
+        Quote time {utc(readiness.quote.event_time)} · {readiness.quote.quality_status} · maximum age {readiness.maximum_quote_age_seconds}s
+      </p>}
       <div className="data-controls">
         <label>Forex pair<select value={symbol} onChange={e => setSymbol(e.target.value)}>{['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD'].map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Direction<select value={side} onChange={e => setSide(e.target.value as 'LONG' | 'SHORT')}><option value="LONG">LONG / Buy</option><option value="SHORT">SHORT / Sell</option></select></label>
         <label>Quantity (base units)<input type="number" min="1" step="1" placeholder="Required" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>
         <label>Slippage (bps per side)<input type="number" min="0" step="0.1" placeholder="Required; 0 allowed" value={slippage} onChange={e => setSlippage(e.target.value)} /></label>
         <label>Commission (bps per side)<input type="number" min="0" step="0.1" placeholder="Required; 0 allowed" value={commission} onChange={e => setCommission(e.target.value)} /></label>
-        <button className="primary" onClick={() => void openPosition()} disabled={busy || !quantity || Number(quantity) <= 0 || slippage.trim() === '' || commission.trim() === ''}>Open simulated position</button>
+        <button className="primary" onClick={() => void openPosition()} disabled={busy || !canOpen || !quantity || Number(quantity) <= 0 || slippage.trim() === '' || commission.trim() === ''}>Open simulated position</button>
         <button className="secondary" onClick={() => void refresh()} disabled={busy}>Refresh paper state</button>
       </div>
       <div className="data-kpis data-kpis-compact">
@@ -110,31 +157,31 @@ export default function LivePaperPanel() {
         <div className="data-kpi"><span>Live execution</span><b>DISABLED</b></div>
       </div>
       <div className="table-wrap">
-        <table><thead><tr><th>Pair</th><th>Broker source</th><th>Side</th><th>Base units</th><th>Entry</th><th>Status</th><th>Net P&L (quote ccy)</th><th>Action</th></tr></thead>
+        <table><thead><tr><th>Pair</th><th>Broker source</th><th>Side</th><th>Base units</th><th>Entry</th><th>Status</th><th>Net P&amp;L (quote ccy)</th><th>Action</th></tr></thead>
           <tbody>{(state?.positions ?? []).map(position => <tr key={position.position_id}>
             <td><b>{position.symbol}</b></td><td>{position.broker_label}</td><td>{position.side}</td><td>{position.quantity_units.toLocaleString()}</td>
             <td>{position.entry_price.toFixed(6)}</td><td>{position.status}</td>
             <td>{position.net_pnl == null ? '—' : position.net_pnl.toFixed(4)}</td>
-            <td>{position.status === 'OPEN' ? <button className="small-button" disabled={busy} onClick={() => void closePosition(position)}>Close paper position</button> : '—'}</td>
+            <td>{position.status === 'OPEN' ? <button className="small-button" disabled={busy || !readiness?.adapter_connected || readiness.broker_label !== position.broker_label} onClick={() => void closePosition(position)}>Close paper position</button> : '—'}</td>
           </tr>)}</tbody>
         </table>
-        {!state?.positions.length && <div className="empty"><b>No simulated positions</b><span>Start recording, wait for a fresh valid quote, then enter explicit paper assumptions above.</span></div>}
+        {!state?.positions.length && <div className="empty"><b>No simulated positions</b><span>Connect MT5, start recording and wait for a fresh valid quote before opening a simulated position.</span></div>}
       </div>
       <div className="panel-head" style={{ marginTop: 18 }}>
         <div><div className="eyebrow">AUDIT TRAIL</div><h2>Recent simulated fills</h2></div>
         <span className="muted">Latest {state?.fills.length ?? 0}</span>
       </div>
       <div className="table-wrap">
-        <table><thead><tr><th>Recorded at</th><th>Fill</th><th>Pair</th><th>Broker source</th><th>Side</th><th>Base units</th><th>Price</th><th>Commission</th><th>Quote age</th><th>Net P&amp;L</th></tr></thead>
+        <table><thead><tr><th>Recorded at (UTC)</th><th>Fill</th><th>Pair</th><th>Broker source</th><th>Side</th><th>Base units</th><th>Price</th><th>Commission</th><th>Quote age</th><th>Net P&amp;L</th></tr></thead>
           <tbody>{(state?.fills ?? []).map(fill => <tr key={fill.fill_id}>
-            <td>{new Date(fill.created_at).toLocaleString()}</td><td>{fill.fill_type}</td><td><b>{fill.symbol}</b></td><td>{fill.broker_label}</td><td>{fill.side}</td>
+            <td>{utc(fill.created_at)}</td><td>{fill.fill_type}</td><td><b>{fill.symbol}</b></td><td>{fill.broker_label}</td><td>{fill.side}</td>
             <td>{fill.quantity_units.toLocaleString()}</td><td>{fill.fill_price.toFixed(6)}</td><td>{fill.commission.toFixed(4)}</td>
             <td>{fill.quote_age_seconds.toFixed(1)} s</td><td>{fill.net_pnl == null ? '—' : fill.net_pnl.toFixed(4)}</td>
           </tr>)}</tbody>
         </table>
         {!state?.fills.length && <div className="empty"><b>No paper fills yet</b><span>Simulated entry and exit fills will appear here with their quote timestamps and costs.</span></div>}
       </div>
-      <p className="data-footnote">Quantity is expressed in base-currency units, not broker lots. P&amp;L is expressed in the pair's quote currency and is not converted to account currency. Entry LONG fills at ask; entry SHORT at bid. Exit LONG fills at bid; exit SHORT at ask. User-entered slippage and commission are applied per side. No margin, financing, partial fills, queue position, liquidity impact or broker execution is modelled.</p>
+      <p className="data-footnote">Quantity is base-currency units, not broker lots. P&amp;L is in the pair's quote currency. LONG entry fills at ask; SHORT entry at bid. LONG exit fills at bid; SHORT exit at ask. Slippage and commission are user-supplied per side. Margin, financing, partial fills, liquidity impact and broker execution are not modelled.</p>
     </section>
   )
 }
