@@ -1,0 +1,74 @@
+NEXORA BUILD 0.9.0 — FIX 3 HANDOFF
+=================================
+
+Purpose
+-------
+Correct the replay timestamp regression introduced by Fix 2.
+
+What was wrong
+--------------
+Fix 2 added the requested replay-window start and end timestamps whenever
+there was any eligible bar OR any eligible fact. That was too broad. When
+eligible bars already exist, the replay should use the real bar/fact
+availability instants, not add artificial boundary snapshots.
+
+Correction
+----------
+Fix 3 starts with an empty timestamp set. It adds start_at and end_at only
+when fact_rows exist AND rows is empty (a fact-only replay under the selected
+availability policy). It always adds eligible bar availability instants and
+fact availability instants.
+
+Expected behavior covered by the two previously discussed tests
+----------------------------------------------------------------
+1) Public-information replay with a news fact but no eligible public bars:
+   2025-01-01T01:00:00+00:00
+   2025-01-01T01:30:00+00:00
+   2025-01-01T02:00:00+00:00
+
+2) Source-timestamp replay with an eligible bar available at 01:05 and a fact
+   available at 01:03:
+   2025-03-01T01:03:00+00:00
+   2025-03-01T01:05:00+00:00
+   No artificial 01:00 or 01:10 boundary points should be added.
+
+Apply on Windows
+----------------
+1. Confirm the project is on the existing branch:
+   build-0.9-debug-20261231
+
+2. Extract this ZIP directly into:
+   D:\Project - S
+   Allow folders to merge. Do not extract into an extra nested folder.
+
+3. Open PowerShell and run:
+   cd "D:\Project - S"
+   .\.venv\Scripts\python.exe scripts\apply-build-0.9.0-fix-3.py
+
+4. Run the backend tests from the project root:
+   .\.venv\Scripts\python.exe -m pytest
+
+5. If the tests pass, build the dashboard:
+   cd apps\dashboard
+   npm run build
+
+6. Return to the project root:
+   cd ..\..
+
+Safety and scope
+----------------
+The apply script checks for the exact Fix 2 block before writing. It refuses
+ambiguous or unexpected source and makes no change in that case. It is safe to
+run again: if Fix 3 is already present, it reports that no change is needed.
+It preserves the target file's existing LF/CRLF newline style.
+
+Only this project file is modified by the updater:
+  apps/api/app/services/historical_replay.py
+
+The ZIP does not contain or modify .data, .env, provider credentials, market
+archives, imported datasets, database contents, paper records, strategy rules,
+risk limits, or execution settings. This is a replay-scheduler correction;
+it does not enable live trading.
+
+Do not push to main or merge this branch yet. First confirm all backend tests
+pass and the dashboard production build succeeds on the local machine.
