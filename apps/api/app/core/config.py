@@ -23,3 +23,18 @@ DUKASCOPY_S3_ENABLED = os.getenv("NEXORA_DUKASCOPY_S3_ENABLED", "false").lower()
 DUKASCOPY_DATA_TERMS_CONFIRMED = os.getenv("NEXORA_DUKASCOPY_DATA_TERMS_CONFIRMED", "false").lower() == "true"
 DUKASCOPY_S3_BUCKET = os.getenv("DUKASCOPY_S3_BUCKET", "cfg-public-proper-wallaby")
 DUKASCOPY_S3_REGION = os.getenv("DUKASCOPY_S3_REGION", "eu-west-1")
+
+# NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
+MT5_LIVE_DATA_ENABLED = os.getenv("NEXORA_MT5_LIVE_DATA_ENABLED", "false").lower() == "true"
+MT5_DATA_TERMS_CONFIRMED = os.getenv("NEXORA_MT5_DATA_TERMS_CONFIRMED", "false").lower() == "true"
+MT5_TERMINAL_PATH = os.getenv("NEXORA_MT5_TERMINAL_PATH", "").strip()
+MT5_MAX_QUOTE_AGE_SECONDS = max(1, int(os.getenv("NEXORA_MT5_MAX_QUOTE_AGE_SECONDS", "60")))
+MT5_SYMBOL_MAP = {
+    "EURUSD": os.getenv("NEXORA_MT5_SYMBOL_EURUSD", "EURUSD").strip() or "EURUSD",
+    "GBPUSD": os.getenv("NEXORA_MT5_SYMBOL_GBPUSD", "GBPUSD").strip() or "GBPUSD",
+    "USDJPY": os.getenv("NEXORA_MT5_SYMBOL_USDJPY", "USDJPY").strip() or "USDJPY",
+    "AUDUSD": os.getenv("NEXORA_MT5_SYMBOL_AUDUSD", "AUDUSD").strip() or "AUDUSD",
+    "USDCAD": os.getenv("NEXORA_MT5_SYMBOL_USDCAD", "USDCAD").strip() or "USDCAD",
+    "USDCHF": os.getenv("NEXORA_MT5_SYMBOL_USDCHF", "USDCHF").strip() or "USDCHF",
+    "NZDUSD": os.getenv("NEXORA_MT5_SYMBOL_NZDUSD", "NZDUSD").strip() or "NZDUSD",
+}

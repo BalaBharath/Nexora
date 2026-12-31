@@ -1,0 +1,46 @@
+NEXORA BUILD 1.0.0 — FILE MANIFEST
+=================================
+
+New source files
+----------------
+apps/api/app/providers/mt5_live.py
+apps/api/app/services/live_market_data.py
+apps/api/app/api/live_market.py
+apps/dashboard/src/LiveMarketPanel.tsx
+
+Tests and optional dependency
+-----------------------------
+tests/test_live_market_data.py (5 tests; fake MT5/provider only)
+requirements-mt5.txt (optional Windows dependency; not in base requirements)
+
+Documentation
+-------------
+docs/BUILD_1.0.0_HANDOFF.txt
+docs/BUILD_1.0.0_INVENTORY_APPENDIX.md
+docs/PROVIDER_SETUP_BUILD_1.0.0.md
+
+Updater
+-------
+scripts/apply-build-1.0.0.py (idempotent; validates target layout; no Git actions)
+
+Existing files modified by the updater
+--------------------------------------
+apps/api/app/core/config.py
+apps/api/app/main.py
+apps/dashboard/src/DataHub.tsx
+.env.example
+pyproject.toml
+data/providers/forex-provider-matrix.json
+README.md
+apps/api/README.md
+docs/ARCHITECTURE.md
+docs/IMPLEMENTATION_STATUS.md
+docs/FILE_AND_FUNCTION_INVENTORY.md
+Everything about project/Everythign about Project.txt
+
+Safety and exclusion rules
+--------------------------
+The overlay contains no .data, .env, .venv, node_modules, dist, __pycache__,
+*.pyc, generated TypeScript cache, database, imported market-data archive,
+paper ledger, account credentials or API keys. The optional dependency is
+not installed automatically. Live-data and terms gates default to false.
