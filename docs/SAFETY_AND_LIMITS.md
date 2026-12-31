@@ -27,3 +27,12 @@ New paper entry/exit fills require the active MT5 adapter and the same provider/
 - Cost sensitivity uses bid/ask quote sides for spread plus deterministic adverse slippage; commission is an additional assumed cost. It does not model order-book depth, partial fills, latency distributions, liquidity impact or broker financing.
 - Walk-forward windows are chronological and independent from flat. Fixed baseline rules are evaluated; no parameter fitting or selection occurs. Results are diagnostics, not evidence of predictive edge or future profitability.
 - Real execution remains hard-disabled. No broker order route is added.
+
+## Builds 2.3.0–2.4.0 portfolio-risk limits
+
+- The governor is a conservative concentration guard only: five concurrent live-paper positions and one open position per pair.
+- It checks the current SQLite live-paper ledger inside the same transaction used to create a new simulated order.
+- Idempotent replays of an existing order are returned before new-entry risk evaluation and do not create another position.
+- It does not compare unlike currency notionals, calculate account-currency exposure, size by stop distance, calculate margin/leverage, impose daily-loss/drawdown limits, or govern historical-paper runs.
+- No autonomous strategy order submission or broker order route is added. Real execution remains hard-disabled.
+NEXORA_BUILDS_2_3_TO_2_4

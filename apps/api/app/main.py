@@ -11,6 +11,7 @@ from .api.live_market import router as live_market_router
 from .api.live_research import router as live_research_router
 from .api.data_operations import router as data_operations_router
 from .api.research_validation import router as research_validation_router
+from .api.portfolio_risk import router as portfolio_risk_router
 
 
 @asynccontextmanager
@@ -26,7 +27,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Nexora Forex Research API",
-    version="2.2.0",
+    version="2.4.0",
     description=(
         "Single-user Forex research platform with provider-scoped historical quotes, "
         "point-in-time facts/bars, historical news and macro intelligence, and read-only MT5 quote snapshots. "
@@ -49,6 +50,7 @@ app.include_router(live_market_router)
 app.include_router(live_research_router)
 app.include_router(data_operations_router)
 app.include_router(research_validation_router)
+app.include_router(portfolio_risk_router)
 
 
 @app.get("/")
@@ -58,5 +60,5 @@ def root():
         "api": "/docs",
         "mode": "LOCAL_FOREX_RESEARCH_AND_PAPER",
         "live_trading_enabled": False,
-        "release": "2.2.0",
+        "release": "2.4.0",
     }

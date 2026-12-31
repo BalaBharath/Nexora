@@ -34,3 +34,11 @@ Builds 1.4.0–1.8.0 add `GET /api/live-market/paper/readiness` and `GET /api/li
 - `POST /api/research-validation/walk-forward` and `GET /api/research-validation/walk-forward`: expanding chronological train/validation/OOS diagnostics, persisted in `research_experiments`.
 
 The walk-forward runner does not fit or optimize parameters. Real execution remains disabled.
+
+## Builds 2.3.0–2.4.0 risk endpoints
+
+- `GET /api/risk/portfolio`: open live-paper positions and active concentration policy.
+- `POST /api/risk/paper-preflight`: evaluate a proposed live-paper entry against the same policy without placing an order.
+
+The actual live-paper entry route enforces the concentration policy in its SQLite transaction. Rejected entries create no order or fill. Historical-paper and real broker execution are not affected.
+NEXORA_BUILDS_2_3_TO_2_4

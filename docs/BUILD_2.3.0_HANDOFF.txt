@@ -1,0 +1,18 @@
+BUILD 2.3.0 — PORTFOLIO CONCENTRATION GOVERNOR
+
+Goal
+Create a first independent portfolio-level guard before strategy automation.
+
+Implemented
+- Reads currently open positions from the live-paper ledger.
+- Limits the portfolio to five simultaneous open live-paper positions.
+- Limits each Forex pair to one open live-paper position.
+- Performs the check using the same SQLite connection/transaction as paper
+  entry creation, after idempotent replay detection and before quote fill.
+- Rejects a new simulated entry when either limit is exceeded.
+
+Not claimed
+This is not risk-per-trade sizing, currency-normalized exposure, leverage,
+margin, drawdown, daily loss or a full portfolio optimizer. The limits are
+initial conservative policy defaults and should be reviewed before paper
+strategy automation.

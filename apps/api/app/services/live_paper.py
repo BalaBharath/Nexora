@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from ..core import config
 from ..core.database import db_session
+from .portfolio_risk import evaluate_paper_entry
 
 PAPER_SCHEMA = """
 CREATE TABLE IF NOT EXISTS live_paper_orders (
@@ -156,10 +157,17 @@ def create_live_paper_order(
                 "SELECT * FROM live_paper_positions WHERE order_id=?", (previous["order_id"],)
             ).fetchone()
             return {"order": dict(previous), "position": dict(position), "replayed": True, "simulated": True}
-
         if preferred_source is None:
             raise ValueError("The MT5 live market-data adapter is disconnected. Connect MT5 before creating a live paper fill.")
+
+        # Nexora 2.4.1 hotfix: connection and quote validation precede portfolio risk.
+        # A disconnected adapter or stale quote is rejected before risk preflight.
         quote = _quote(conn, symbol, *preferred_source)
+
+        risk = evaluate_paper_entry(symbol=symbol, side=side, quantity_units=quantity, conn=conn)
+        if not risk["approved"]:
+            raise ValueError("Paper entry rejected by portfolio risk governor: " + "; ".join(risk["reasons"]))
+
         reference = quote["ask"] if side == "LONG" else quote["bid"]
         fill_price = reference * (1.0 + slip / 10000.0) if side == "LONG" else reference * (1.0 - slip / 10000.0)
         commission = quantity * fill_price * commission_rate / 10000.0
