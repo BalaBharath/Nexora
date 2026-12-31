@@ -1,0 +1,27 @@
+NEXORA BUILD 0.7.0 — FILE MANIFEST
+Source baseline: BalaBharath/Nexora main afc2afa2511935c1f64790e00ba695491dcee9d5
+Extract directly into D:\Project - S; paths are relative to the project root.
+Payload file count excluding this manifest: 22
+
+.github/workflows/ci.yml | 971 bytes | SHA256 34ea6b7aa82187ffa6d260b89f43f7ca4aba2950bc859130cc8ff646ca97a2af
+README.md | 4260 bytes | SHA256 39946ef396992ee9f9905b8ab093760fb9710705ccfc85f349cce0e74c9fbbb3
+apps/api/README.md | 490 bytes | SHA256 215fe4dcc898de6a66f27fd14be8e0c97245b1d0d5bc70e59dc3ce27b0048998
+apps/api/app/api/tick_research.py | 2658 bytes | SHA256 dabc3b9d7bfe25796a9da1c4390cf8e85cee8b7eb471d05a1370fcd84904cbcd
+apps/api/app/main.py | 1166 bytes | SHA256 3fe1a9fc15a04d3f0211c4eeab088b8553e94b25c97fc1a50051da1b58d8dc3a
+apps/api/app/providers/dukascopy_s3.py | 5120 bytes | SHA256 2646df28b23d085a2ce4e055ac52475535d10df98fda183ae3588c96e1af5388
+apps/api/app/providers/historical.py | 464 bytes | SHA256 a93b279b473846e663f86da32f58f3838997ee503fda3b69957ef8aba9b4c0ea
+apps/api/app/services/tick_archive.py | 13584 bytes | SHA256 97e67e6f7bdce3738dfcd5dd8d789e5e3c461d7a0ee24afd9cfcdb8cdad1a58a
+apps/api/app/services/tick_bars.py | 22683 bytes | SHA256 15192c4857613f9eb0751383df87ef13d1f7cf5e58c5c37de36df4032c0ca2f1
+apps/api/app/services/tick_ingestion.py | 6527 bytes | SHA256 c6f3bdf4498145c12adb3ec1994fd2d72dc17504741458bc2caf19ba0323bacd
+apps/api/app/services/tick_maintenance.py | 4096 bytes | SHA256 d95eb4ffb334e91e0118f1f1b3ba3ea914b0847fa065b5c7e9877e5c5eb0450f
+apps/api/app/services/tick_research.py | 12037 bytes | SHA256 0f681d0646031af34ec1bab19f1540b9a2514042e39192bf9be668175fc06af7
+apps/dashboard/src/TickResearchPanel.tsx | 3525 bytes | SHA256 584d1bd16530aab0c94b4777fdf9a84173fb2b0a4b27bb25d5ec60f2693dc13c
+docs/ARCHITECTURE.md | 2489 bytes | SHA256 7c4cae1811ac98a0861a0ae12c20c7f15351b4e759cdd623ec5b101658c15892
+docs/BUILD_0.7.0_HANDOFF.txt | 5729 bytes | SHA256 d3f8d1a9566338f33dc05dcbf1d1c66f232b803fa5c2ea2bc89e977b50cea9ce
+docs/BUILD_0.7.0_INVENTORY_APPENDIX.md | 7795 bytes | SHA256 2ac713ad03e46795395cc4584b838852479db1722674394754f6280d7b41af18
+docs/IMPLEMENTATION_STATUS.md | 3119 bytes | SHA256 058684282f1d8e2801834aa398913e3f29c9767904bc094e3109283b803982c6
+pyproject.toml | 305 bytes | SHA256 7f98400e74e7befee0e24f12c40e8838b734c4f154a2286abd643497370b30e6
+scripts/apply-build-0.7.0.py | 7811 bytes | SHA256 3a52c4a2405912b4ff7c4afb648ecf1c9a08aa4e6e9b72cbf5b8a17fdc887791
+scripts/build-forex-tick-bars.py | 2933 bytes | SHA256 a5b36ed42c044c8e93686658d5244a0bd2a1b041a5031300e78b693a0144e79b
+scripts/rebuild-forex-tick-archive.py | 2389 bytes | SHA256 d0e386e4b75bbeab0309579dd525ac497de664e61ab5515a684440d958efbcb6
+tests/test_tick_research.py | 10833 bytes | SHA256 ebc51c599b3480ffb5f3b01efd4960f7681e49517fc07d67e61b7af79898ac8b

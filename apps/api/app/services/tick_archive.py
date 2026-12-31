@@ -1,7 +1,8 @@
 """Streaming BI5 decoder and durable Parquet tick archive.
 
-A day is processed in bounded batches. Raw BI5 files remain immutable under
-.data/raw_ticks; normalized Parquet files are derived artifacts under .data/ticks.
+Raw provider files are retained unchanged. Normalized Parquet is derived data,
+written in bounded batches. NORMALIZER_VERSION is part of every row so older
+archives can be detected and safely rebuilt after normalization fixes.
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from ..domain.instruments import get_instrument
 
 RECORD = struct.Struct(">IIIff")
 RECORD_BYTES = RECORD.size
-NORMALIZER_VERSION = "nexora.tick.v1"
+NORMALIZER_VERSION = "nexora.tick.v2"
 MILLISECONDS_PER_DAY = 86_400_000
 DEFAULT_BATCH_ROWS = 50_000
 
@@ -31,6 +32,21 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def parquet_normalizer_version(path: Path) -> str | None:
+    """Read the first normalizer marker without loading the full Parquet file."""
+    try:
+        import pyarrow.parquet as pq
+    except ImportError as exc:
+        raise RuntimeError("Parquet archive inspection requires pyarrow.") from exc
+    parquet = pq.ParquetFile(Path(path))
+    if parquet.metadata.num_rows == 0:
+        return None
+    batch = next(parquet.iter_batches(batch_size=1, columns=["normalizer_version"]), None)
+    if batch is None or batch.num_rows == 0:
+        return None
+    return batch.column(0)[0].as_py()
 
 
 def point_value_for_symbol(symbol: str) -> int:
@@ -63,17 +79,18 @@ def iter_bi5_daily_ticks(
     read_bytes: int = 1024 * 1024,
     provider_id: str = "dukascopy_s3",
 ) -> Iterator[dict]:
-    """Yield normalized daily tick dictionaries without loading the day into RAM.
+    """Yield normalized BI5 records in bounded memory.
 
-    The current Dukascopy S3 daily format is >IIIff: UTC milliseconds since
-    midnight, ask raw integer, bid raw integer, ask volume float32, bid volume
-    float32. Volumes are retained in provider units (millions of base currency).
+    Out-of-order records are preserved and flagged. The ordering watermark is
+    monotonic: a late record never moves it backwards. Exact consecutive source
+    duplicates are also preserved and flagged for audit instead of being hidden.
     """
     scale = point_value_for_symbol(symbol)
     day_start_ms = int(datetime.combine(session_date, time.min, tzinfo=timezone.utc).timestamp() * 1000)
     buffer = b""
     record_index = 0
-    previous_offset = -1
+    previous_max_offset = -1
+    previous_record = None
 
     with lzma.open(Path(raw_path), mode="rb") as source:
         while True:
@@ -86,12 +103,15 @@ def iter_bi5_daily_ticks(
                 continue
             complete = memoryview(buffer)[:complete_bytes]
             for offset_ms, ask_raw, bid_raw, ask_volume, bid_volume in struct.iter_unpack(">IIIff", complete):
+                source_record = (offset_ms, ask_raw, bid_raw, ask_volume, bid_volume)
                 bid = bid_raw / scale
                 ask = ask_raw / scale
                 if offset_ms >= MILLISECONDS_PER_DAY:
                     state = "INVALID_TIMESTAMP"
-                elif offset_ms < previous_offset:
+                elif offset_ms < previous_max_offset:
                     state = "OUT_OF_ORDER"
+                elif source_record == previous_record:
+                    state = "DUPLICATE_RECORD"
                 elif not (math.isfinite(bid) and math.isfinite(ask)) or bid <= 0 or ask <= 0:
                     state = "INVALID_PRICE"
                 elif ask < bid:
@@ -115,7 +135,11 @@ def iter_bi5_daily_ticks(
                     "record_index": record_index,
                     "validation_status": state,
                 }
-                previous_offset = int(offset_ms)
+                # Out-of-day timestamps are invalid and must not poison the
+                # monotonic watermark for otherwise valid records that follow.
+                if offset_ms < MILLISECONDS_PER_DAY and offset_ms >= previous_max_offset:
+                    previous_max_offset = int(offset_ms)
+                previous_record = source_record
                 record_index += 1
             buffer = buffer[complete_bytes:]
 
@@ -133,14 +157,12 @@ def write_bi5_parquet(
     batch_rows: int = DEFAULT_BATCH_ROWS,
     provider_id: str = "dukascopy_s3",
 ) -> dict:
-    """Decode a raw daily file into compressed Parquet using bounded row batches."""
+    """Decode raw BI5 into compressed Parquet with bounded row batches."""
     try:
         import pyarrow as pa
         import pyarrow.parquet as pq
     except ImportError as exc:
-        raise RuntimeError(
-            "Parquet tick storage requires pyarrow. Run: python -m pip install -r requirements.txt"
-        ) from exc
+        raise RuntimeError("Parquet tick storage requires pyarrow. Run: python -m pip install -r requirements.txt") from exc
 
     if batch_rows < 1 or batch_rows > 250_000:
         raise ValueError("batch_rows must be between 1 and 250000")
@@ -151,18 +173,12 @@ def write_bi5_parquet(
     temporary_path.unlink(missing_ok=True)
 
     schema = pa.schema([
-        ("provider_id", pa.string()),
-        ("symbol", pa.string()),
-        ("normalizer_version", pa.string()),
-        ("price_divisor", pa.int32()),
-        ("session_date", pa.string()),
-        ("event_ts_ms", pa.int64()),
-        ("bid", pa.float64()),
-        ("ask", pa.float64()),
-        ("ask_volume_millions", pa.float32()),
-        ("bid_volume_millions", pa.float32()),
-        ("record_index", pa.int64()),
-        ("validation_status", pa.string()),
+        ("provider_id", pa.string()), ("symbol", pa.string()),
+        ("normalizer_version", pa.string()), ("price_divisor", pa.int32()),
+        ("session_date", pa.string()), ("event_ts_ms", pa.int64()),
+        ("bid", pa.float64()), ("ask", pa.float64()),
+        ("ask_volume_millions", pa.float32()), ("bid_volume_millions", pa.float32()),
+        ("record_index", pa.int64()), ("validation_status", pa.string()),
     ])
     columns = {name: [] for name in schema.names}
     counts = {"tick_count": 0, "valid_tick_count": 0, "invalid_tick_count": 0}
@@ -186,14 +202,20 @@ def write_bi5_parquet(
             if counts["tick_count"] % batch_rows == 0:
                 table = pa.Table.from_pydict(columns, schema=schema)
                 if writer is None:
-                    writer = pq.ParquetWriter(temporary_path, schema, compression="zstd", use_dictionary=["provider_id", "symbol", "session_date", "validation_status"])
+                    writer = pq.ParquetWriter(
+                        temporary_path, schema, compression="zstd",
+                        use_dictionary=["provider_id", "symbol", "session_date", "validation_status", "normalizer_version"],
+                    )
                 writer.write_table(table, row_group_size=batch_rows)
                 columns = {name: [] for name in schema.names}
 
         if any(columns[name] for name in schema.names):
             table = pa.Table.from_pydict(columns, schema=schema)
             if writer is None:
-                writer = pq.ParquetWriter(temporary_path, schema, compression="zstd", use_dictionary=["provider_id", "symbol", "session_date", "validation_status"])
+                writer = pq.ParquetWriter(
+                    temporary_path, schema, compression="zstd",
+                    use_dictionary=["provider_id", "symbol", "session_date", "validation_status", "normalizer_version"],
+                )
             writer.write_table(table, row_group_size=batch_rows)
         if writer is not None:
             writer.close()

@@ -27,7 +27,7 @@ router = APIRouter(prefix="/api")
 def health():
     with db_session() as conn:
         conn.execute('SELECT 1')
-    return {"status": "OK", "service": "nexora-forex-api", "mode": "LOCAL_RESEARCH_AND_PAPER", "live_trading_enabled": False, "data_directory": str(DATA_DIR), "release": "0.6.0"}
+    return {"status": "OK", "service": "nexora-forex-api", "mode": "LOCAL_RESEARCH_AND_PAPER", "live_trading_enabled": False, "data_directory": str(DATA_DIR), "release": "0.7.0"}
 
 
 @router.get('/overview')
@@ -204,7 +204,7 @@ def recovery(): return recovery_status()
 
 @router.post('/recovery/checkpoint')
 def checkpoint(component: str = 'orchestrator'):
-    return save_checkpoint(component, {"database_state": "LOCAL_ARCHIVE_ONLY", "timestamp": utc_now()}, code_version='0.6.0')
+    return save_checkpoint(component, {"database_state": "LOCAL_ARCHIVE_ONLY", "timestamp": utc_now()}, code_version='0.7.0')
 
 
 @router.post('/recovery/watermark')

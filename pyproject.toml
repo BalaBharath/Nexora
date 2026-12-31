@@ -1,7 +1,7 @@
 [project]
 name = "nexora-forex"
-version = "0.6.0"
-description = "Single-user Forex research platform with resumable historical tick archive"
+version = "0.7.0"
+description = "Single-user Forex research platform with tick-derived quote-bar research"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]

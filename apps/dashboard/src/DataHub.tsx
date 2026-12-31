@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import TickResearchPanel from './TickResearchPanel'
 import { api } from './api'
 import './data-hub.css'
 
@@ -166,7 +167,7 @@ function DataHub() {
   return (
     <div className="data-hub">
       <div className="page-heading">
-        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 0.6.0</div>
+        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 0.7.0</div>
         <h1>Data hub</h1>
         <p>Inspect OHLC and historical tick archives, review source provenance, identify potential gaps and audit data quality.</p>
       </div>
@@ -181,6 +182,7 @@ function DataHub() {
         <div className="data-kpi"><span>Import batches</span><b>{catalogue?.summary?.import_batches ?? 0}</b><small>Immutable upload records</small></div>
       </div>
 
+      <TickResearchPanel />
       <section className="panel">
         <div className="panel-head">
           <div><div className="eyebrow">HISTORICAL QUOTE ARCHIVE</div><h2>Tick coverage</h2><small className="data-footnote">Provider: {tickProviderStatus?.provider_id ?? 'dukascopy_s3'} · Adapter {tickProviderStatus?.enabled ? 'enabled' : 'disabled by default'} · {tickProviderStatus?.connected ? 'connected' : 'not connected'}</small></div>

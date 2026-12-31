@@ -1,0 +1,96 @@
+======================================================================
+BUILD 0.7.0 — TICK-DERIVED RESEARCH ENGINE
+======================================================================
+
+Release date: 30 December 2026
+Source baseline: Nexora main commit afc2afa2511935c1f64790e00ba695491dcee9d5
+Project scope: one private user; seven Forex major pairs only.
+
+NEW CAPABILITIES
+- Hardened the BI5 normalizer watermark: out-of-order records no longer move
+  the comparison watermark backwards. Exact consecutive duplicate records
+  are preserved and flagged as DUPLICATE_RECORD.
+- Added a local-only re-normalization command for retained raw BI5 files.
+  It makes no S3 request and does not need AWS credentials.
+- Added checksum and normalizer-version checks before a completed historical
+  day is skipped by the Dukascopy ingestion service.
+- Added UTC-aligned tick-to-bar aggregation for 1m, 5m, 15m, 1h, 4h and 1d.
+- Each derived bar contains separate bid, ask, mid and spread OHLC fields,
+  mean spread, tick count, quote-volume sums, first/last event time and source
+  / normalizer / aggregation provenance.
+- Only VALID source quotes enter derived bars. Invalid and duplicate source
+  records remain preserved in the original tick Parquet archive and are
+  excluded from research bars.
+- Added per-day derived-bar manifests, atomic Parquet writes and idempotent
+  rebuild checks based on the source checksum and aggregation version.
+- Added quote-side historical research backtesting. Signals use completed
+  mid-price bars; next-bar fills use ask to buy, bid to sell, plus adverse
+  slippage and separately specified additional commission.
+- Added read-only tick-research API endpoints and Data Hub coverage display. Coverage is provider-scoped so broker-specific sources are never blended.
+- Added a GitHub Actions workflow for backend pytest and dashboard production
+  build on pushes and pull requests to main.
+
+LOCAL COMMANDS (PowerShell from D:\Project - S)
+1. Extract the Build 0.7.0 ZIP overlay into the existing project root.
+2. Run: .\.venv\Scripts\python.exe scripts\apply-build-0.7.0.py
+3. Run: .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+4. Run: .\.venv\Scripts\python.exe scripts\rebuild-forex-tick-archive.py --symbol EURUSD --start-date YYYY-MM-DD --end-date YYYY-MM-DD --plan-only
+5. If local raw BI5 files need normalization repair, remove --plan-only and run the same bounded local rebuild. This command reads only retained .data/raw_ticks files; it does not contact S3.
+6. Build bars without network access: .\.venv\Scripts\python.exe scripts\build-forex-tick-bars.py --symbol EURUSD --start-date YYYY-MM-DD --end-date YYYY-MM-DD --timeframes 1m 5m 15m 1h 4h 1d --plan-only
+7. Remove --plan-only to perform the local aggregation.
+8. Run: .\scripts\run-tests.ps1
+
+NEW API
+- GET /api/tick-research/coverage
+- GET /api/tick-research/bars?symbol=EURUSD&timeframe=1m&start_date=2024-01-15&end_date=2024-01-15
+- POST /api/tick-research/backtests
+- GET /api/tick-research/backtests
+
+DATA LAYOUT
+- Raw ticks remain at .data/raw_ticks/dukascopy_s3/ and are not replaced.
+- Normalized tick Parquet remains at .data/ticks/ and is regenerated only by
+  the explicit local rebuild command or the ingestion adapter.
+- Derived Parquet bars are stored under .data/tick_bars/provider=<provider>/
+  symbol=<PAIR>/timeframe=<TF>/year=<YYYY>/month=<MM>/day=<DD>/.
+- SQLite records derived daily coverage in historical_tick_bar_days.
+- All date buckets are UTC-aligned. Daily bars are UTC calendar days, not
+  broker rollover or New York-close Forex trading sessions.
+
+EXECUTION AND RESEARCH LIMITS
+- This is a tick-derived quote-side bar simulator, not a per-order raw-tick
+  replay, Level-2/order-book simulator or broker execution simulator.
+- A long enters at ask and exits at bid. A short enters at bid and exits at
+  ask. Slippage is applied adversely. Commission is an additional user input.
+- There are no partial fills, queue position, market impact, latency,
+  contract multipliers, lot steps, margin, currency conversion, financing or
+  swap calculations in this release.
+- Only the existing EMA trend and RSI reversion baseline rules are simulated.
+  No advanced ML/RL model or profitability claim is included.
+- Tick-bar aggregation jobs are limited to 31 calendar days per invocation.
+  Backtests may read up to 365 calendar days, but are strictly limited to
+  10,000 derived bars per run to bound memory on the current 8 GB computer.
+  A request that would be
+  truncated is rejected instead of silently backtesting only a prefix.
+- Dukascopy S3 downloads remain disabled by default. This release does not
+  change data-use rights, AWS billing or the requirement to review applicable
+  provider terms before any bulk download.
+- No MT5 live feed, broker login, live paper feed or real order execution was
+  added. LIVE_TRADING_ENABLED remains hard-disabled.
+
+PRESERVATION
+- .data and .env are not part of the ZIP overlay.
+- Existing raw imports, SQLite records, tick BI5 files, normalized tick files
+  and paper records are retained. New SQLite schema is additive only.
+- Do not copy credentials into Git or chat.
+
+VERIFICATION BOUNDARY
+- The overlay contains offline unit tests and a GitHub Actions workflow.
+- GitHub Actions will execute only after this update is committed/pushed.
+- The user's local test suite and Vite build must still be run after applying
+  the overlay. No S3 download or broker feed test is implied by local unit
+  tests.
+
+NEXT MILESTONE
+Build 0.8.0: broker-neutral MT5 terminal integration for live bid/ask ticks,
+source identity, feed health and supported broker-specific market-book data.
+Broker selection and demo-terminal validation will be needed at that stage.

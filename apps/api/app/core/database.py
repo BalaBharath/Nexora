@@ -91,6 +91,21 @@ CREATE INDEX IF NOT EXISTS idx_historical_tick_days_symbol_date
  ON historical_tick_days(provider_id,symbol,session_date);
 CREATE INDEX IF NOT EXISTS idx_historical_tick_days_status
  ON historical_tick_days(provider_id,status,updated_at);
+
+CREATE TABLE IF NOT EXISTS historical_tick_bar_days (
+ provider_id TEXT NOT NULL, symbol TEXT NOT NULL, timeframe TEXT NOT NULL,
+ session_date TEXT NOT NULL, status TEXT NOT NULL,
+ source_parquet_sha256 TEXT, parquet_path TEXT, parquet_sha256 TEXT,
+ tick_count INTEGER NOT NULL DEFAULT 0, bar_count INTEGER NOT NULL DEFAULT 0,
+ first_bucket_ts_ms INTEGER, last_bucket_ts_ms INTEGER,
+ aggregation_version TEXT NOT NULL, error TEXT, attempted_at TEXT,
+ completed_at TEXT, updated_at TEXT NOT NULL,
+ PRIMARY KEY(provider_id,symbol,timeframe,session_date)
+);
+CREATE INDEX IF NOT EXISTS idx_tick_bar_days_symbol_tf_date
+ ON historical_tick_bar_days(provider_id,symbol,timeframe,session_date);
+CREATE INDEX IF NOT EXISTS idx_tick_bar_days_status
+ ON historical_tick_bar_days(provider_id,status,updated_at);
 """
 
 @contextmanager

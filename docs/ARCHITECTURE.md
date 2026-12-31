@@ -1,31 +1,31 @@
-# Nexora Forex architecture — Build 0.6.0
+# Nexora Forex architecture — Build 0.7.0
 
-## Runtime shape
+## Runtime
 
-The runtime remains a lightweight modular monolith: one FastAPI process, SQLite in WAL mode, local files under `.data/`, and a separately served React dashboard. Large tick datasets are not stored as individual SQLite rows. SQLite stores day manifests and provenance; compressed Parquet stores normalized tick records.
+Single-user local modular monolith: FastAPI, SQLite in WAL mode, immutable raw inputs and partitioned Parquet archives under `.data/`, plus a React/Vite dashboard. Keep the runtime data directory and local `.env` outside release overlays and source control.
 
-## Active instrument universe
+## Active universe
 
-Seven Forex major pairs are registered: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD. Other asset classes are deferred. Legacy records remain in SQLite but are excluded from active registry and Data Hub views.
+EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD only. Legacy non-Forex records remain available for audit but are excluded from active instrument views.
 
-## Historical data path
+## Historical tick pipeline
 
-`Dukascopy S3 (optional) → raw BI5 archive → streaming LZMA decoder → quote validation → day-partitioned Parquet → SQLite day manifest → Data Hub coverage`.
+`Authorized provider → immutable raw daily tick file → versioned normalizer → quote validation → normalized Parquet → UTC tick-derived bid/ask/mid/spread bars → research API / backtesting`.
 
-The provider transport is behind a dedicated adapter. Replacing Dukascopy later should require a new adapter that writes the same normalized schema, not changes to the strategy layer. Raw compressed inputs are immutable. Parquet files are derived and can be rebuilt from retained raw data.
+SQLite stores metadata and provenance, not individual high-frequency ticks. Raw BI5 is retained; normalized tick Parquet and derived bar Parquet are rebuildable artifacts. Source identity is retained throughout. Provider-specific data must never be blended into a synthetic global OTC Forex book or quote series without an explicit, defensible aggregation policy.
 
-## Resource controls
+## Resource limits
 
-A single pair/date invocation is limited to 31 calendar days; the CLI defaults to a three-day cap unless explicitly raised. The S3 client uses adaptive retries, bounded connection pools and atomic `.part` writes. Decompression and Arrow output are processed in bounded batches. Do not load years of ticks into RAM on the user's 8 GB machine. Use a small sample date range first and check disk capacity.
+BI5 decode and Parquet read/write are bounded. Tick-to-bar aggregation is limited to 31 calendar days per invocation. Historical tick-bar reads/backtests are limited to 365 calendar days and 10,000 bars per run. These bounds reduce memory and I/O spikes on the current 8 GB machine. Repeat aggregation over consecutive windows for longer archives.
 
-## Quote identity and fields
+## Quote and execution semantics
 
-Every Parquet record retains provider, normalized pair, session date, normalizer version, applied price divisor, event timestamp in UTC epoch milliseconds, bid, ask, ask/bid quote-volume fields, source record index and validation status. Dukascopy's documented quote-volume fields are preserved in millions of base currency units; they are not L2 market depth or consolidated traded volume. Source identity is never discarded.
+Bid, ask, mid and spread OHLC are computed from valid quotes only. Invalid source records remain auditable in the normalized tick archive and are not included in bars. Long simulation enters on ask and exits on bid; short simulation enters on bid and exits on ask. Adverse slippage and additional commission are applied. This is not a raw-tick fill simulator, broker emulator, order-book simulator or Level-2 reconstruction.
 
-## OTC market-source identity
+## Time semantics
 
-Spot Forex has no single consolidated global order book. Quotes, spreads, available liquidity and market-book depth belong to a broker or liquidity source. Never merge unrelated broker quantities into a synthetic global depth value.
+All event timestamps and aggregation buckets are UTC. Daily bars use UTC calendar-day boundaries. They do not claim to represent any broker's daily close or New York rollover. Empty time buckets are not synthetically filled.
 
 ## Research and execution boundary
 
-Build 0.6.0 does not feed tick data into the existing OHLC backtester. The current historical paper/backtest engine remains OHLC-based. Tick-aware backtesting, tick-derived bars and live MT5 feeds are separate future milestones. `LIVE_TRADING_ENABLED` remains hard-disabled.
+The current tick-derived simulator supports the existing EMA trend and RSI reversion baselines. It is not an advanced ML/RL model. Live MT5 market data, broker-specific depth, feed failover and real order execution are not implemented. `LIVE_TRADING_ENABLED` remains hard-disabled.

@@ -1,9 +1,9 @@
-# File and function inventory — build 0.6.0
+# File and function inventory — build 0.7.0
 
-- Final distributable ZIP file count (excluding runtime data/caches): **92** (90 project files + this inventory + the master TXT).
-- Python named function/method definitions: **121** (92 application, 24 tests/fixtures, 5 updater/tooling).
-- TypeScript/TSX named function/component definitions: **25**.
-- Total named function/method definitions: **146**. Anonymous inline JSX/event callbacks are not counted as named definitions.
+- Tracked project source files (excluding runtime data/caches): **115** (113 project files + this inventory + the master TXT).
+- Python named function/method definitions: **167** (117 application, 39 tests/fixtures, 11 updater/tooling).
+- TypeScript/TSX named function/component definitions: **26**.
+- Total named function/method definitions: **193**.
 
 The 86 project-file entries below are followed by the final two self-referential package entries:
 
@@ -101,7 +101,7 @@ The 86 project-file entries below are followed by the final two self-referential
 ### `apps/api/app/api/routes.py` — 29 named definition(s)
 - `def health()` (line 23) — Checks SQLite connectivity and returns the local-only runtime status.
 - `def overview()` (line 28) — Aggregates market coverage, archive counts, open paper positions and agent catalogue.
-- `def instruments()` (line 35) — Returns the eight Forex research pairs and permitted timeframe mapping.
+- `def instruments()` (line 35) — Returns the seven Forex research pairs and permitted timeframe mapping.
 - `def coverage()` (line 38) — Returns the number and date range of imported bars by symbol/timeframe.
 - `def bars(symbol: str, timeframe: str='1h', limit: int=500)` (line 41) — Returns selected OHLC bars plus the computed feature summary.
 - `async def import_csv(symbol: str, timeframe: str='1h', file: UploadFile=File(...))` (line 47) — Validates and archives the uploaded CSV, then records normalised bars.
@@ -127,7 +127,7 @@ The 86 project-file entries below are followed by the final two self-referential
 - `def watermark(stream_id: str, last_event_time: str, last_sequence: str | None=None)` (line 123) — Creates/updates the saved event-time and sequence watermark for a stream.
 - `def replay(limit: int=500)` (line 126) — Returns stored events in read-only replay mode without placing orders.
 - `def metrics()` (line 129) — Returns process ID, data directory, disk capacity and GPU/live flags.
-- `def load_demo()` (line 135) — Imports the eight bundled synthetic demo CSVs into the local archive.
+- `def load_demo()` (line 135) — Imports the seven bundled synthetic demo CSVs into the local archive.
 
 - `def data_catalogue()` (near line 131) — Returns stored symbol/timeframe datasets, bar ranges, source counts and import counts.
 - `def data_imports(limit: int = 50)` (near line 134) — Lists recent import-batch provenance records with a bounded result limit.
@@ -338,3 +338,87 @@ Updated `App.tsx` named definitions: `Icon`, `Status`, `PageHeading`, `Metric`, 
 - `docs/BUILD_0.6.0_INVENTORY_APPENDIX.md` — Inventory entries for the 0.6.0 files and changes.
 
 Functions added: `DukascopyS3Provider.object_key`, `DukascopyS3Provider.list_instruments`, `DukascopyS3Provider.download_daily_file`, `sha256_file`, `point_value_for_symbol`, `raw_tick_path`, `parquet_tick_path`, `iter_bi5_daily_ticks`, `write_bi5_parquet`, `upsert_tick_day`, `get_tick_day`, `get_tick_coverage`, `_now`, `assert_dukascopy_download_enabled`, `ingest_dukascopy_range`, `parse_date`, `build_parser`, `main`.
+
+
+## Build 0.7.0 additions
+
+### New and changed files
+
+- `.github/workflows/ci.yml` — Runs backend pytest and the Vite production build for pushes and pull requests to `main`.
+- `README.md` — Updated installation, tick aggregation, research API, resource limits and release boundaries.
+- `apps/api/README.md` — Updated API run and Build 0.7.0 capability description.
+- `apps/api/app/api/tick_research.py` — Validates read-only coverage/bar-preview requests and quote-side historical backtest requests.
+- `apps/api/app/main.py` — Registers the tick-research router and reports release 0.7.0.
+- `apps/api/app/providers/dukascopy_s3.py` — Supports explicit forced source refresh and checks the downloaded byte count against S3 ContentLength.
+- `apps/api/app/providers/historical.py` — Adds the optional `force_download` argument to the provider-neutral daily tick protocol.
+- `apps/api/app/services/tick_archive.py` — Adds normalizer-version inspection and monotonic timestamp validation; preserves and flags consecutive duplicate source records.
+- `apps/api/app/services/tick_ingestion.py` — Adds raw/Parquet checksum and normalizer-version checks before idempotent skip; can re-normalize retained raw files on a normal ingestion run.
+- `apps/api/app/services/tick_bars.py` — Aggregates valid quotes into UTC bid/ask/mid/spread OHLC bars, maintains provider-scoped daily manifests and performs bounded verified reads.
+- `apps/api/app/services/tick_maintenance.py` — Re-normalizes retained raw BI5 files locally without network access.
+- `apps/api/app/services/tick_research.py` — Runs EMA/RSI research on tick-derived bars using bid/ask-side fills, adverse slippage and additional commission assumptions.
+- `apps/dashboard/src/TickResearchPanel.tsx` — Shows provider-scoped derived-bar coverage inside the Data Hub.
+- `docs/ARCHITECTURE.md` — Describes the Build 0.7.0 tick-to-bar and quote-side research path.
+- `docs/IMPLEMENTATION_STATUS.md` — Reconciles implemented capabilities and remaining limitations.
+- `docs/BUILD_0.7.0_HANDOFF.txt` — Release handoff addendum for the authoritative master TXT.
+- `docs/BUILD_0.7.0_INVENTORY_APPENDIX.md` — This source/function inventory appendix.
+- `pyproject.toml` — Updates package metadata to version 0.7.0.
+- `scripts/apply-build-0.7.0.py` — Applies the additive SQLite schema, API/UI wiring and handoff/inventory updates.
+- `scripts/build-forex-tick-bars.py` — Runs bounded local tick-to-bar aggregation without network access.
+- `scripts/rebuild-forex-tick-archive.py` — Rebuilds normalized Parquet locally from raw retained BI5.
+- `tests/test_tick_research.py` — Exercises normalizer ordering, duplicate handling, UTC aggregation, idempotency, provider isolation, quote-side fills, read bounds and API validation.
+
+### New named Python definitions
+
+`apps/api/app/api/tick_research.py` — 5 definitions:
+- `coverage(provider_id)` — Returns provider-scoped coverage so OTC sources cannot be blended.
+- `bars(symbol, timeframe, start_date, end_date, limit)` — Returns bounded UTC tick-derived bars.
+- `backtest(request)` — Validates and executes a historical quote-side research run.
+- `backtests(limit)` — Lists persisted tick-research summaries.
+- `TickBarBacktestRequest.normalize_symbol(value)` — Normalizes a pair identifier before service validation.
+
+`apps/api/app/services/tick_archive.py` — 1 added definition:
+- `parquet_normalizer_version(path)` — Reads the normalizer marker from a Parquet file without loading the full archive.
+
+`apps/api/app/services/tick_ingestion.py` — 1 added definition:
+- `_archive_is_current(existing, raw_path, parquet_path)` — Verifies raw and normalized SHA-256 values and the normalizer version before skipping a completed day.
+
+`apps/api/app/services/tick_bars.py` — 11 definitions:
+- `tick_bar_path(...)` — Resolves the provider/pair/timeframe/day Parquet partition.
+- `_safe_data_path(path)` — Prevents archive reads from escaping the configured data directory.
+- `iter_valid_ticks(path, session_date)` — Streams validated ticks from one daily Parquet partition.
+- `_new_bar(...)` — Creates a bid/ask/mid/spread OHLC bucket from the first quote.
+- `_update_bar(bar, tick)` — Updates quote OHLC, average spread and quote-volume totals.
+- `aggregate_tick_day(...)` — Converts valid ticks into UTC-aligned bars without filling empty buckets.
+- `_write_bars_atomic(bars, output_path)` — Writes compressed Parquet through a temporary file and atomic replacement.
+- `upsert_tick_bar_day(record)` — Persists the daily aggregation manifest.
+- `build_tick_bars_range(...)` — Builds or verifies bounded day partitions for selected timeframes.
+- `get_tick_bar_coverage(provider_id)` — Returns pair/timeframe coverage for exactly one provider.
+- `read_tick_bars(...)` — Reads hash/version-verified bars within the 10,000-row limit.
+
+`apps/api/app/services/tick_maintenance.py` — 1 definition:
+- `rebuild_tick_archive_from_raw(symbol, start_date, end_date)` — Re-normalizes existing BI5 files without making S3 requests.
+
+`apps/api/app/services/tick_research.py` — 6 definitions including a nested helper:
+- `_signal_for_execution_index(...)` — Computes a signal from completed bars strictly before the execution bar.
+- `_quote_fill(...)` — Simulates entry/exit at the appropriate bid/ask quote with adverse slippage.
+- `_close_fill(...)` — Marks or closes a position at the appropriate bid/ask close.
+- `run_tick_bar_backtest(...)` — Runs the bounded research simulation and persists its summary.
+- `close_position(...)` — Nested helper that realizes the simulated position and commission.
+- `list_tick_research_backtests(limit)` — Lists persisted tick-derived research results.
+
+`apps/api/app/providers/dukascopy_s3.py`, `apps/api/app/providers/historical.py`, `apps/api/app/main.py` — Existing definitions were updated but no additional named definitions were introduced in these files.
+
+### New scripts and tests
+
+- `scripts/apply-build-0.7.0.py` — `patch_once`, `main` (2 named definitions).
+- `scripts/build-forex-tick-bars.py` — `parse_date`, `main` (2 named definitions).
+- `scripts/rebuild-forex-tick-archive.py` — `parse_date`, `main` (2 named definitions).
+- `tests/test_tick_research.py` — 15 named definitions: `_utc_midnight_ms`, `_tick_rows`, `_setup_temp_archive`, `_write_source_ticks`, `test_normalizer_keeps_timestamp_watermark_monotonic_and_flags_duplicate`, `test_out_of_day_timestamp_does_not_poison_ordering_watermark`, `test_daily_backtest_window_can_exceed_one_aggregation_batch`, `test_tick_bar_aggregator_builds_bid_ask_mid_and_spread_ohlc`, `test_tick_bar_build_is_idempotent_and_coverage_is_pair_timeframe_scoped`, `test_tick_bar_coverage_never_mixes_provider_sources`, `test_tick_research_read_window_supports_daily_history`, `test_tick_backtest_uses_ask_for_long_entry_and_bid_for_long_exit`, `test_tick_backtest_refuses_silent_bar_truncation`, `test_tick_research_api_coverage_and_backtest_validation`, `test_tick_derived_bars_endpoint_returns_empty_before_archive`.
+
+### New named TypeScript / TSX definition
+
+- `apps/dashboard/src/TickResearchPanel.tsx` — `TickResearchPanel` component (1 named definition).
+
+### Updated inventory totals
+
+Based on the Build 0.6.0 inventory counts plus the 46 added Python definitions and one added TSX component: 167 Python definitions (117 application, 39 tests/fixtures, 11 updater/tooling), 26 TypeScript/TSX definitions, 193 total named definitions. The repository contained 103 tracked blobs at the Build 0.6.0 source baseline; Build 0.7.0 adds 12 new tracked source/documentation/workflow files, for 115 tracked blobs after the update. Runtime `.data`, `.env`, environments, package caches and generated outputs are not included.

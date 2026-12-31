@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.database import init_db
 from .core.config import CORS_ORIGINS
 from .api.routes import router
+from .api.tick_research import router as tick_research_router
 
 
 @asynccontextmanager
@@ -14,8 +15,12 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Nexora Forex Research API",
-    version="0.6.0",
-    description="Single-user Forex research platform with a resumable historical tick archive. Live broker feeds and real execution remain disabled.",
+    version="0.7.0",
+    description=(
+        "Single-user Forex research platform with historical bid/ask tick storage, "
+        "UTC tick-derived bars and quote-side research backtesting. Live broker feeds "
+        "and real execution remain disabled."
+    ),
     lifespan=lifespan,
 )
 app.add_middleware(
@@ -26,6 +31,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(router)
+app.include_router(tick_research_router)
 
 
 @app.get("/")
@@ -35,5 +41,5 @@ def root():
         "api": "/docs",
         "mode": "LOCAL_FOREX_RESEARCH_AND_PAPER",
         "live_trading_enabled": False,
-        "release": "0.6.0",
+        "release": "0.7.0",
     }
