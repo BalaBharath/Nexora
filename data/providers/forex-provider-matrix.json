@@ -2,45 +2,86 @@
   "release": "0.6.0",
   "active_scope": "FOREX_ONLY",
   "user_model": "SINGLE_PRIVATE_USER",
-  "active_instruments": ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD"],
+  "active_instruments": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "AUDUSD",
+    "USDCAD",
+    "USDCHF",
+    "NZDUSD"
+  ],
   "providers": [
     {
       "provider_id": "dukascopy_s3",
       "role": "HISTORICAL_RESEARCH_TICK_SOURCE",
       "status": "IMPLEMENTED_DISABLED_BY_DEFAULT",
-      "transport": ["aws_s3_requester_pays"],
+      "transport": [
+        "aws_s3_requester_pays"
+      ],
       "bucket": "cfg-public-proper-wallaby",
       "region": "eu-west-1",
       "object_layout": "<PAIR>/<YEAR>/<ZERO_INDEXED_MONTH>/<DAY>_ticks.bi5",
-      "data_types": ["bid_ask_ticks", "ask_volume_millions", "bid_volume_millions"],
-      "requirements": ["aws_credentials_via_boto3_chain", "review_data_use_terms", "acknowledge_requester_pays_costs", "verify_pair_and_date_coverage"],
+      "data_types": [
+        "bid_ask_ticks",
+        "ask_volume_millions",
+        "bid_volume_millions"
+      ],
+      "requirements": [
+        "aws_credentials_via_boto3_chain",
+        "review_data_use_terms",
+        "acknowledge_requester_pays_costs",
+        "verify_pair_and_date_coverage"
+      ],
       "notes": "Historical daily BI5 only. Adapter is disabled by default. Volumes are not order-book depth. No live stream or execution."
     },
     {
       "provider_id": "mt5_broker_feed",
       "role": "LIVE_RESEARCH_FEED_CANDIDATE",
-      "status": "PLANNED_NOT_CONNECTED",
-      "data_types": ["bid", "ask", "last", "tick_volume_if_supplied", "broker_market_book_if_supplied", "ohlc_bars"],
-      "requirements": ["select_broker", "verify_india_eligibility_and_terms", "verify_symbols_and_suffixes", "verify_market_book_support", "terminal_and_reconnect_checks"],
-      "notes": "MT5 is a platform interface, not a consolidated liquidity provider."
+      "status": "IMPLEMENTED_OPTIONAL_READ_ONLY_ADAPTER_DISABLED_BY_DEFAULT",
+      "data_types": [
+        "last_tick_bid_ask_snapshots",
+        "terminal_symbol_metadata"
+      ],
+      "requirements": [
+        "select_broker",
+        "verify_india_eligibility_and_terms",
+        "verify_symbols_and_suffixes",
+        "verify_market_book_support",
+        "terminal_and_reconnect_checks"
+      ],
+      "notes": "Optional local MT5 terminal bridge for explicit read-only latest-quote snapshots. Disabled by default; broker-specific and not consolidated. No continuous tick recorder, live bars, strategy feed or order execution in Build 1.0.0."
     },
     {
       "provider_id": "fred",
       "role": "MACROECONOMIC_CONTEXT_CANDIDATE",
       "status": "PLANNED_NOT_CONNECTED",
-      "requirements": ["register_api_key", "record_series_id", "record_release_and_observation_dates", "check_series_usage_terms"]
+      "requirements": [
+        "register_api_key",
+        "record_series_id",
+        "record_release_and_observation_dates",
+        "check_series_usage_terms"
+      ]
     },
     {
       "provider_id": "gdelt",
       "role": "NEWS_DISCOVERY_CANDIDATE",
       "status": "PLANNED_NOT_CONNECTED",
-      "requirements": ["preserve_original_publisher", "deduplicate_articles", "verify_material_events_from_primary_sources"]
+      "requirements": [
+        "preserve_original_publisher",
+        "deduplicate_articles",
+        "verify_material_events_from_primary_sources"
+      ]
     },
     {
       "provider_id": "twelvedata",
       "role": "OPTIONAL_SECONDARY_QUOTES_CANDIDATE",
       "status": "NOT_SELECTED",
-      "requirements": ["verify_plan_capacity", "verify_websocket_capacity", "verify_data_rights"]
+      "requirements": [
+        "verify_plan_capacity",
+        "verify_websocket_capacity",
+        "verify_data_rights"
+      ]
     }
   ],
   "global_market_depth_policy": "Spot_FX_is_fragmented_OTC;_no_single_consolidated_global_order_book",

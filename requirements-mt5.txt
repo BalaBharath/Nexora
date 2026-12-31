@@ -1,0 +1,3 @@
+# Optional Windows-only MetaTrader 5 Python bridge. Not required for CI or offline research.
+# PyPI publishes CPython Windows x86-64 wheels, including CPython 3.11.
+MetaTrader5==5.0.6231

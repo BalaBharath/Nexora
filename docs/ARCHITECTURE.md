@@ -1,4 +1,4 @@
-# Nexora Forex architecture — Build 0.8.0
+# Nexora Forex architecture — Build 1.0.0
 
 ## Runtime
 
@@ -361,3 +361,11 @@ Restart the backend and dashboard after the update. Existing `.data`, `.env`, ra
 ### Next milestone
 
 Build 1.0.0: selected live market-data provider / MT5 terminal adapter and feed-health controls, research and paper only. Keep strategy-model improvements after historical price/news/macro coverage and point-in-time replay can be evaluated on verified data.
+
+NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
+
+## Build 1.0.0 — live quote boundary
+
+The optional MT5 provider connects to the user's locally installed terminal and reads broker-specific latest bid/ask snapshots. The adapter is disabled by default, lazily imports its Windows-only dependency, and uses the terminal's current session without passing account credentials. Each snapshot preserves broker/provider identity, MT5 symbol mapping, source event time and Nexora observation time. Snapshots are append-only and do not receive a fabricated public-availability timestamp.
+
+This is a manual snapshot bridge, not a continuous stream. It does not populate the PIT bar archive, build live candles, feed strategies or expose order functions. Historical Dukascopy S3 files remain a distinct historical source; provider quotes are never blended into a synthetic consolidated Forex tape. Real execution remains hard-disabled.

@@ -1,9 +1,9 @@
 MASTER PROJECT HANDOFF RECORD
 PROJECT: NEXORA — FOREX QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 0.8.0
+Version: 0.9.0
 Created: 30 December 2026
-Status: Build 0.8.0 adds append-only point-in-time facts/bars, explicit availability policies, and chronological historical replay through the shared multi-agent orchestrator. Live feeds and real execution remain disabled.
+Status: Build 0.9.0 historical news/macro intelligence is merged. Build 1.0.0 adds an optional, disabled-by-default, read-only MT5 quote snapshot bridge. Continuous tick capture, live bar generation, strategy consumption and real execution remain unimplemented/disabled.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -1666,3 +1666,195 @@ VERIFICATION PERFORMED DURING PACKAGE PREPARATION
 
 NEXT
 Build 0.9.0: historical news/macro sources, source-quality and relevance agents, revision-aware event ingestion. Keep MT5/live feed integration after temporal correctness and data-provider selection. Build 0.8.0 uses existing baseline strategies only and makes no profitability claim.
+
+
+## Build 0.9.0 — historical news and macro intelligence
+
+Release: 0.9.0
+Baseline: BalaBharath/Nexora main @ fd9d43a81e3ac7da8eb20e5451b9eab2638cdfce (Data Hub controls, Build 0.8.0)
+Scope: Private local Forex research for EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD only.
+
+### Delivered
+
+- Provider-neutral ingestion boundary for news, macro observations and economic-calendar releases.
+- GDELT DOC 2.0 recent-news adapter. It stores article title, URL, source domain, language, source-country metadata, GDELT first-seen time and deterministic currency relevance. It does not download or reproduce article full text.
+- Bounded GDELT GKG 2.1 daily archive importer for older news metadata. It streams the tab-delimited daily ZIP, filters Forex-relevant items, retains the original ZIP in `.data/news/gdelt_gkg/raw`, and appends only selected article metadata and provenance into the PIT facts store.
+- FRED/ALFRED series adapter using `output_type=3` (new and revised observations). A free FRED API key is required and is read only from `NEXORA_FRED_API_KEY` in the local `.env`. The `.env.example` template receives a blank placeholder only; the actual `.env` is never changed. The key is never returned to the dashboard or written to sync logs.
+- FRED vintage date is stored as `source_available_at` at 23:59:59 UTC on the vintage date. Vintage dates are day-precision, not intraday release timestamps; the end-of-day mapping is deliberately conservative. This supports source-timestamp reconstruction, not exact minute-level public release replay.
+- Generic timestamped economic-calendar CSV import for ECB, Bank of England, Bank of Japan, RBA, Bank of Canada, SNB, RBNZ and other sources. Forecast, actual, previous and units are separate payload fields. Later releases/revisions must be appended with the next revision number.
+- Deterministic `news_macro_intelligence` agent trace. It routes facts to currencies and Forex pairs, assigns heuristic impact tiers, and classifies source provenance/timestamp assurance without inventing a numeric trust score. It never claims a bullish/bearish trade direction or calibrated probability.
+- The historical replay passes only point-in-time visible facts into that agent at each replay instant. A normal current scan uses only facts that Nexora has actually ingested by that scan time. The summary is recorded in the agent trace and decision record. Existing EMA/RSI strategy and risk rules remain unchanged; this release does not use news/macro facts to generate a trade signal.
+- Append-only sync-run audit table records provider, request window, counts and status without storing secrets.
+- Data Hub controls for GDELT sync, FRED/ALFRED series import, timestamped calendar CSV import, provider status and recent fact inspection.
+
+### Provider and timestamp rules
+
+**GDELT DOC**
+- DOC search is limited to approximately the latest three months and returns up to 250 article-list results per request.
+- The Article List `seendate` is GDELT's first-seen timestamp. It is stored as `source_available_at`; it is not treated as verified publisher publication time or true event occurrence time.
+- GDELT article facts have no `public_available_at` in this adapter. Therefore, do not use them in `PUBLIC_INFORMATION_REPLAY`; use `SOURCE_TIMESTAMP_RECONSTRUCTION` or `NEXORA_OBSERVED_REPLAY` according to the question being tested.
+- Older GDELT history is available through the bounded GKG 2.1 CLI importer. It downloads only explicitly selected daily archives and does not mass-download the multi-terabyte historical corpus.
+
+**GDELT GKG 2.1 historical archives**
+- Run `scripts/import-gdelt-gkg.py` from the project root. A `--plan-only` option lists exact daily URLs without a network request.
+- Hard caps: seven UTC dates per run, 50 MB compressed per day, 500 MB uncompressed per day, 250,000 rows scanned per day and 1,000 Forex-relevant facts stored per day. The importer reports any missing/truncated daily file; it never silently labels a truncated day complete.
+- The GKG row's `V2.1DATE` is retained as the source-reported publisher publication timestamp and is used for `published_at` and `public_available_at` when non-zero. A zero/unknown `V2.1DATE` remains unavailable to strict public replay. The timestamp in `GKGRECORDID` is retained only as `gkg_batch_created_at` provenance; it is not treated as `source_available_at` or proof of Nexora observation. `event_time` uses the publication timestamp as a documented proxy when present; it is not the underlying real-world event occurrence time.
+- GKG files are tab-delimited, headerless, one record per document. Only WEB collection rows with a URL and detected Forex currency relevance are stored. Metadata fields (themes, persons, organizations, locations, tone) are retained; full article text is not.
+- Original compressed files are cached under `.data/news/gdelt_gkg/raw/` for reproducibility and rerun efficiency. This directory is runtime data and is not part of the overlay or Git.
+
+**FRED / ALFRED**
+- FRED series/observations requires a registered API key. Obtain it from the official FRED API page and place it in the local `.env` as `NEXORA_FRED_API_KEY=...`; never commit or paste the key into chat.
+- Adapter queries observation vintages with `output_type=3`, so a revised value is appended as a new revision rather than replacing the earlier value.
+- The ALFRED vintage date is a day-level source availability marker. Nexora maps it to 23:59:59 UTC for conservative source-time replay. It is not an exact release-time calendar.
+- Macro observations are tagged with `observation_date`, `value`, units, frequency, series ID/title and vintage date. They are classified as actual/revised observations, not forecasts.
+- One series request is capped at 10,000 vintage rows; narrow the date range if the limit is exceeded.
+
+**Other official calendars**
+- ECB and other central-bank data can be imported from timestamped CSV. This release intentionally does not infer publication times from observation dates or a provider's latest-updated timestamp.
+- To qualify for public-information replay, the CSV must contain a verified `public_available_at`. `source_available_at` is suitable only for source-timestamp reconstruction. Missing timestamps stay UNKNOWN and are excluded by strict replay.
+
+### Economic calendar CSV format
+
+Required columns:
+`event_key,event_name,currency,event_time,source_id,source_name`
+
+Optional columns:
+`published_at,public_available_at,source_available_at,forecast,actual,previous,unit,revision,source_revision`
+
+All non-empty timestamps must be ISO-8601 with an explicit timezone. For one release event, use revision 1 for the forecast/scheduled record and append revision 2 (or the next integer) for the released actual or later revision. Never overwrite an earlier fact. Each file is limited to 5 MB and 5,000 rows.
+
+### API
+
+- `GET /api/intelligence/summary`
+- `GET /api/intelligence/providers`
+- `GET /api/intelligence/facts?limit=20`
+- `POST /api/intelligence/news/gdelt/sync`
+- Historical GKG import: `scripts/import-gdelt-gkg.py --start-date YYYY-MM-DD --end-date YYYY-MM-DD --plan-only` (drop `--plan-only` to execute the bounded download/import).
+- `POST /api/intelligence/macro/fred/sync`
+- `POST /api/intelligence/calendar/import-csv`
+
+Provider network requests occur only after an explicit API/UI action. No provider polling is started at application startup. No new broker integration, MT5 link or real execution is enabled.
+
+### Windows apply
+
+From `D:\Project - S` after extracting the overlay:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\.venv\Scripts\python.exe scripts\apply-build-0.9.0.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest
+cd apps\dashboard
+npm install
+npm run build
+cd ..\..
+```
+
+Restart the backend and dashboard after the update. Existing `.data`, `.env`, raw BI5 archives, normalized Parquet, point-in-time bars/facts, legacy records and paper state are not included in the overlay and are not deleted by the updater. No new third-party Python dependency is required; `httpx` was already in the baseline requirements.
+
+### Research limitations
+
+- GDELT DOC article list is recent news discovery, not an exhaustive or guaranteed-complete global news archive. Its first-seen time is not publisher publication time.
+- GDELT GKG is a rich structured metadata stream, not full article content. Currency relevance is inferred from extracted named entities/themes/locations, so it can miss articles or include false positives. A daily import can report missing/truncated days and should be reviewed before replay.
+- FRED/ALFRED provides US-focused economic series; exact intraday publication times are not represented by the vintage date alone.
+- FRED observations contain actual/revised values, not market consensus forecasts. Forecasts must come from a separate calendar provider/export.
+- Currency relevance and impact tiers are keyword heuristics, not a validated NLP model, sentiment model or event-study result.
+- The news/macro agent is context-only. It does not change trade decisions or risk gates in 0.9.0.
+- No profitability claim, historical event coverage guarantee, public redistribution licence or live execution permission is made.
+- Real order execution remains hard-disabled. Dukascopy S3 remains separately disabled pending terms/billing review.
+
+### Next milestone
+
+Build 1.0.0: selected live market-data provider / MT5 terminal adapter and feed-health controls, research and paper only. Keep strategy-model improvements after historical price/news/macro coverage and point-in-time replay can be evaluated on verified data.
+
+BUILD 0.9.0 FIX 1 — SHARED ORCHESTRATOR REGRESSION REPAIR
+
+Reason for fix:
+The original Build 0.9.0 updater used a partial string match when adding
+news_macro_context to an orchestrator input dictionary. The pattern matched
+the global root_input dictionary instead of the per-symbol `common` dictionary.
+This referenced news_macro_summary before initialization and referenced the
+per-loop symbol outside its scope, raising UnboundLocalError during both
+normal /api/scan and historical replay.
+
+Corrected implementation:
+- Restore the complete Build 0.8.0 shared orchestrator pipeline; do not replace
+  it with a reduced/stub scan implementation.
+- Determine the source of facts before constructing the root agent input.
+- Normal scans read only actually observed facts from NEXORA_OBSERVED_REPLAY.
+- Historical replay consumes only `facts` supplied by that replay's immutable
+  point-in-time snapshot. It never falls back to current observed facts.
+- Run a dedicated news_macro_intelligence agent trace for every scan/replay step.
+- Pass pair-scoped context into per-symbol market, feature, strategy and risk
+  agent inputs and attach it to candidate/decision audit payloads.
+- News/macro intelligence remains context-only: no BUY/SELL direction is
+  inferred, no strategy ranking or risk rule is changed, and no order is placed.
+- The updater validates that the corrected orchestrator file is present rather
+  than attempting ambiguous partial text replacement.
+
+Regression tests added:
+- Live scan stores/returns its news-macro agent result and continues through
+  the existing shared scan pipeline with orders_placed=0.
+- Historical replay hides a fact before its explicit publication time and
+  makes it visible only at/after the point-in-time snapshot that includes it.
+
+Apply:
+1. Extract the Fix 1 overlay into D:\Project - S and replace matching files.
+2. Run .\.venv\Scripts\python.exe scripts\apply-build-0.9.0.py
+3. Run .\.venv\Scripts\python.exe -m pytest
+4. Run npm run build from apps\dashboard.
+
+This is a code correction only. It does not alter `.data`, `.env`, paper state,
+tick archives, provider credentials, data imports or live execution settings.
+
+NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
+
+25. BUILD 0.9.0 COMPLETION AND BUILD 1.0.0 UPDATE
+======================================================================
+
+Build 0.9.0 historical news/macro capability is merged into GitHub main.
+The merged release includes GDELT recent/history metadata, FRED/ALFRED
+vintage-aware observations, timestamped calendar CSV import, a context-only
+news/macro agent, and chronological replay availability fixes. Local Windows
+validation completed with 64 pytest tests passing and the Vite production
+build succeeding. GitHub Actions backend and dashboard checks passed on the
+Build 0.9 pull request.
+
+Build 1.0.0 adds an optional, disabled-by-default MT5 terminal adapter for
+read-only bid/ask quote snapshots across the seven Forex major pairs. It
+connects to a locally installed MT5 terminal without passing account login
+credentials, reads terminal metadata and latest quote ticks, validates spread
+and timestamp age, and stores append-only broker-attributed snapshots.
+
+Important limitations: manual snapshot only; no continuous tick recorder,
+no live bar generation, no PIT bar conversion, no strategy input changes,
+no order/position APIs and no real execution. MT5 prices remain specific to
+the connected broker and are not a consolidated global Forex feed.
+
+Optional setup: review provider data-use terms, install MT5 on Windows,
+install requirements-mt5.txt, sign in manually (demo account recommended),
+then opt in using NEXORA_MT5_LIVE_DATA_ENABLED=true and
+NEXORA_MT5_DATA_TERMS_CONFIRMED=true in the local .env. Never put account
+credentials in .env or source code.
+
+The overlay updater also appends the Build 1.0.0 file/function inventory to
+this master record while retaining all previous project history.
+
+
+# Build 1.0.0 inventory appendix
+
+New files:
+
+- `apps/api/app/providers/mt5_live.py` — lazy, read-only MT5 terminal provider. Named methods: `_module`, `connect`, `_get`, `snapshot`, `disconnect`.
+- `apps/api/app/services/live_market_data.py` — configuration gates, connection lifecycle, append-only quote snapshot persistence and retrieval. Named functions/methods: `_utc_now`, `LiveMarketDataService.__init__`, `_ensure_schema`, `_guard_configuration`, `connect`, `capture_snapshot`, `disconnect`, `status`, `history`, `reset_for_tests`.
+- `apps/api/app/api/live_market.py` — read-only live-market status, connect, snapshot, disconnect and history routes. Named functions: `status`, `connect`, `snapshot`, `disconnect`, `snapshots`.
+- `apps/dashboard/src/LiveMarketPanel.tsx` — Data Hub panel for explicit connection/snapshot controls and seven-pair quote display. Named helpers/components: `formatPrice`, `formatTime`, `LiveMarketPanel`.
+- `tests/test_live_market_data.py` — fake-provider and fake-terminal regression tests.
+- `requirements-mt5.txt` — optional Windows-only MetaTrader5 wheel; it is not part of the standard offline/CI requirements.
+- `docs/BUILD_1.0.0_HANDOFF.txt` — scope, setup, API, constraints and validation boundary.
+
+- `scripts/apply-build-1.0.0.py` — named functions: `write_text`, `patch_once`, `append_once`, `patch_config`, `patch_main`, `patch_dashboard`, `patch_env_example`, `patch_provider_matrix`, `patch_project_docs`, `patch_master_handoff`, `validate_target_layout`, `main` (12).
+
+Named-definition counts added by this overlay: provider methods 5; service functions/methods 10; API route functions 5; dashboard named helpers/components 3; test functions 5 plus fixture `fake_mt5_bridge`; updater functions 12. These counts exclude anonymous callbacks and imported library methods.
+
+This is an appendix for Build 1.0.0. The existing full inventory remains authoritative for earlier builds. Generated Python/TypeScript caches and runtime data are excluded from the source overlay.

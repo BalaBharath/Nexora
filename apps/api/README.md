@@ -5,3 +5,7 @@ Run from the project root with `python -m uvicorn apps.api.app.main:app --reload
 Build 0.8.0 adds append-only point-in-time fact/bar archives and chronological replay through the shared research orchestrator. The API exposes strict public-information, Nexora-observed and source-timestamp reconstruction policies. It does not retroactively assign availability to legacy bars/events, connect to a live provider or place broker orders.
 
 Build 0.9.0 exposes GDELT recent-news sync, FRED/ALFRED vintage-aware macro imports, timestamped economic-calendar CSV ingestion and a context-only news/macro replay agent. Provider requests occur only after explicit API/UI actions.
+
+NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
+
+Build 1.0.0 adds optional read-only MT5 quote snapshot endpoints under `/api/live-market`. The MetaTrader5 Python wheel is an optional Windows-only dependency in `requirements-mt5.txt`; it is not required for offline tests.

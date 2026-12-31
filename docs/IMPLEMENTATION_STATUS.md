@@ -1,4 +1,4 @@
-# Nexora implementation status — Build 0.9.0
+# Nexora implementation status — Build 1.0.0
 
 ## Implemented foundations
 
@@ -27,7 +27,7 @@
 - The currently executed strategies remain EMA trend and RSI reversion baselines; no advanced ML/RL training or automatic promotion is included.
 - Replay is capped at 1,000 evaluation points, 2,000 bars per symbol, and 500 facts per snapshot.
 - Dukascopy data rights, AWS Requester Pays billing and source-use permission require separate user review. No network download is initiated by this release.
-- Live MT5 feed, external news/economic calendar connectors, live paper feed and real execution remain unimplemented.
+- Build 1.0.0 adds an optional, disabled-by-default MT5 read-only latest-quote snapshot adapter. It is not a continuous tick feed, does not build live bars or change strategy inputs, and is not a global consolidated Forex quote. Live paper execution and real execution remain unimplemented/disabled.
 
 ## Verification boundary
 
@@ -137,3 +137,103 @@ Build 1.0.0: selected live market-data provider / MT5 terminal adapter and feed-
 ## Build 0.9.0 Fix 1
 
 The shared orchestrator regression is repaired. Normal scans use current observed facts; historical replay uses only facts in its immutable snapshot. Regression tests cover both behaviours.
+
+NEXORA_BUILD_1_0_0_MT5_READ_ONLY_QUOTE_BRIDGE
+
+## Build 1.0.0 — read-only MT5 quote bridge
+
+NEXORA BUILD 1.0.0 — READ-ONLY MT5 LIVE QUOTE BRIDGE
+==================================================
+
+Release scope
+-------------
+Build 1.0.0 adds an optional, disabled-by-default MetaTrader 5 (MT5)
+terminal adapter for read-only bid/ask quote snapshots for the seven active
+Forex pairs:
+EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
+
+The adapter uses the official MetaTrader5 Python package through the local
+MT5 terminal. It initializes the terminal without passing account number,
+password or server credentials, reads terminal metadata, selects symbols in
+Market Watch and requests each symbol's latest tick. It never requests
+account_info and contains no order_send, positions, order management or
+trade-execution code.
+
+What is implemented
+-------------------
+- Optional MT5 provider module with lazy import; offline CI does not need the
+  MetaTrader5 package.
+- Provider-specific symbol mapping to accommodate broker suffixes/prefixes.
+- Explicit configuration and data-terms gates; both default to disabled.
+- Read-only connect, snapshot, disconnect, status and snapshot-history APIs.
+- Bid/ask validation, crossed-quote checks, non-finite numeric rejection,
+  timestamp age and stale-quote classification.
+- Append-only SQLite quote-snapshot records with source symbol, provider,
+  broker label, event timestamp, Nexora observation timestamp and payload.
+- Data Hub panel to connect, capture one snapshot and inspect the seven pairs.
+- Tests using fake MT5/provider objects; tests do not connect to a broker.
+
+What is not implemented
+-----------------------
+- No continuous streaming or background poller. A snapshot is an explicit
+  user action and may miss price updates between snapshots.
+- No full tick tape, raw tick archive, live OHLC bar builder or feed-to-PIT
+  conversion in this build.
+- The live snapshot table is not yet consumed by strategies/orchestrator.
+- No broker credentials, API keys or account numbers are stored by Nexora.
+- No real order route; LIVE_TRADING_ENABLED remains hard-coded false.
+- MT5 data is the connected broker's own quote stream, not a consolidated
+  global spot-Forex price or universal order book.
+- Market-depth availability and meaning remain broker/symbol dependent.
+
+Local setup
+-----------
+1. Review the connected broker/platform's data-use, storage and redistribution
+   terms. Only enable this adapter after confirming that the intended local
+   research use is permitted.
+2. Install and open MetaTrader 5 on the Windows machine. Sign in manually.
+   Use a demo account for the first connection test. Do not put a password or
+   account number in Nexora's .env or dashboard.
+3. From D:\Project - S, install the optional Windows package:
+   .\.venv\Scripts\python.exe -m pip install -r requirements-mt5.txt
+   The pinned 5.0.6231 release publishes a CPython 3.13 Windows x86-64 wheel,
+   matching the Python 3.13 environment currently used in this project.
+4. Add the following to the existing local .env (never commit .env):
+   NEXORA_MT5_LIVE_DATA_ENABLED=true
+   NEXORA_MT5_DATA_TERMS_CONFIRMED=true
+5. If needed, set NEXORA_MT5_TERMINAL_PATH to the full path of terminal64.exe.
+   The default adapter finds the installed terminal automatically.
+6. For broker suffixes, edit the symbol map values in .env, for example:
+   NEXORA_MT5_SYMBOL_EURUSD=EURUSD.a
+   Leave the other mappings at the broker's exact Market Watch symbol names.
+7. Restart the backend and open Data Hub. Connect MT5, then capture one quote
+   snapshot. Check that timestamps are recent and quality is VALID for the
+   supported symbols. A terminal connection alone does not prove all seven
+   symbols are available.
+
+Configuration reference
+-----------------------
+NEXORA_MT5_LIVE_DATA_ENABLED=false       # default; explicit opt-in required
+NEXORA_MT5_DATA_TERMS_CONFIRMED=false   # default; explicit terms acknowledgement
+NEXORA_MT5_TERMINAL_PATH=                # optional terminal64.exe path
+NEXORA_MT5_MAX_QUOTE_AGE_SECONDS=60      # older quotes are labelled STALE
+NEXORA_MT5_SYMBOL_EURUSD=EURUSD           # repeat for all seven active pairs
+
+API
+---
+GET  /api/live-market/status
+POST /api/live-market/connect
+POST /api/live-market/snapshot
+POST /api/live-market/disconnect
+GET  /api/live-market/snapshots?symbol=EURUSD&limit=100
+
+Validation boundary
+-------------------
+The automated tests use fixtures/fakes only. They validate the adapter
+contract and local storage; they do not prove that a broker terminal is
+installed, connected, licensed for use, or delivering real-time prices.
+The user's Windows machine must complete the optional package installation
+and manual terminal connection test.
+
+No existing .data database, historical tick archive, PIT archive, news/macro
+facts, paper ledger or .env file is included in or overwritten by the overlay.
