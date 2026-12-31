@@ -1,0 +1,37 @@
+NEXORA BUILD 0.8.0 OVERLAY FILE MANIFEST
+Source baseline: BalaBharath/Nexora main @ edd60f808b2c60f3f8bdb0b1d66d995657cdb7b5
+Release: Build 0.8.0 — Point-in-Time Intelligence & Historical Multi-Agent Replay
+
+NEW FILES
+apps/api/app/api/point_in_time.py
+apps/api/app/domain/point_in_time_schemas.py
+apps/api/app/services/point_in_time.py
+apps/api/app/services/historical_replay.py
+apps/dashboard/src/PointInTimeReplayPanel.tsx
+tests/test_point_in_time_replay.py
+docs/BUILD_0.8.0_HANDOFF.txt
+docs/BUILD_0.8.0_INVENTORY_APPENDIX.md
+scripts/apply-build-0.8.0.py
+
+REPLACED FILES
+README.md
+apps/api/README.md
+apps/api/app/core/database.py
+apps/api/app/main.py
+apps/api/app/services/agent_runtime.py
+apps/api/app/services/orchestrator.py
+apps/dashboard/src/DataHub.tsx
+
+docs/ARCHITECTURE.md
+docs/IMPLEMENTATION_STATUS.md
+
+PATCHED BY THE LOCAL APPLY SCRIPT
+apps/api/app/api/routes.py (health/checkpoint release metadata)
+pyproject.toml (package version)
+Everything about project/Everythign about Project.txt (master handoff)
+docs/FILE_AND_FUNCTION_INVENTORY.md (inventory appendix)
+
+EXCLUDED
+.data, .env, .venv, node_modules, local database, raw BI5 tick archive, normalized/derived Parquet, caches, build outputs, AWS credentials and any broker credentials.
+
+No provider/network download or real trading operation is triggered by this overlay.

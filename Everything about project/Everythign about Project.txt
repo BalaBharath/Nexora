@@ -1,9 +1,9 @@
 MASTER PROJECT HANDOFF RECORD
 PROJECT: NEXORA — FOREX QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 0.7.0
+Version: 0.8.0
 Created: 30 December 2026
-Status: Build 0.7.0 adds UTC tick-derived bid/ask/mid/spread bars, quote-side historical research backtesting, archive-normalizer repair and automated GitHub CI. Live broker feeds and real execution remain disabled.
+Status: Build 0.8.0 adds append-only point-in-time facts/bars, explicit availability policies, and chronological historical replay through the shared multi-agent orchestrator. Live feeds and real execution remain disabled.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -1610,3 +1610,59 @@ NEXT MILESTONE
 Build 0.8.0: broker-neutral MT5 terminal integration for live bid/ask ticks,
 source identity, feed health and supported broker-specific market-book data.
 Broker selection and demo-terminal validation will be needed at that stage.
+
+
+BUILD 0.8.0 — POINT-IN-TIME INTELLIGENCE & HISTORICAL MULTI-AGENT REPLAY
+
+Baseline: BalaBharath/Nexora main at edd60f808b2c60f3f8bdb0b1d66d995657cdb7b5 (Build 0.7.0).
+Scope: Private single-user Forex research, seven major pairs only. No live broker feed or real execution.
+
+IMPLEMENTED
+- Additive temporal archive tables for facts, provider-scoped bars, replay sessions, replay snapshots and replay steps.
+- Explicit event_time, published_at, public_available_at, source_available_at, observed_at and ingested_at semantics.
+- Append-only facts/bars, sequential revisions, superseded references and payload SHA-256 hashes.
+- PUBLIC_INFORMATION_REPLAY, NEXORA_OBSERVED_REPLAY and SOURCE_TIMESTAMP_RECONSTRUCTION policies.
+- A completed candle is invisible until bar_close_time and the selected availability timestamp are both <= simulated time.
+- Unknown availability is excluded. Legacy events and bars remain untouched and are not retroactively guessed into point-in-time history.
+- Provider isolation: multi-source windows require an explicit source name.
+- Chronological replay calls the shared run_scan orchestrator with the same per-step immutable bars and snapshot identifiers. Agent runtime, feature, strategy, risk, candidate competition and decision traces receive the simulated logical clock.
+- Actual observation/ingestion events are not stamped with simulated historical times.
+- Replay decisions and source IDs/hash are persisted. No orders/fills are simulated in this milestone.
+- Data Hub supports point-in-time OHLC CSV import, local Build 0.7 tick-derived mid-bar copy and replay controls. Local tick copy makes no network request; it stores tick count separately from volume and explicitly reconstructs availability as bar close plus a configurable delay (1 second default).
+
+CSV CONTRACT
+Required: timestamp,bar_close_time,open,high,low,close.
+Optional: source_available_at,public_available_at,volume,revision.
+All timestamps must be timezone-aware ISO-8601. Availability may not precede completed bar close. `observed_at` is assigned by Nexora at import time.
+
+POLICY SAFETY
+PUBLIC_INFORMATION_REPLAY uses only explicit public_available_at.
+NEXORA_OBSERVED_REPLAY uses server-assigned observed_at; backfilled files imported now are not visible before import.
+SOURCE_TIMESTAMP_RECONSTRUCTION uses explicit source_available_at and is clearly a reconstruction assumption, not proof of Nexora observation.
+No timestamp is inferred from event_time or candle-open time.
+
+LIMITS
+PIT CSV upload <=20 MB; replay <=1,000 evaluation points; per-symbol as-of bar window <=2,000; facts per snapshot <=500. Use multiple bounded sessions for long windows.
+
+WINDOWS APPLY
+From D:\Project - S:
+Set-ExecutionPolicy -Scope Process Bypass
+.\.venv\Scripts\python.exe scripts\apply-build-0.8.0.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest
+cd apps\dashboard
+npm install
+npm run build
+cd ..\..
+
+The overlay excludes `.data`, `.env`, `.venv`, `node_modules`, caches and user-specific runtime files. Schema creation is additive. Existing tick archives, events, bars, paper state and credentials are not deleted. Dukascopy S3 remains disabled by default. No broker/account/API secrets are required to apply Build 0.8.0.
+
+VERIFICATION PERFORMED DURING PACKAGE PREPARATION
+- Python bytecode compilation passed for all Python files in the overlay.
+- Eight focused point-in-time/replay tests passed in an isolated test harness.
+- The local apply script passed a simulated project-root integration check and a second-run idempotency check.
+- TypeScript transpile syntax check passed for PointInTimeReplayPanel.tsx.
+- The complete original repository test suite and full Vite production build were not run in this environment; run the Windows commands above after extraction.
+
+NEXT
+Build 0.9.0: historical news/macro sources, source-quality and relevance agents, revision-aware event ingestion. Keep MT5/live feed integration after temporal correctness and data-provider selection. Build 0.8.0 uses existing baseline strategies only and makes no profitability claim.

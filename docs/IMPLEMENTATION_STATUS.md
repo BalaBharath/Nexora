@@ -1,32 +1,34 @@
-# Nexora implementation status — Build 0.7.0
+# Nexora implementation status — Build 0.8.0
 
 ## Implemented foundations
 
 - Seven-pair Forex registry and provider-neutral historical tick protocol.
-- Dukascopy S3 daily BI5 adapter, disabled by default and gated by local settings plus explicit command-line acknowledgements.
-- Raw BI5 retention, checksums, per-day SQLite manifests, bounded streaming normalization and compressed Parquet storage.
-- Normalizer v2 with UTC millisecond event times, monotonic ordering watermark, consecutive duplicate flagging, pair-specific price divisors and retained invalid-record states.
-- Archive freshness validation using raw checksum, Parquet checksum and normalizer version.
-- Local re-normalization from retained BI5 files, with no provider network request.
-- UTC bid/ask/mid/spread OHLC bars for 1m, 5m, 15m, 1h, 4h and 1d; derived day-level Parquet and SQLite provenance manifests.
-- Read-only tick-bar coverage and bar preview endpoints.
-- Quote-side historical research using prior completed mid-price bars and next-bar quote-side simulated fills. Slippage is adverse; additional commission is separately configurable.
-- Existing OHLC archive, OHLC backtester, historical paper and Forex Data Hub retained.
-- GitHub Actions workflow for backend pytest and dashboard production build on main pushes and pull requests.
+- Dukascopy S3 daily BI5 adapter remains disabled by default and is gated by local settings/data-rights acknowledgement.
+- Raw BI5 retention, checksum manifests, bounded normalisation and compressed Parquet.
+- UTC tick-derived bid/ask/mid/spread bars for 1m, 5m, 15m, 1h, 4h and 1d.
+- Quote-side tick-derived-bar research path from Build 0.7.0.
+- Additive point-in-time facts and bars separate from legacy event/bar tables.
+- Event time, publication time, public availability, explicit source availability, server-observed time and ingestion time are recorded separately.
+- Append-only revisions with superseded-record references and content hashes.
+- Three strict replay policies: public-information, Nexora-observed and source-timestamp reconstruction.
+- Completed-bar and as-of availability filtering.
+- Chronological historical replay calls the shared orchestrator and persists snapshot IDs/hashes, agent traces, replay steps and decisions.
+- Provider source selection prevents unintentional OTC quote-stream blending.
+- Data Hub point-in-time CSV import, local Build 0.7 tick-derived bar copy and replay controls.
+- GitHub Actions backend tests and dashboard build remain enabled.
 
 ## Explicit limitations
 
-- Dukascopy S3 is not activated by this release. Data rights, AWS Requester Pays billing and credentials require user review/configuration. No download occurs automatically.
-- S3 pair/date availability and remote object integrity must be verified through a separately authorized small-range test.
-- Historical tick volumes are provider quote-volume fields, not global traded volume or Level-2 depth.
-- Tick-derived bars use UTC buckets; daily bars are UTC calendar days, not broker rollover/New York-close Forex sessions.
-- The research simulator uses tick-derived bars, not every raw tick for fill matching. No order book, partial fills, queue priority, latency, market impact, rejected orders or broker execution is modelled.
-- Backtests support EMA trend and RSI reversion baselines only. They do not represent advanced ML/RL models.
-- Backtests allow at most 365 calendar days and 10,000 bars per run; aggregation jobs allow at most 31 calendar days per invocation.
-- Contract multipliers, lot steps, margin, conversion, financing/swap, taxes and broker-specific rules remain unmodelled.
-- No MT5 live feed, depth capture, provider failover, FRED, GDELT, economic calendar, autonomous model training, live-paper feed or real execution is implemented.
-- `LIVE_TRADING_ENABLED` remains hard-disabled.
+- Existing legacy CSV bars and manually entered events are not backfilled with guessed availability metadata, so they are excluded from strict PIT replay until explicitly re-imported into the PIT archive with suitable timestamps.
+- `SOURCE_TIMESTAMP_RECONSTRUCTION` is an assumption using supplied source timestamps; for local tick archive copy it means UTC bar close plus a configured delay, not recorded arrival latency or proof Nexora observed the feed then.
+- `NEXORA_OBSERVED_REPLAY` uses server-assigned observation time; historical files imported now become visible only from the actual import time.
+- The replay stores facts in its common temporal snapshot, but no news/macro interpretation agent or external news/calendar feed is implemented yet.
+- Replay creates decisions/candidates, not executions. No simulated fills, partial fills, market impact, latency or broker reconciliation are modelled here.
+- The currently executed strategies remain EMA trend and RSI reversion baselines; no advanced ML/RL training or automatic promotion is included.
+- Replay is capped at 1,000 evaluation points, 2,000 bars per symbol, and 500 facts per snapshot.
+- Dukascopy data rights, AWS Requester Pays billing and source-use permission require separate user review. No network download is initiated by this release.
+- Live MT5 feed, external news/economic calendar connectors, live paper feed and real execution remain unimplemented.
 
 ## Verification boundary
 
-The package includes offline tests, and the workflow is configured to execute them after a push or pull request. The current GitHub `main` commit had no Actions runs/status checks at the time Build 0.7.0 was prepared. The complete existing test suite and Vite build must run in GitHub Actions or on the user's machine after this overlay is applied. No network-provider, broker, performance or profitability validation is implied by offline tests.
+Build 0.8.0 adds offline tests for append-only fact revisions, strict availability, candle-close gating, invalid CSV batch rejection and chronological shared-orchestrator replay. GitHub Actions runs backend tests and the Vite build on push/pull request. Offline tests do not validate any live provider, broker, profitability or source licensing claim.
