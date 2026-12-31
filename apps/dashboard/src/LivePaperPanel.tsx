@@ -58,6 +58,11 @@ export default function LivePaperPanel() {
   const [symbol, setSymbol] = useState('EURUSD')
   const [side, setSide] = useState<'LONG' | 'SHORT'>('LONG')
   const [quantity, setQuantity] = useState('')
+  const [accountEquity, setAccountEquity] = useState('')
+  const [riskPercent, setRiskPercent] = useState('1')
+  const [stopLossPrice, setStopLossPrice] = useState('')
+  const [sizeResult, setSizeResult] = useState<any>(null)
+  const [sizingBusy, setSizingBusy] = useState(false)
   const [slippage, setSlippage] = useState('')
   const [commission, setCommission] = useState('')
   const [entryKey, setEntryKey] = useState(() => `entry-${crypto.randomUUID()}`)
@@ -82,6 +87,25 @@ export default function LivePaperPanel() {
     const timer = window.setInterval(() => void refresh(), 3000)
     return () => window.clearInterval(timer)
   }, [symbol])
+
+  const calculateSize = async () => {
+    setSizingBusy(true); setError(''); setMessage('')
+    try {
+      const result = await post('/risk/size', {
+        symbol, side, account_equity_usd: Number(accountEquity),
+        risk_percent: Number(riskPercent), stop_loss_price: Number(stopLossPrice),
+      }) as any
+      setSizeResult(result)
+      if (result.position_preflight_approved) {
+        setQuantity(String(result.quantity_units))
+        setMessage(`Sizing proposal ready: ${Number(result.quantity_units).toLocaleString()} base units. No order was placed.`)
+      } else {
+        setQuantity('')
+        setError((result.position_preflight_reasons ?? ['Portfolio preflight rejected this proposal.']).join(' '))
+      }
+    } catch (err) { setSizeResult(null); setError((err as Error).message) }
+    finally { setSizingBusy(false) }
+  }
 
   const openPosition = async () => {
     setBusy(true); setError(''); setMessage('')
@@ -141,9 +165,23 @@ export default function LivePaperPanel() {
         {symbol} · Bid {price(readiness.quote.bid)} · Ask {price(readiness.quote.ask)} · Spread {price(readiness.quote.spread)} ·
         Quote time {utc(readiness.quote.event_time)} · {readiness.quote.quality_status} · maximum age {readiness.maximum_quote_age_seconds}s
       </p>}
+      <div className="panel-head" style={{ marginTop: 18 }}>
+        <div><div className="eyebrow">BUILD 2.5.0 / LIVE-QUOTE RISK SIZING</div><h2>Position size calculator</h2></div>
+      </div>
       <div className="data-controls">
-        <label>Forex pair<select value={symbol} onChange={e => setSymbol(e.target.value)}>{['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD'].map(x => <option key={x}>{x}</option>)}</select></label>
-        <label>Direction<select value={side} onChange={e => setSide(e.target.value as 'LONG' | 'SHORT')}><option value="LONG">LONG / Buy</option><option value="SHORT">SHORT / Sell</option></select></label>
+        <label>Account equity (USD)<input type="number" min="1" step="any" placeholder="Enter your paper equity" value={accountEquity} onChange={e => { setAccountEquity(e.target.value); setSizeResult(null); setQuantity('') }} /></label>
+        <label>Risk per trade (%)<input type="number" min="0.01" max="2" step="0.01" value={riskPercent} onChange={e => { setRiskPercent(e.target.value); setSizeResult(null); setQuantity('') }} /></label>
+        <label>Stop-loss price (sizing only)<input type="number" min="0" step="any" placeholder="Enter price level" value={stopLossPrice} onChange={e => { setStopLossPrice(e.target.value); setSizeResult(null); setQuantity('') }} /></label>
+        <button className="primary" onClick={() => void calculateSize()} disabled={sizingBusy || !canOpen || !accountEquity || Number(accountEquity) <= 0 || !stopLossPrice || Number(stopLossPrice) <= 0 || !riskPercent || Number(riskPercent) < 0.01 || Number(riskPercent) > 2}>{sizingBusy ? 'Calculating…' : 'Calculate position size'}</button>
+      </div>
+      {sizeResult && <div className={`data-message ${sizeResult.position_preflight_approved ? 'data-success' : 'data-error'}`}>
+        <b>{Number(sizeResult.quantity_units).toLocaleString()} base units</b> · Estimated stop risk ${Number(sizeResult.estimated_stop_loss_usd).toFixed(2)} USD · {Number(sizeResult.stop_distance_pips).toFixed(1)} pips · Quote age {Number(sizeResult.quote_source.age_seconds).toFixed(1)}s.
+        <div className="data-footnote">Quote conversion: {Number(sizeResult.quote_to_usd_rate).toFixed(8)} USD per {sizeResult.quote_currency}. {sizeResult.position_preflight_approved ? 'Concentration preflight passed; quantity copied into the paper form.' : 'Concentration preflight rejected; quantity was not copied.'}</div>
+      </div>}
+      <p className="data-footnote">The stop price is only a sizing input. It is not attached to the paper position or monitored as an automatic stop. This calculator excludes slippage, commission, gaps and financing.</p>
+      <div className="data-controls">
+        <label>Forex pair<select value={symbol} onChange={e => { setSymbol(e.target.value); setSizeResult(null); setQuantity('') }}>{['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD'].map(x => <option key={x}>{x}</option>)}</select></label>
+        <label>Direction<select value={side} onChange={e => { setSide(e.target.value as 'LONG' | 'SHORT'); setSizeResult(null); setQuantity('') }}><option value="LONG">LONG / Buy</option><option value="SHORT">SHORT / Sell</option></select></label>
         <label>Quantity (base units)<input type="number" min="1" step="1" placeholder="Required" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>
         <label>Slippage (bps per side)<input type="number" min="0" step="0.1" placeholder="Required; 0 allowed" value={slippage} onChange={e => setSlippage(e.target.value)} /></label>
         <label>Commission (bps per side)<input type="number" min="0" step="0.1" placeholder="Required; 0 allowed" value={commission} onChange={e => setCommission(e.target.value)} /></label>

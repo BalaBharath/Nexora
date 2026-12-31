@@ -349,3 +349,11 @@ Not implemented: automatic provider downloads from the dashboard; article full-t
 
 Implemented: live-paper open-position concentration snapshot; preflight endpoint; atomic guard limiting concurrent live-paper positions to five and open positions per pair to one; dashboard portfolio-risk panel. Not implemented: currency-normalized exposure aggregation, stop-distance risk sizing, account-currency P&L conversion, leverage/margin, daily-loss or drawdown circuit breakers, historical-paper portfolio governor, autonomous strategy execution, or real execution.
 NEXORA_BUILDS_2_3_TO_2_4
+
+## Build 2.5.0 — live-paper position sizing
+
+Implemented: active-source/fresh-quote position sizing for seven Forex majors; manually supplied USD account equity; 0.01–2.0% risk-per-trade input ceiling; USDJPY/USDCAD/USDCHF conversion for JPY/CAD/CHF quote currencies; pip-distance and estimated USD stop-loss reporting; existing concentration preflight; Live Paper UI quantity handoff.
+
+Not implemented: stop-loss/take-profit persistence or monitoring, automatic exits, daily-loss or drawdown circuit breakers, combined currency exposure, margin/leverage, financing, broker lot-size rules, broker account-equity reads, historical-paper risk sizing, autonomous strategy execution or real broker execution.
+
+NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING

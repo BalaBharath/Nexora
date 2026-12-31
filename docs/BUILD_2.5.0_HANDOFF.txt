@@ -1,0 +1,44 @@
+NEXORA BUILD 2.5.0 — LIVE-QUOTE PAPER POSITION SIZING
+====================================================
+
+BASE REVISION
+-------------
+BalaBharath/Nexora main:
+021013743224fee9c087c541663aadb458e4930f
+
+DELIVERED
+---------
+- Adds a live-quote position-size calculator for the seven configured Forex majors.
+- Accepts manually entered USD account equity, risk percentage and stop-loss price.
+- Uses the active MT5 broker's fresh recorded bid/ask quote for the proposed entry reference.
+- Converts JPY, CAD and CHF quote-currency risk into USD using the matching fresh USD cross quote from the same provider/broker source. USD quote currency uses an identity conversion.
+- Uses a hard maximum of 2.0% risk budget per sizing request.
+- Reports whole base-currency units, estimated USD stop loss, pip distance, quote age, conversion source and existing portfolio concentration preflight.
+- Adds the calculator to Live Paper and fills the quantity input only when the existing concentration preflight approves.
+
+API
+---
+POST /api/risk/size
+
+Request fields:
+- symbol: one of the seven supported Forex pairs
+- side: LONG or SHORT
+- account_equity_usd: manually entered positive USD equity
+- risk_percent: 0.01 through 2.0
+- stop_loss_price: positive stop reference price
+
+IMPORTANT LIMITATIONS
+---------------------
+- This is a sizing proposal, not an order. It never submits a broker order.
+- The stop price is used for sizing only. It is not stored on a position, monitored, or auto-executed by this build.
+- Account equity is manually supplied; Nexora does not read MT5 account balance/equity.
+- Quote conversion is based on the active broker's latest fresh USDJPY, USDCAD or USDCHF quote as appropriate. It is not a consolidated FX rate.
+- Estimated stop loss excludes slippage, commission, gaps, financing and execution effects.
+- Quantity is expressed as whole base-currency units, not broker lots or contract sizes. Broker minimums/steps are not validated.
+- The existing five-position/one-per-pair concentration guard remains the only enforced portfolio-entry policy. Daily loss, drawdown, currency exposure aggregation, margin/leverage and protective-order execution are not implemented.
+- Historical-paper is unaffected. Real broker execution remains hard-disabled.
+
+APPLY
+-----
+Use the exact-base and branch-guarded script in README-BUILD-2.5.0-APPLY.txt.
+The overlay makes additive source/documentation changes only and never changes .env, .data, SQLite databases, .venv, node_modules or existing archives.

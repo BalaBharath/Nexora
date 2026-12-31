@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 2.2.0 — Historical Data Operations and Research Validation
+**Release:** Build 2.5.0 — Live-Paper Risk-Based Position Sizing
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -251,3 +251,9 @@ This combined release adds local historical archive accounting and dry-run acqui
 
 Adds a read-only view of open live-paper positions, a paper-entry preflight endpoint, and an atomic concentration guard in the existing live-paper entry transaction. The initial policy permits at most five concurrent live-paper positions and one open position per Forex pair. It is deliberately not represented as a complete account-risk, margin or currency-conversion model. See `README-BUILDS-2.3-2.4-APPLY.txt`.
 NEXORA_BUILDS_2_3_TO_2_4
+
+## Build 2.5.0 — Live-quote paper position sizing
+
+Adds `POST /api/risk/size` and a Live Paper calculator. The calculator uses the active MT5 broker's fresh quote, manually entered USD paper equity, a stop-price reference and a risk percentage capped at 2%. JPY/CAD/CHF quote-currency risk is converted with the same broker's fresh USD cross quote. It returns whole base-currency units and checks the existing portfolio concentration policy before copying the quantity into the paper form. It never submits an order. The stop price is not attached to a position or monitored. See `docs/BUILD_2.5.0_HANDOFF.txt`.
+
+NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING

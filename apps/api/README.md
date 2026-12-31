@@ -42,3 +42,11 @@ The walk-forward runner does not fit or optimize parameters. Real execution rema
 
 The actual live-paper entry route enforces the concentration policy in its SQLite transaction. Rejected entries create no order or fill. Historical-paper and real broker execution are not affected.
 NEXORA_BUILDS_2_3_TO_2_4
+
+## Build 2.5.0 position sizing
+
+- `POST /api/risk/size`: calculates a proposed live-paper base-unit quantity from manually entered USD equity, risk percentage, stop reference and fresh active-broker quotes.
+- Uses USD identity conversion for USD-quoted pairs and the active broker's fresh USDJPY/USDCAD/USDCHF mid quote for JPY/CAD/CHF quote currencies.
+- No order is placed. The stop reference is not persisted or monitored. Existing paper-entry limits are rechecked by the order route.
+
+NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING

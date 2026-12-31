@@ -36,3 +36,16 @@ New paper entry/exit fills require the active MT5 adapter and the same provider/
 - It does not compare unlike currency notionals, calculate account-currency exposure, size by stop distance, calculate margin/leverage, impose daily-loss/drawdown limits, or govern historical-paper runs.
 - No autonomous strategy order submission or broker order route is added. Real execution remains hard-disabled.
 NEXORA_BUILDS_2_3_TO_2_4
+
+## Build 2.5.0 — position-size calculator boundary
+
+- The calculator is proposal-only. It does not create an order, position or fill.
+- Account equity is manually entered in USD; Nexora does not query MT5 account information.
+- Risk percentage is hard-capped at 2.0% per calculation. This is a software guardrail, not a recommended risk level.
+- Currency conversion uses fresh USD cross quotes from the currently connected MT5 provider/broker; stale, invalid, missing or disconnected quotes fail closed.
+- The stop price is only an input to the size calculation. It is not attached to the position, monitored, or auto-executed.
+- Estimated stop loss excludes slippage, commission, gaps, financing and execution uncertainty. Whole base units are not broker lots; contract size and minimum/step rules are not checked.
+- The existing concentration guard is rechecked by actual paper entry. A successful size calculation is not an execution approval.
+- Daily loss, drawdown, multi-currency exposure, margin/leverage, historical-paper risk, automatic paper exits and real execution remain unimplemented. `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING

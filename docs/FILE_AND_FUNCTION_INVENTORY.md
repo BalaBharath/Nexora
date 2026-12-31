@@ -934,3 +934,14 @@ Tests added: `tests/test_data_operations.py`, `tests/test_research_validation.py
 - `apps/api/app/services/live_paper.py`: new entries invoke the governor within the existing order transaction before quote-side simulated fill creation.
 - `apps/api/app/main.py` and `apps/dashboard/src/DataHub.tsx`: register the new router and panel.
 NEXORA_BUILDS_2_3_TO_2_4
+
+## Build 2.5.0 inventory appendix
+
+- `apps/api/app/services/paper_risk_sizing.py`: `calculate_size_from_prices` (pure stop-distance sizing); `_active_source`; `_fresh_quote`; `calculate_live_paper_size` (fresh source quote, USD conversion and concentration preflight).
+- `apps/api/app/api/portfolio_risk.py`: `PaperPositionSizeRequest`, `paper_position_size`; adds `POST /api/risk/size`.
+- `apps/dashboard/src/LivePaperPanel.tsx`: USD-equity/risk/stop-reference inputs, live-quote size request, preflight status and approved quantity handoff to the existing paper form.
+- `tests/test_paper_risk_sizing.py`: USD and JPY conversion math, stop-side validation, risk ceiling and non-finite input tests.
+- `tests/test_paper_risk_sizing_api.py`: endpoint contract and request validation tests.
+- `apps/api/app/main.py`, `pyproject.toml`, root/API README, implementation/safety docs and the master project TXT: release metadata and scope documentation.
+
+NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
