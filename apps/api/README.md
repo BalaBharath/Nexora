@@ -96,3 +96,11 @@ The Trading Cockpit is a frontend-only composition over existing read endpoints:
 No new API route is added. The dashboard does not send paper orders, close positions, access MT5 account information or create real broker orders.
 
 NEXORA_BUILD_3_5_0_TRADING_COCKPIT
+
+## Build 3.6.0 dashboard reads
+
+The seven-pair monitor reuses `GET /api/live-market/status`, `GET /api/live-market/intelligence/snapshot?timeframe=1m`, source-scoped `GET /api/live-market/bars`, `GET /api/live-market/paper/state` and `GET /api/risk/protection`. Historical and locked reference views reuse `GET /api/market/bars`. Bar building remains an explicit user action through the existing `POST /api/live-market/bars/build` route for 1m, 5m, 15m and 1h.
+
+No backend route, database migration or package is added in this release. The dashboard's polling is bounded to the selected local workstation and uses the existing local API. It does not place or modify orders.
+
+NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION

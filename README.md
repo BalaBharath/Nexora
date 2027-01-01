@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 3.5.0 — Unified Trading Cockpit Foundation
+**Release:** Build 3.6.0 — Seven-Pair Opportunity Monitor and Multi-Timeframe Workstation
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -290,3 +290,13 @@ Live-Paper candles and ledger rows are filtered to the currently connected MT5 p
 This is the cockpit foundation, not a complete execution terminal: the chart does not yet render historical trade-by-trade fills, persistent protective-level overlays, an equity curve, or editable order tickets. Existing Live Paper controls remain in their existing workspace. `LIVE_TRADING_ENABLED` remains hard-disabled.
 
 NEXORA_BUILD_3_5_0_TRADING_COCKPIT
+
+## Build 3.6.0 — seven-pair opportunity monitor and multi-timeframe workstation
+
+Adds a seven-pair 1m monitor and a click-through selected-pair workstation. Candidate cards use the existing deterministic live-research `signal_strength`, displayed as rule strength rather than win probability. The current leader is kept unless it disappears or another candidate leads by at least eight strength points. The detailed workspace contains analysis/reasoning on the left, five timeframe panes in the center, and broker quote / paper order / fill context on the right.
+
+The 1m, 5m, 15m and 1h charts reuse existing APIs. The 30m chart is derived from exactly six consecutive complete 5m candles; missing intervals are not filled. Existing open paper position entry levels, saved protection levels and recorded paper fill markers are drawn when they fall within the visible chart range. Live-Paper records are filtered to the active provider and broker. Historical and Live-Real views use only local archive candles, with Live-Real still locked.
+
+This is a read-only monitor/workstation. It does not run autonomous agents, approve trades, submit or close paper orders, connect a real account, persist disappearing opportunity alerts, provide global Forex market depth, or create historical per-trade replay/equity curves. `LIVE_TRADING_ENABLED` remains false.
+
+NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION

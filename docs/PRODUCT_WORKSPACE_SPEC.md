@@ -1,0 +1,89 @@
+# Nexora product workspace specification
+
+Status: agreed product direction; current implementation scope is identified separately.
+
+## Product goal
+
+Nexora is intended to become one integrated Forex monitoring, research and paper-trading workstation for seven configured major pairs: EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD. It should not become a collection of disconnected dashboards. The same core workspace is used in Live-Paper and Historical-Paper; Live-Real remains visibly locked until a separate legal, broker, security, reconciliation and risk review is completed.
+
+## Screen 1 — seven-pair opportunity monitor
+
+Show all seven pairs together. Each pair card should display a completed 1-minute candle view, last available price, bid/ask and spread when a current broker quote is available, data freshness/quality, market regime and the strongest current research candidate. The top-ranked candidate should be brought to the first position and given a clear focus treatment; the other six pairs remain visible.
+
+Ranking must use transparent, inspectable rule inputs. A displayed 0–100 value is a scaled rule-strength score unless/until it has been statistically calibrated. It must never be labelled as a win probability or expected return merely because it is displayed as a percentage. Avoid noisy reordering: preserve the current leader unless it ceases to qualify or a challenger exceeds it by a documented margin. A user's opened pair should remain selected while the overview continues updating.
+
+A candidate is not an approved trade. Candidate detection, ranking, portfolio risk approval and order submission are separate stages. A strong candidate may still be rejected for stale data, spread, market conditions, exposure, concurrency limits, daily-loss limits or other risk controls.
+
+Opportunity events that may disappear when a new candle arrives should eventually be persisted with the source, timestamp, pair, timeframe, feature snapshot, strategy version, score, reasons and expiry/invalidation conditions. Build 3.6.0 only displays the current read-only snapshot; it does not persist a durable alert history or send notifications.
+
+## Screen 2 — selected-pair workstation
+
+Clicking a pair opens one detailed workspace with three zones:
+
+### Left — analysis and reasoning
+
+Show the real data-validation state, source identity, quote/bar age, regime classification, timeframe context, strategy candidate(s), their reasons, disagreement/no-trade reasons, and portfolio/risk context. Each analysis item should be inspectable. Do not present static labels as autonomous agents that have actually executed. The current implementation distinguishes real outputs from future agent services.
+
+### Center — five timeframe charts
+
+Show the selected pair in 1m, 5m, 15m, 30m and 1h candlestick panes. Include clearly identified indicator overlays, entry/exit markers, open-position entry levels, and stop-loss/take-profit levels where the existing paper-protection record exists. A chart annotation must be traceable to its source ledger event. Missing bars must remain missing; never fabricate candles or interpolate a false continuous price path.
+
+The 30m display may be derived from six consecutive complete 5m bars. If any constituent interval is absent, do not emit that 30m bar. The displayed timestamps must remain timezone-aware/UTC-grounded. Crosshair/time-window synchronization is a later interaction enhancement, not implied by simply showing the five panes together.
+
+### Right — quote and execution context
+
+Show broker-specific bid, ask, spread, quote timestamp and age; open paper positions; configured protection levels; orders; fills; and the event lifecycle. Distinguish local simulated records from broker-confirmed facts. The current MT5 connection is a broker-specific OTC quote source, not a consolidated global Forex feed.
+
+Spot Forex has no single consolidated global order book. Show broker-provided depth only when the selected source genuinely supplies it, and label its provenance. Do not present tick volume as centralized traded volume or broker depth as global bid/ask volume.
+
+## Data and processing architecture
+
+1. Provider adapters ingest market quotes and external/historical facts with provider identity and event timestamps.
+2. A normalization and quality layer validates symbols, timestamps, bid/ask relationships, staleness, gaps, duplicates and source changes.
+3. A shared market-data layer builds completed timeframes once per source/pair, rather than making each chart or agent independently rebuild the same candles.
+4. Feature, regime and strategy modules consume the same source-scoped completed-bar stream and produce versioned, explainable outputs.
+5. The opportunity coordinator compares candidates across all seven pairs and preserves both accepted and rejected/no-trade explanations.
+6. The portfolio risk governor evaluates any proposed trade independently of opportunity ranking.
+7. The paper execution service records request, decision, order, fill, protection, close and P&L events as an auditable lifecycle.
+8. The UI reads these shared outputs; it must not become the source of truth for trading logic.
+
+The preferred future live-data distribution is one backend subscription/event pipeline shared by consumers. Build 3.6.0 still uses bounded local REST polling and existing routes; it does not add websocket streaming or autonomous execution.
+
+## Risk and control requirements
+
+- Global pause of new automated entries must be distinct from the state of already-open positions.
+- An emergency stop must state whether it only blocks new entries or also requests simulated liquidation; it must not silently assume the latter.
+- Open positions must retain their protection/monitoring policy when signal generation is paused, unless the operator explicitly changes that policy.
+- Risk approval must account for pair and currency concentration, concurrent position limits, sizing, margin assumptions, spread/costs, quote freshness, daily realized loss and drawdown. A UI ranking score cannot override risk rejection.
+- Every change to a risk limit, protection level, automation state or order must be auditable.
+- Live-Real requires a separate future design/review. `LIVE_TRADING_ENABLED` remains hard-disabled in this project stage.
+
+## Historical validation and evidence
+
+A convincing strategy needs chronologically correct point-in-time data, bid/ask-aware fills, spread, commission, slippage, latency/quote gaps where measurable, event risk, walk-forward and out-of-sample testing, parameter sensitivity and paper-forward observation. Historical summaries must not be represented as live-ready evidence. Historical per-trade fill/decision records and replay controls are future requirements; existing aggregate run summaries are not a substitute for a trade ledger.
+
+## What Build 3.6.0 implements
+
+- Seven-pair 1m overview cards using the current active MT5 provider/broker, or clearly labelled local archive data in non-live modes.
+- Candidate ordering based on existing deterministic `signal_strength`; 0–100 display is explicitly rule strength, not probability.
+- An 8-point leader hysteresis threshold to reduce card reordering noise.
+- Click-through three-zone pair workspace: analysis left, five candle panes in the center, quotes/ledger right.
+- Live-paper chart data is filtered to the currently connected provider and broker.
+- 1m, 5m, 15m and 1h panes use existing endpoints; 30m is derived only from six consecutive complete 5m bars.
+- Existing open paper position entry, configured SL/TP and recorded paper fill markers are visualized when data falls within the chart's visible price/time range.
+- Existing read-only quote, order and fill details are shown without adding an order action.
+- Manual bar building processes the existing four supported live timeframes. It is never started automatically.
+
+## Not implemented by Build 3.6.0
+
+- Autonomous strategy execution or automatic paper-order placement.
+- A real order path, account reads, broker credentials or broker-side stop orders.
+- Persistent opportunity alerts, push notifications or a lossless tick stream.
+- Real centralized Forex order-book volume or guaranteed market depth.
+- Historical per-trade fills/replay, a portfolio equity curve or synchronized interactive crosshairs.
+- Websocket streaming, a single server-side subscription bus or multi-process coordination.
+- Statistically calibrated win probabilities or proof of strategy profitability.
+
+These remain future engineering milestones and must not be described as delivered until implemented and tested.
+
+NEXORA_PRODUCT_WORKSPACE_SPEC_V1

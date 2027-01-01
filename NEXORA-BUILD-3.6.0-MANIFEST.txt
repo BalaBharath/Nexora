@@ -1,0 +1,49 @@
+NEXORA BUILD 3.6.0 FILE MANIFEST
+================================
+Base revision: e0a87847a7b7016ce50cf5736bc62e69d765c568
+Target branch: main (direct update; no branches or PRs)
+
+PACKAGE FILES
+-------------
+- overlay/TradingCockpit.tsx
+- overlay/trading-cockpit.css
+- overlay/PRODUCT_WORKSPACE_SPEC.md
+- overlay/BUILD_3.6.0_HANDOFF.txt
+- scripts/apply-build-3.6.0.py
+- README-BUILD-3.6.0-APPLY.txt
+- NEXORA-BUILD-3.6.0-MANIFEST.txt
+
+The updater removes the four temporary payload files under `overlay/` after a successful install; the overlay source folder is not intended to be committed.
+
+PROJECT FILES REPLACED/CREATED BY THE GUARDED UPDATER
+-----------------------------------------------------
+Replaced:
+- apps/dashboard/src/TradingCockpit.tsx
+- apps/dashboard/src/trading-cockpit.css
+
+Created:
+- docs/PRODUCT_WORKSPACE_SPEC.md
+- docs/BUILD_3.6.0_HANDOFF.txt
+
+Updated documentation:
+- README.md
+- apps/api/README.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- docs/SAFETY_AND_LIMITS.md
+- Everything about project/Everythign about Project.txt
+
+NO BACKEND SOURCE, API ROUTES, SCHEMA OR DEPENDENCIES CHANGED
+------------------------------------------------------------
+Existing read-only endpoints are reused. No new Python/JS package is needed.
+
+RUNTIME DATA EXCLUDED
+--------------------
+.env, .data, SQLite databases/WAL, raw BI5/Parquet, MT5 settings, .venv,
+node_modules, caches, logs, dist and build output.
+
+EXTERNAL SIDE EFFECTS
+---------------------
+No market-data download, paid/cloud service, broker account read, broker order,
+recorder auto-start, commit, push, branch creation or pull request.
+LIVE_TRADING_ENABLED remains hard-disabled.

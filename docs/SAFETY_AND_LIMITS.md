@@ -1,4 +1,4 @@
-# Safety, scope and limitations — Build 3.5.0
+# Safety, scope and limitations — Build 3.6.0
 
 1. Active scope is the seven configured Forex major pairs only. Gold, Indian exchange instruments, crypto, global equities, indices and other commodities are deferred.
 2. Spot Forex is OTC and fragmented. A broker's quotes or market-book view are source-specific, not a consolidated global order book. Preserve broker/provider identity and never sum unrelated book quantities.
@@ -91,3 +91,18 @@ NEXORA_BUILDS_2_9_TO_3_1
 - No third-party charting dependency, cloud service, paid API, account read or broker order route is added. `LIVE_TRADING_ENABLED` remains hard-disabled.
 
 NEXORA_BUILD_3_5_0_TRADING_COCKPIT
+
+## Build 3.6.0 workstation boundaries
+
+- Candidate strength is scaled from the existing deterministic research rule output. It is not a calibrated probability, expected return or evidence of profitability.
+- The current leader is held unless it is no longer represented by a candidate or a challenger exceeds it by at least 0.08 on the 0–1 rule-strength scale.
+- Live charts, quote fields, positions and fills must match the currently connected MT5 provider and broker identity. Disconnected Live-Paper mode must not fall back to archive candles.
+- Historical and Live-Real chart panes use local archive bars; Live-Real remains locked and these bars are not a live feed.
+- The 30m pane is a display aggregation from six consecutive complete 5m bars. Missing intervals are withheld, not interpolated.
+- SL/TP overlays display previously stored live-paper protection records. They are not broker-side stops and are not monitored by this UI. Existing monitor behavior and its limitations continue to apply.
+- Forex bid/ask and any depth are source-specific OTC broker information. Do not describe it as a consolidated global order book or global traded volume.
+- The screen is read-only. It does not create, modify, close or route paper/real orders, start the recorder automatically, or run autonomous agents.
+- No historical per-trade replay, persistent candidate alert store, calibrated win probability, WebSocket stream or portfolio equity curve is introduced.
+- `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION

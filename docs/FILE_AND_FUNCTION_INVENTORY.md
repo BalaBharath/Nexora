@@ -1002,3 +1002,13 @@ NEXORA_BUILDS_2_9_TO_3_1
 The cockpit reuses existing API routes; no backend service or database schema is added.
 
 NEXORA_BUILD_3_5_0_TRADING_COCKPIT
+
+## Build 3.6.0 dashboard changes
+
+- `apps/dashboard/src/TradingCockpit.tsx` — seven-pair 1m monitor, candidate ordering, source-scoped data loading, five-timeframe selected-pair view and read-only quote/ledger sidebars.
+- `apps/dashboard/src/trading-cockpit.css` — responsive pair-monitor cards, three-zone workstation and five-chart layout.
+- `docs/PRODUCT_WORKSPACE_SPEC.md` — agreed product target, architecture, safety gates, current implementation boundary and future requirements.
+
+No backend Python source, route, schema or dependency changes are part of this release.
+
+NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION

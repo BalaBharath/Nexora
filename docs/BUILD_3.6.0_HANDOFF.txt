@@ -1,0 +1,45 @@
+NEXORA BUILD 3.6.0 — SEVEN-PAIR OPPORTUNITY MONITOR AND MULTI-TIMEFRAME WORKSTATION
+
+Base revision: e0a87847a7b7016ce50cf5736bc62e69d765c568
+Target branch: main only. No feature branch or pull request.
+
+PRODUCT DIRECTION
+The agreed long-term design is one integrated Nexora Forex workstation, not disconnected pages. It monitors all seven configured Forex pairs on a first-screen 1m overview. The strongest current research candidate receives top focus while all seven pairs stay visible. Clicking a pair opens a three-zone workspace: analysis/reasoning at left, five timeframes (1m, 5m, 15m, 30m, 1h) in the center, and quote / simulated execution context at right.
+
+DELIVERED IN 3.6.0
+- Seven-pair 1m overview cards.
+- Current candidate ordering using existing deterministic live-intelligence signal_strength.
+- The 0–100 value is only scaled rule strength, never a win probability.
+- Eight-point leader hysteresis to reduce small-score card reshuffling.
+- Selected-pair analysis and reasoning sidebar using existing market-data, regime, feature and candidate outputs.
+- Five chart panes: 1m, 5m, 15m, 30m, 1h.
+- 30m bars are aggregated from exactly six consecutive complete 5m bars; no incomplete periods are invented.
+- Existing open paper-position entry levels, saved protection levels and recorded paper fill markers are plotted when visible in the current chart range.
+- Right sidebar shows broker quote / spread / age and source-matched simulated positions, orders and fills.
+- Live bars and paper records are filtered to the active MT5 provider and broker.
+- Historical Paper and Live-Real views use local archive bars. Live-Real remains locked.
+- Explicit manual build action builds 1m, 5m, 15m and 1h bars from already-recorded ticks.
+- Product architecture, constraints and future milestones are recorded in docs/PRODUCT_WORKSPACE_SPEC.md.
+
+NOT DELIVERED
+- Autonomous strategy agents or automated paper-order routing.
+- Opportunity event persistence, push alerts or notification delivery.
+- Historical per-trade fill/replay ledger, portfolio equity curve or drawdown curve.
+- Synchronized crosshair/time-window interaction between charts.
+- Global/consolidated spot-Forex order book or global traded volume.
+- WebSocket event bus, lossless tick stream or multi-process coordination.
+- Calibrated win probabilities or validated profitability.
+- Real broker account reads, credentials or real order route.
+
+IMPORTANT DATA LIMITS
+- The live feed is the connected MT5 broker's OTC quote stream, not a consolidated global FX market.
+- `signal_strength` is a deterministic research-rule score and can disappear when new completed bars change the setup. This release does not persist a durable opportunity alert.
+- Tick-volume/count and broker depth must not be described as global traded volume or consolidated Forex depth.
+- 30m bars are derived only when six contiguous 5m candles are available.
+- A stored paper protection level is a local simulated protection record, not a broker-side stop. The UI does not monitor or execute it.
+- Historical paper aggregate results do not yet provide per-trade replay data.
+
+SAFETY
+No backend route, database migration, dependency, paid API, cloud service or market download is added. No account reads or broker orders are made. No recorder starts automatically. `LIVE_TRADING_ENABLED` remains false.
+
+NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION

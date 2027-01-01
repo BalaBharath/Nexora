@@ -393,3 +393,11 @@ Implemented:
 Not implemented in 3.5.0: real execution, order tickets, historical per-trade replay overlays, protective SL/TP chart lines, portfolio equity curve, multi-source selector or new provider/API services.
 
 NEXORA_BUILD_3_5_0_TRADING_COCKPIT
+
+## Build 3.6.0 — opportunity monitor and multi-timeframe workstation
+
+Implemented in the dashboard: seven-pair completed-1m overview cards; read-only candidate ordering from existing 1m live-intelligence output; 8-point leader hysteresis; click-through analysis / chart / quote-ledger layout; 1m, 5m, 15m, derived 30m and 1h charts; visible open-position entry, configured paper protection and recorded fill markers; manual multi-timeframe bar build. Live data remains provider/broker scoped.
+
+Not implemented: autonomous agent execution, automated order routing, historical per-trade replay, persistent opportunity alerts/notifications, WebSockets, centralized FX depth, calibrated probability, equity curve or live-real execution. Candidate rule-strength is not win probability. The UI remains read-only.
+
+NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
