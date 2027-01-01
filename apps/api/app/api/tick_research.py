@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/tick-research", tags=["Tick research"])
 
 class TickBarBacktestRequest(BaseModel):
     symbol: str
-    timeframe: Literal["1m", "5m", "15m", "1h", "4h", "1d"]
+    timeframe: Literal["1m", "5m", "15m", "30m", "1h", "4h", "1d"]
     strategy_id: Literal["ema_trend", "rsi_reversion"] = "ema_trend"
     start_date: date
     end_date: date
@@ -39,7 +39,7 @@ def coverage(provider_id: str = "dukascopy_s3"):
 @router.get("/bars")
 def bars(
     symbol: str,
-    timeframe: Literal["1m", "5m", "15m", "1h", "4h", "1d"],
+    timeframe: Literal["1m", "5m", "15m", "30m", "1h", "4h", "1d"],
     start_date: date,
     end_date: date,
     limit: int = Query(default=500, ge=1, le=10_000),

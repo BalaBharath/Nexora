@@ -1,0 +1,11 @@
+NEXORA BUILD 4.6.0 — FILE MANIFEST
+Added:
+- apps/api/app/services/live_feed_health.py
+- apps/dashboard/src/LiveFeedHealthPanel.tsx
+- scripts/apply-build-4.6.0.py
+- tests/test_live_feed_health.py
+- docs/BUILD_4.6.0_LIVE_FEED_HEALTH.md
+Modified by updater:
+- apps/api/app/api/live_research.py
+- apps/dashboard/src/App.tsx
+No historical download, archive mutation, API key, schema migration, or broker execution changes.

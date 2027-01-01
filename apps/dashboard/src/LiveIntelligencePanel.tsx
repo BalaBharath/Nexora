@@ -99,7 +99,7 @@ export default function LiveIntelligencePanel() {
       <div className="data-controls">
         <label>Research timeframe
           <select value={timeframe} onChange={event => setTimeframe(event.target.value)}>
-            {['1m', '5m', '15m', '1h'].map(value => <option key={value}>{value}</option>)}
+            {['1m', '5m', '15m', '30m', '1h', '4h', '1d'].map(value => <option key={value}>{value}</option>)}
           </select>
         </label>
         <button className="secondary" onClick={() => void refreshNow()} disabled={busy}>

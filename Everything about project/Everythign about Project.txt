@@ -1,9 +1,9 @@
 MASTER PROJECT HANDOFF RECORD
 PROJECT: NEXORA — FOREX QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 3.7.0
-Created: 30 December 2026
-Status: Builds 1.0.0–1.8.0 provide the read-only MT5 quote bridge, polling-based live quote recorder, completed bid/ask bars, manual paper fills, live-market feature/regime/strategy intelligence and seven-pair opportunity ranking. Builds 1.9.0–2.2.0 add local archive/storage accounting, bounded sample-based acquisition planning, batch import of existing tick-derived bars into the point-in-time archive, quote-side cost sensitivity and chronological walk-forward diagnostics. Real broker execution remains hard-disabled.
+Version: 4.4.0
+Created: 1 January 2027
+Status: Builds 3.8.0–4.3.0 are integrated and CI-validated. Build 4.4.0 adds a resumable historical tick-to-timeframe pipeline for all seven Forex pairs, optional PIT mid-OHLC preparation and 30m timeframe support. Dukascopy downloads remain disabled by default and require explicit local rights/cost acknowledgements. Real broker execution remains hard-disabled.
 
 ======================================================================
 0. HOW TO USE THIS FILE IN EVERY NEW CHAT
@@ -2705,3 +2705,124 @@ SAFETY
 Automation is default OFF. It requires the existing realized daily-loss/drawdown circuit breaker to be configured and enabled. The existing process-local paper protection monitor separately manages local simulated protective checks. Stopping new entries does not stop the protection monitor. No live account information, credentials or real broker order route is added. `LIVE_TRADING_ENABLED` remains hard-disabled.
 
 NEXORA_BUILDS_3_8_TO_4_3
+
+======================================================================
+BUILD 4.4.0 — RESUMABLE HISTORICAL DATA PIPELINE
+======================================================================
+
+Baseline: BalaBharath/Nexora main @ c859a7b97fe7822653f47150754566bc2387be49.
+
+PURPOSE
+- Provide one date-range orchestration command for the existing historical
+  tick downloader, raw/normalized archive, UTC tick-derived timeframes and
+  optional point-in-time mid-OHLC preparation.
+- Allow date ranges longer than the individual service's 31-day limit by
+  splitting all work into bounded, inclusive, non-overlapping chunks.
+- Preserve the existing per-day checksums/manifests as resume checkpoints.
+- Add the stored 30m timeframe alongside 1m, 5m, 15m, 1h, 4h and 1d.
+
+NEW FILES
+- apps/api/app/services/data_pipeline.py
+- scripts/run-forex-data-pipeline.py
+- scripts/apply-build-4.4.0.py
+- tests/test_data_pipeline.py
+- docs/BUILD_4.4.0_DATA_PIPELINE.md
+- README-BUILD-4.4.0.txt
+
+EXECUTION
+- Plan-only is the default. It makes no provider request and writes no archive.
+- --execute builds local tick-derived bars from existing normalized data.
+- --execute --download enables the pre-existing Dukascopy acquisition route
+  only after two CLI acknowledgements and both local .env gates are present.
+- All pairs are processed serially. Work is chunked to 31 calendar days.
+- --prepare-pit is optional; the 1m PIT batches are split to six days maximum
+  to remain below the 10,000-bar-per-pair limit.
+- Each actual run writes a JSON report to .data/pipeline_runs/<run_id>.json.
+- Runtime manifests, .data, .env, .venv and node_modules are not in the ZIP.
+
+TIMEFRAME
+- Canonical timeframes: 1m, 5m, 15m, 30m, 1h, 4h and 1d.
+- UTC alignment is retained. Only valid archived ticks contribute to bars.
+- Bid/ask/mid/spread remain separately stored in the quote-side tick-bar
+  archive; source quote-volume fields are not global traded volume.
+
+DATA RIGHTS / STORAGE / PROVIDER
+- No new market-data API key is introduced. Dukascopy uses the local AWS
+  credential chain and the existing Requester Pays bucket.
+- AWS charges may apply. The feed-specific data-use rights must be verified;
+  a published general Dukascopy terms page is not assumed to be the S3 feed
+  licence. Never share AWS credentials or .env in chat or Git.
+- Storage estimates use local completed-day samples only. An incomplete
+  estimate is informational; every download requires --acknowledge-storage-risk.
+  A complete estimate at least 95% of free disk space blocks the download.
+  The estimate is not a guarantee of actual disk use.
+
+LIMITS / NEXT REQUIREMENT
+- Missing weekend/holiday data is reported as NO_DATA and is not fabricated.
+- Optional PIT import contains mid OHLC only. source_available_at is
+  reconstructed from bar close plus a configured delay, while observed_at is
+  assigned at current import time; it is not historical Nexora observation.
+- Build 4.4.0 does NOT yet connect Build 4.0 Historical-Paper's trade
+  execution path to strict PIT quote-side data. A later integration must
+  guarantee no future price/news/revision leakage and use bid/ask-aware fills.
+- No strategy/model training or Live-Paper autonomous changes are made.
+  LIVE_TRADING_ENABLED remains hard-disabled.
+
+APPLY / VERIFY
+From D:\Project - S after extracting the ZIP:
+  Set-ExecutionPolicy -Scope Process Bypass
+  .\.venv\Scripts\python.exe scripts\apply-build-4.4.0.py
+  .\.venv\Scripts\python.exe -m pytest
+  cd apps\dashboard; npm run build; cd ..\..
+
+Review a one-month plan first; then run a small one-pair history window.
+Inspect .data/pipeline_runs/<run_id>.json and Data Hub coverage. Check git
+status/diff and never stage .data/.env/dependencies/caches.
+
+======================================================================
+BUILD 4.5.0 — HISTORICAL DATA QUALITY GATE
+======================================================================
+
+PURPOSE
+- Add a read-only quality gate for the local historical tick archive and
+  derived quote-side timeframe bars created by Build 4.4.0.
+- Reconcile daily SQLite manifests with raw BI5 and Parquet files, file
+  checksums, schema identity, counts, timestamps, UTC buckets and quote OHLC.
+- Keep weekend/no-data/no-ticks/failed/missing/corrupt states distinct.
+
+NEW FILES
+- apps/api/app/services/data_quality.py
+- apps/api/app/api route: GET /api/data-ops/quality
+- scripts/audit-forex-data-quality.py
+- scripts/apply-build-4.5.0.py
+- tests/test_data_quality.py
+- docs/BUILD_4.5.0_DATA_QUALITY.md
+- README-BUILD-4.5.0.txt
+
+EXECUTION
+- The CLI is read-only and limited to 31 calendar days per run.
+- SHA-256 checks are enabled by default; --skip-checksums skips file hashing
+  but still checks containment, existence, Parquet schema, values and counts.
+- The audit opens the existing SQLite database in read-only mode, streams Parquet using bounded batches and uses no network access.
+- Saturday/Sunday missing manifests are EXPECTED_WEEKEND, not failed sessions.
+- Missing weekdays are warnings. NO_DATA and NO_TICKS are distinct statuses.
+- FAILED manifests or corrupt/mismatched files block archive readiness.
+
+LIMITATIONS
+- A READY report is only an integrity result for the selected provider/date/
+  symbol/timeframe scope. It does not prove continuous quote coverage, that a
+  source was publicly available at the timestamp, or that any strategy is
+  profitable or ready for real-money use.
+- This build does not download, repair, rewrite or delete historical data.
+- No data-provider permissions, AWS credentials, .env settings, paper-worker
+  behavior or broker execution settings are changed. Real execution remains
+  hard-disabled.
+
+APPLY / VERIFY
+  .\.venv\Scripts\python.exe scripts\apply-build-4.5.0.py
+  .\.venv\Scripts\python.exe -m pytest tests\test_data_quality.py -q
+  .\.venv\Scripts\python.exe -m pytest -q
+  cd apps\dashboard; npm run build; cd ..\..
+
+RUN
+  .\.venv\Scripts\python.exe scripts\audit-forex-data-quality.py --start-date 2024-01-01 --end-date 2024-01-31 --symbols EURUSD --timeframes 1m 5m 15m 30m 1h 4h 1d

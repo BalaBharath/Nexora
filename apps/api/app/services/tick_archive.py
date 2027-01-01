@@ -248,7 +248,13 @@ def upsert_tick_day(record: dict) -> None:
         "tick_count", "valid_tick_count", "invalid_tick_count", "first_event_ts_ms",
         "last_event_ts_ms", "etag", "error", "attempted_at", "completed_at", "updated_at",
     ]
-    values = [record.get(name) for name in fields]
+    non_nullable_counters = {
+        "raw_size_bytes", "tick_count", "valid_tick_count", "invalid_tick_count",
+    }
+    values = [
+        0 if name in non_nullable_counters and record.get(name) is None else record.get(name)
+        for name in fields
+    ]
     updates = ",".join(f"{name}=excluded.{name}" for name in fields if name not in {"provider_id", "symbol", "session_date"})
     placeholders = ",".join("?" for _ in fields)
     with db_session() as conn:

@@ -12,6 +12,7 @@ TIMEFRAMES = {
     "1m": "SHORT_TERM",
     "5m": "SHORT_TERM",
     "15m": "INTRADAY",
+    "30m": "INTRADAY",
     "1h": "INTRADAY",
     "4h": "SWING",
     "1d": "SWING",

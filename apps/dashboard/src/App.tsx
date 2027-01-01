@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { api, post } from './api'
 import DataHub from './DataHub'
 import LiveMarketPanel from './LiveMarketPanel'
+import LiveFeedHealthPanel from './LiveFeedHealthPanel'
+import LiveMicrostructurePanel from './LiveMicrostructurePanel'
 import LiveRecorderPanel from './LiveRecorderPanel'
 import LivePaperPanel from './LivePaperPanel'
 import LiveIntelligencePanel from './LiveIntelligencePanel'
@@ -283,6 +285,8 @@ function App() {
     <PageHeading eyebrow="LIVE PAPER ENVIRONMENT" title="Live paper trading" subtitle="Connect the local MT5 quote bridge, record fresh broker ticks, and simulate fills against the active broker's bid/ask. No real broker orders are sent." />
     <div className="nx-callout"><Icon name="shield" /><div><b>Recorded-quote simulation only</b><span>Connect MT5, start the continuous tick recorder and wait for a fresh valid quote. The paper simulator reads the same active provider/broker stream. A disconnected or stale feed blocks new fills. Live broker execution remains disabled.</span></div></div>
     <LiveMarketPanel />
+    <LiveFeedHealthPanel />
+    <LiveMicrostructurePanel />
     <LiveRecorderPanel />
     <LivePaperPanel />
     <LiveIntelligencePanel />

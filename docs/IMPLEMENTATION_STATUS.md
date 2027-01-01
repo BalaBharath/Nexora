@@ -425,3 +425,22 @@ Implemented in this combined package:
 - Persisted paper-forward normalized-return evidence with sample-size and active-day gates.
 
 Important limits: no trained neural/LLM agents; no historical downloads; no consolidated Forex order book; no autonomous startup; worker/monitor coordination is one process only; historical prices may not be bid/ask executable prices; unlike quote currencies are not aggregated into USD; forward reports do not approve real trading. `LIVE_TRADING_ENABLED` remains false.
+
+## Build 4.4.0 — Resumable historical data pipeline
+
+- Added a no-network date-range planner and serial execution orchestrator that chunks arbitrary supported historical windows into at most 31-day provider/bar operations.
+- Added optional explicit Dukascopy S3 acquisition using the existing Requester Pays/data-rights gates and a mandatory local-storage-risk acknowledgement on every download, with a hard stop if a complete sample estimate is at least 95% of free disk space.
+- Added 30m to the stored UTC tick-derived timeframe registry (1m, 5m, 15m, 30m, 1h, 4h, 1d).
+- Added optional PIT MID-OHLC preparation in chunks bounded by the existing 10,000-bar-per-pair limit.
+- Per-run reports are persisted under `.data/pipeline_runs/`; raw and normalized archive manifests remain the durable daily checkpoints.
+- The PIT import remains mid-price only with reconstructed source availability. End-to-end PIT quote-side Historical-Paper execution is still a follow-up; Live-Paper parity and live-readiness are not claimed.
+- No new data API key is introduced. Dukascopy remains disabled by default; real execution remains hard-disabled.
+
+## Build 4.5.0 — Historical data quality gate
+
+- Added a local-only, read-only audit over daily raw BI5 and normalized tick Parquet manifests plus derived quote-side tick-bar Parquet.
+- Verifies path containment, file existence, optional-by-flag SHA-256, raw-file size, Parquet schema/row counts, provider/symbol/date/version identity, tick validity counts, UTC timestamp bounds, bar alignment, OHLC consistency, spread validity and manifest checksum links.
+- Reports weekend dates separately from missing weekday manifests; preserves distinct `NO_DATA`, `NO_TICKS`, `FAILED`, missing-manifest and corrupt-file states.
+- Exposes `GET /api/data-ops/quality` and `scripts/audit-forex-data-quality.py`; checksum verification is on by default and one run is limited to 31 calendar days.
+- The report's `READY` state is an archive-integrity result for the selected scope, not evidence of continuous market coverage, historical public availability, profitable performance or live readiness.
+- No provider request, download, archive/database write, automated repair or broker execution is introduced. Real execution remains hard-disabled.

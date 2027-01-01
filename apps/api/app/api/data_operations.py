@@ -7,13 +7,14 @@ from pydantic import BaseModel, Field
 from ..services.data_operations import (
     get_data_operations_summary, import_tick_archive_batch_to_pit, plan_tick_download,
 )
+from ..services.data_quality import audit_historical_tick_archive
 
 router = APIRouter(prefix="/api/data-ops", tags=["Data operations"])
 
 
 class PitArchiveBatchRequest(BaseModel):
     symbols: list[str] = Field(min_length=1, max_length=7)
-    timeframe: str = Field(default="5m", pattern=r"^(1m|5m|15m|1h|4h|1d)$")
+    timeframe: str = Field(default="5m", pattern=r"^(1m|5m|15m|30m|1h|4h|1d)$")
     start_date: date
     end_date: date
     provider_id: str = Field(default="dukascopy_s3", min_length=1, max_length=80)
@@ -50,6 +51,28 @@ def import_local_tick_bars_to_pit(request: PitArchiveBatchRequest):
             start_date=request.start_date, end_date=request.end_date,
             provider_id=request.provider_id,
             source_delay_seconds=request.source_delay_seconds,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+@router.get("/quality")
+def historical_archive_quality(
+    start_date: date,
+    end_date: date,
+    symbols: str = Query(default="EURUSD,GBPUSD,USDJPY,AUDUSD,USDCAD,USDCHF,NZDUSD"),
+    timeframes: str = Query(default="1m,5m,15m,30m,1h,4h,1d"),
+    provider_id: str = "dukascopy_s3",
+    verify_checksums: bool = True,
+):
+    try:
+        selected_symbols = [item.strip() for item in symbols.split(",") if item.strip()]
+        selected_timeframes = [item.strip() for item in timeframes.split(",") if item.strip()]
+        return audit_historical_tick_archive(
+            symbols=selected_symbols, start_date=start_date, end_date=end_date,
+            timeframes=selected_timeframes, provider_id=provider_id,
+            verify_checksums=verify_checksums,
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc

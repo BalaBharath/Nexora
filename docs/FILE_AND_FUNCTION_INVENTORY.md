@@ -1,9 +1,6 @@
-# File and function inventory — builds 2.9.0–3.1.0
+# File and function inventory — cumulative release appendices through Build 4.5.0
 
-- Tracked project source files (excluding runtime data/caches): **124** (122 project files + this inventory + the master TXT).
-- Python named function/method definitions: **203** (142 application, 48 tests/fixtures, 13 updater/tooling).
-- TypeScript/TSX named function/component definitions: **32**.
-- Total named function/method definitions: **235**.
+The original global totals below were measured at the Build 2.9.0–3.1.0 baseline and are historical. Per-build appendices record each later addition and its named definitions; do not treat the old totals as current.
 
 The 86 project-file entries below are followed by the final two self-referential package entries:
 
@@ -1040,3 +1037,42 @@ NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL
 - `docs/NEXORA_3.8_TO_4.3_COMBINED_SPEC.md`: milestone scope, local history-data requirements, architecture and safety boundaries.
 
 This release adds no Python or JavaScript third-party dependency. Run the combined focused tests listed in `README-BUILD-3.8-4.3-APPLY.txt`, then the complete project suite and dashboard production build.
+
+<!-- NEXORA_BUILD_4_4_0_DATA_PIPELINE_INVENTORY -->
+## Build 4.4.0 — Resumable historical data pipeline
+
+New files:
+- `apps/api/app/services/data_pipeline.py` — zero-network planning, bounded date chunking, safe PIT chunk sizing, storage preflight, serial orchestration of existing Dukascopy ingestion/tick-bar/PIT services, atomic per-run JSON reports. Named definitions: `_normalise_symbols`, `_normalise_timeframes`, `split_date_range`, `pit_chunk_days`, `_weekday_count`, `_storage_preflight`, `build_data_pipeline_plan`, `_write_run_report`, `run_data_pipeline`, nested `checkpoint` (10).
+- `scripts/run-forex-data-pipeline.py` — all-pair defaults, historical date-range plan, explicit execute/download/PIT flags and progress output. Named definitions: `parse_date`, `build_parser`, `main` (3).
+- `scripts/apply-build-4.4.0.py` — idempotent overlay validation and source/document patching. Named definitions: `patch_once`, `append_once`, `validate_overlay`, `main` (4).
+- `tests/test_data_pipeline.py` — date-chunk, PIT safety-cap, plan, acknowledgement, local-run and orchestration tests. Named test definitions: 12.
+- `docs/BUILD_4.4.0_DATA_PIPELINE.md` — design, run commands, provider rights, storage and acceptance limitations.
+- `README-BUILD-4.4.0.txt` — concise apply/run quick-start.
+
+Modified files:
+- `apps/api/app/domain/instruments.py` — adds the canonical 30m intraday timeframe.
+- `apps/api/app/services/tick_bars.py` — adds UTC 30m tick-bar aggregation.
+- `apps/api/app/api/data_operations.py` — allows 30m PIT import requests.
+- `apps/api/app/api/tick_research.py` — exposes 30m in tick research endpoints/backtest schema.
+- `apps/api/app/main.py` — release version 4.4.0.
+- `README.md`, `docs/IMPLEMENTATION_STATUS.md`, `docs/FILE_AND_FUNCTION_INVENTORY.md`, and this master TXT — Build 4.4.0 documentation.
+
+The pipeline composes existing services rather than reimplementing the downloader/normalizer. The all-range command chunks work at 31 days or fewer; 1m PIT import is further divided into six-day batches to stay below the existing 10,000-bar-per-pair ceiling. New runtime manifests are written under `.data/pipeline_runs/` and are excluded from Git/ZIPs.
+
+Limitations retained: Dukascopy remains AWS S3 Requester Pays and disabled unless both local gates and CLI acknowledgements are supplied; every download requires an explicit local-storage-risk acknowledgement and is blocked when the sampled raw+Parquet estimate reaches 95% of free disk space; missing weekend/holiday objects are reported rather than fabricated. Optional PIT preparation imports mid-OHLC only with reconstructed source availability, not historical Nexora observation. This milestone does not yet connect Build 4.0 Historical-Paper trade execution to PIT quote-side bars, does not train models, and does not change Live-Paper or Live-Real execution. Real execution remains hard-disabled.
+
+<!-- NEXORA_BUILD_4_5_0_DATA_QUALITY_INVENTORY -->
+## Build 4.5.0 — Historical data quality gate
+
+New files:
+- `apps/api/app/services/data_quality.py` — read-only daily tick and tick-bar integrity audit using SQLite mode=ro; safe path containment; optional SHA-256 checks; Parquet schema, row-count, metadata, UTC bucket, quote OHLC and manifest reconciliation; orphaned bars and weekend/missing/NO_DATA/NO_TICKS/FAILED distinction. Named definitions: `_normalise_symbols`, `_normalise_timeframes`, `_safe_data_path`, `_day_start_ms`, `_missing_day_kind`, `_error`, `_valid_sha256`, `_inspect_tick_parquet`, `_inspect_bar_parquet`, `audit_historical_tick_archive` (10).
+- `scripts/audit-forex-data-quality.py` — bounded command-line audit for selected pairs, dates and timeframes; checksums enabled by default. Named definitions: `parse_date`, `build_parser`, `main` (3).
+- `scripts/apply-build-4.5.0.py` — idempotent overlay checks and route/version/document patching. Named definitions: `patch_once`, `append_once`, `validate_overlay`, `main` (4).
+- `tests/test_data_quality.py` — scope validation, weekday/weekend classification, failed manifests, a complete Parquet+bar audit and checksum mismatch regression tests.
+- `docs/BUILD_4.5.0_DATA_QUALITY.md` and `README-BUILD-4.5.0.txt` — usage, semantics and acceptance limitations.
+
+Modified files:
+- `apps/api/app/api/data_operations.py` — adds read-only `GET /api/data-ops/quality`.
+- `apps/api/app/main.py`, `pyproject.toml`, `README.md`, `docs/IMPLEMENTATION_STATUS.md`, this inventory and the project master TXT — release metadata and implementation records.
+
+No database schema, provider settings, download permissions, strategy behavior, paper automation, broker connection or real execution setting is changed. The audit uses bounded Parquet batches and processes up to 31 calendar days per invocation.

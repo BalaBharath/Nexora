@@ -149,7 +149,7 @@ def test_tick_bar_build_is_idempotent_and_coverage_is_pair_timeframe_scoped(tmp_
     assert first["built"] == 2
     assert second["skipped"] == 2
     coverage = get_tick_bar_coverage()
-    assert len(coverage["items"]) == 42
+    assert len(coverage["items"]) == 49
     item = next(row for row in coverage["items"] if row["symbol"] == "EURUSD" and row["timeframe"] == "1m")
     assert item["bar_count"] == 80
     assert item["days_with_bars"] == 1
@@ -216,7 +216,7 @@ def test_tick_backtest_refuses_silent_bar_truncation(tmp_path, monkeypatch):
 def test_tick_research_api_coverage_and_backtest_validation(client):
     response = client.get("/api/tick-research/coverage")
     assert response.status_code == 200
-    assert len(response.json()["items"]) == 42
+    assert len(response.json()["items"]) == 49
     invalid = client.post("/api/tick-research/backtests", json={
         "symbol": "XAUUSD", "timeframe": "1m", "start_date": "2024-01-15", "end_date": "2024-01-15",
     })

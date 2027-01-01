@@ -10,7 +10,7 @@ from uuid import uuid4
 from ..core import config
 from ..core.database import db_session
 
-TIMEFRAME_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "1h": 3_600_000}
+TIMEFRAME_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "30m": 1_800_000, "1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
 BAR_SCHEMA = """
 CREATE TABLE IF NOT EXISTS live_tick_bars (
     bar_id TEXT PRIMARY KEY, provider_id TEXT NOT NULL, broker_label TEXT NOT NULL,
@@ -45,7 +45,7 @@ class LiveTickBarService:
     def build_bars(self, timeframe: str = "1m", lookback_minutes: int = 60) -> dict:
         if timeframe not in TIMEFRAME_MS:
             raise ValueError(f"Unsupported live timeframe: {timeframe}. Use {', '.join(TIMEFRAME_MS)}")
-        lookback = max(1, min(int(lookback_minutes), 1440))
+        lookback = max(1, min(int(lookback_minutes), 259200))
         self._ensure_schema()
         now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
         duration = TIMEFRAME_MS[timeframe]

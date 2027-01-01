@@ -1,0 +1,11 @@
+NEXORA BUILD 4.7.0 — FILE MANIFEST
+Added:
+- apps/api/app/services/live_microstructure.py
+- apps/dashboard/src/LiveMicrostructurePanel.tsx
+- scripts/apply-build-4.7.0.py
+- tests/test_live_microstructure.py
+- docs/BUILD_4.7.0_LIVE_QUOTE_MICROSTRUCTURE.md
+Modified by updater:
+- apps/api/app/api/live_research.py
+- apps/dashboard/src/App.tsx
+No data download, API key, schema migration, or broker execution change.

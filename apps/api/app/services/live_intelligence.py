@@ -14,7 +14,7 @@ from ..core import config
 from ..core.database import db_session
 from .live_market_data import live_market_service
 
-TIMEFRAME_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "1h": 3_600_000}
+TIMEFRAME_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "30m": 1_800_000, "1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
 MIN_FEATURE_BARS = 50
 
 

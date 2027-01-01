@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Combined Builds 3.8.0–4.3.0 — Strategy Council and Paper Automation Validation
+**Release:** Build 4.5.0 — Historical Data Quality Gate
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -314,3 +314,13 @@ NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL
 This combined release adds a deterministic specialist-rule council with inspectable votes; persistent global paper automation controls; detailed per-trade historical replay over already stored local OHLC bars; an explicitly armed single-process Live-Paper worker using existing quote-side simulated fills and local protection records; fail-closed worker/recovery checks; and a persistent paper-forward evidence report. Historical P&L remains per-pair quote-currency units. The forward assessment is an equal-weight normalized diagnostic, not account equity or a live-readiness certificate.
 
 Automated paper entries are OFF by default and require the existing realized daily-loss/drawdown circuit breaker to be configured/enabled. The worker is process-local and never restores on startup. Real broker account reads and real order routes remain absent; `LIVE_TRADING_ENABLED` remains hard-disabled. Historical replay uses bars already present in `.data`; this release does not download history or use synthetic demo data as evidence.
+
+## Build 4.4.0 — Resumable historical data pipeline
+
+The historical data pipeline can plan or execute multi-month/year date ranges in bounded chunks. Plan-only is the default and makes no network requests. Actual Dukascopy S3 downloads require `--execute --download`, both existing local `.env` gates, `--acknowledge-requester-pays`, `--confirm-data-rights`, and storage-risk acknowledgement on every download. See `docs/BUILD_4.4.0_DATA_PIPELINE.md`.
+
+Stored UTC tick-derived timeframes now include 1m, 5m, 15m, 30m, 1h, 4h and 1d. The optional PIT import is mid-OHLC only; this build does not claim end-to-end PIT quote-side Historical-Paper trade execution. Real broker execution remains hard-disabled.
+
+## Build 4.5.0 — Historical data quality gate
+
+Build 4.5.0 adds a read-only audit of local raw BI5, normalized tick Parquet and derived bid/ask/mid/spread bars. It checks manifests, checksums, file containment, Parquet schema/counts, timestamps, UTC buckets and quote OHLC consistency. Weekend, missing weekday, `NO_DATA`, `NO_TICKS`, `FAILED` and corrupt-file states remain distinct. Run `scripts/audit-forex-data-quality.py` or call `GET /api/data-ops/quality`. Checksums are verified by default; one audit covers up to 31 calendar days. The audit does not download, repair or write archive data. `READY` is not a trading-performance or live-readiness claim.

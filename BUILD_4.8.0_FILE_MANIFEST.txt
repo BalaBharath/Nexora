@@ -1,0 +1,12 @@
+NEXORA BUILD 4.8.0 — FILE MANIFEST
+Added:
+- scripts/apply-build-4.8.0.py
+- tests/test_live_timeframes.py
+- docs/BUILD_4.8.0_EXPANDED_LIVE_TIMEFRAMES.md
+Modified by updater:
+- apps/api/app/services/live_tick_bars.py
+- apps/api/app/services/live_intelligence.py
+- apps/api/app/api/live_research.py
+- apps/dashboard/src/LiveRecorderPanel.tsx
+- apps/dashboard/src/LiveIntelligencePanel.tsx
+No historical downloads, provider API keys, database migrations, or broker execution changes.

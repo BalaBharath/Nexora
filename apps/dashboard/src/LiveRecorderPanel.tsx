@@ -42,6 +42,13 @@ type LiveBar = {
 }
 
 const timeText = (value: string | null) => value ? new Date(value).toLocaleString(undefined, { timeZone: 'UTC', timeZoneName: 'short' }) : '—'
+const lookbackForTimeframe = (value: string) => {
+  const lookbacks: Record<string, number> = {
+    '1m': 180, '5m': 360, '15m': 720, '30m': 1440,
+    '1h': 4320, '4h': 20160, '1d': 259200,
+  }
+  return lookbacks[value] ?? 180
+}
 
 export default function LiveRecorderPanel() {
   const [status, setStatus] = useState<RecorderStatus | null>(null)
@@ -86,7 +93,7 @@ export default function LiveRecorderPanel() {
   const buildBars = async () => {
     setBusy(true); setError(''); setMessage('')
     try {
-      const result = await post('/live-market/bars/build', { timeframe, lookback_minutes: 180 }) as {
+      const result = await post('/live-market/bars/build', { timeframe, lookback_minutes: lookbackForTimeframe(timeframe) }) as {
         inserted_bars: number; revised_bars: number; unchanged_bars: number
       }
       setMessage(`${result.inserted_bars} new bars, ${result.revised_bars} revised, ${result.unchanged_bars} unchanged.`)
@@ -130,7 +137,7 @@ export default function LiveRecorderPanel() {
       <div className="panel-head" style={{ marginTop: 18 }}>
         <div><div className="eyebrow">BUILD 1.2.0 / LIVE BAR BUILDER</div><h2>Completed quote bars</h2></div>
         <div className="data-controls">
-          <label>Timeframe<select value={timeframe} onChange={e => setTimeframe(e.target.value)}>{['1m','5m','15m','1h'].map(x => <option key={x}>{x}</option>)}</select></label>
+          <label>Timeframe<select value={timeframe} onChange={e => setTimeframe(e.target.value)}>{['1m','5m','15m','30m','1h','4h','1d'].map(x => <option key={x}>{x}</option>)}</select></label>
           <button className="secondary" onClick={() => void buildBars()} disabled={busy}>Build completed bars</button>
         </div>
       </div>
