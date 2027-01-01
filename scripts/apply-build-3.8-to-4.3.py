@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_BASE = "c45fd654bf66b96c39c38fda2a6f57de5cb1df5d"
+EXPECTED_BASE = "3aa56c2b375ac4d4842f0ba4e3f2ffe722d44166"
 MARKER = "NEXORA_BUILDS_3_8_TO_4_3"
 OVERLAY = ROOT / "overlay"
 

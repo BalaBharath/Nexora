@@ -9,9 +9,11 @@ import LiveIntelligencePanel from './LiveIntelligencePanel'
 import TradingCockpit from './TradingCockpit'
 /* NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL */
 import OpportunityJournalPanel from './OpportunityJournalPanel'
+/* NEXORA_BUILDS_3_8_TO_4_3 */
+import AutomationCenterPanel from './AutomationCenterPanel'
 
 type Mode = 'LIVE_REAL' | 'LIVE_PAPER' | 'HISTORICAL_PAPER'
-type Page = 'Trading Cockpit' | 'Overview' | 'Market Monitor' | 'Intelligence' | 'Decision Flow' | 'Opportunity Board' | 'Portfolio & Risk' | 'News & Events' | 'Research Lab' | 'Data Hub' | 'System Health'
+type Page = 'Automation Center' | 'Trading Cockpit' | 'Overview' | 'Market Monitor' | 'Intelligence' | 'Decision Flow' | 'Opportunity Board' | 'Portfolio & Risk' | 'News & Events' | 'Research Lab' | 'Data Hub' | 'System Health'
 type NavItem = { page: Page; description: string; group: string }
 
 type Agent = { id: string; name: string; parent: string | null; status: string; description: string }
@@ -23,6 +25,7 @@ const navigation: NavItem[] = [
   { page: 'Intelligence', description: 'Agent hierarchy and runtime traces', group: 'Intelligence' },
   { page: 'Decision Flow', description: 'Decision audit trail', group: 'Intelligence' },
   { page: 'Opportunity Board', description: 'Eligible and rejected candidates', group: 'Intelligence' },
+  { page: 'Automation Center', description: 'Strategy council, paper automation, replay and readiness', group: 'Execution' },
   { page: 'Portfolio & Risk', description: 'Paper positions and risk controls', group: 'Execution' },
   { page: 'Research Lab', description: 'Hypotheses and model registry', group: 'Research' },
   { page: 'News & Events', description: 'News and macro event archive', group: 'Research' },
@@ -291,7 +294,8 @@ function App() {
   </>
 
   const renderPage = () => {
-    if (page === 'Trading Cockpit') return <><PageHeading eyebrow="BUILD 3.5.0 / UNIFIED WORKSPACE" title="Trading cockpit" subtitle="One mode-aware workspace for archived candles, broker-scoped live-paper data, research context and the simulated execution ledger." /><><OpportunityJournalPanel mode={mode} /><TradingCockpit mode={mode} /></></>
+    if (page === 'Automation Center') return <><PageHeading eyebrow="BUILDS 3.8–4.3 / AUTOMATION PLATFORM" title="Automation Center" subtitle="Explainable strategy council, global paper controls, detailed historical replay, explicitly armed Live-Paper automation and evidence reporting." /><AutomationCenterPanel mode={mode} /></>
+    if (page === 'Trading Cockpit') return <><PageHeading eyebrow="BUILDS 3.6–3.7 / OPPORTUNITY WORKSPACE" title="Trading cockpit" subtitle="One mode-aware workspace for archived candles, broker-scoped live-paper data, research context and the simulated execution ledger." /><><OpportunityJournalPanel mode={mode} /><TradingCockpit mode={mode} /></></>
     if (page === 'Overview') {
       if (mode === 'HISTORICAL_PAPER') return renderHistoricalPaper()
       if (mode === 'LIVE_PAPER') return renderLivePaper()

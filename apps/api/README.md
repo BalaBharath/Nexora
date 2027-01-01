@@ -114,3 +114,15 @@ NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
 The dashboard calls capture only while the operator has enabled the journal on the Trading Cockpit. Its 15-second cadence is browser-driven, not a backend worker; closing the page stops capture. A connected current MT5 provider/broker is required to persist live observations. Disconnected snapshots are returned as not-recorded and do not invalidate existing candidates.
 
 NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL
+
+## Combined Builds 3.8.0–4.3.0 automation APIs
+
+- `GET /api/automation/council/snapshot`: explainable deterministic specialist votes and risk-review candidates.
+- `GET/POST /api/automation/control`: read/update persistent global paper automation controls (OFF by default).
+- `POST /api/automation/worker/start` and `/stop`: separately arm/stop the process-local Live-Paper new-entry worker.
+- `GET /api/automation/events`, `/attempts`, `/recovery/check`: audit, idempotent attempt history and read-only consistency checks.
+- `GET /api/automation/historical-coverage`: read-only per-pair/timeframe/date-range count and readiness for existing local bars.
+- `POST /api/automation/historical-replays`, `GET /api/automation/historical-replays`: saved per-trade historical replay from local OHLC archives.
+- `POST /api/automation/forward-assessment`, `GET /api/automation/forward-assessment/latest`: paper-forward evidence reports.
+
+The worker uses existing simulated paper endpoints, active-broker fresh quote sizing, the existing portfolio/risk/circuit-breaker gates and the local protection ledger. It does not submit broker orders or read an account. No historical provider download is performed.

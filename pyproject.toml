@@ -1,6 +1,6 @@
 [project]
 name = "nexora-forex"
-version = "3.4.0"
+version = "4.3.0"
 description = "Single-user Forex research platform with tick-derived quote-bar research"
 requires-python = ">=3.11"
 

@@ -414,3 +414,14 @@ Implemented in source:
 Capture is browser-driven while the cockpit is open; no background scheduler or autonomous strategy/order execution is introduced. User-machine test and UI validation are required before commit.
 
 NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL
+
+## Combined Builds 3.8.0–4.3.0
+
+Implemented in this combined package:
+- Deterministic, explainable specialist council for live-research candidates (data, regime, trend, momentum, spread; news abstains when no adapter is connected).
+- Persistent global automation policy, explicitly enabled/armed single-process Live-Paper worker, source+candidate idempotency, risk preflight, capped sizing and local protective-level attachment. Existing protected positions are checked/re-armed with matching monitor assumptions before automation starts after an API restart.
+- Per-trade historical replay, per-pair quote-currency equity/drawdown curves, next-bar-open entries, stop-first OHLC exits and stored replay runs from local OHLC archives. A read-only coverage endpoint checks each selected pair/date/timeframe before replay.
+- Fail-closed worker status, append-only audit events and read-only paper-ledger/protection reconciliation.
+- Persisted paper-forward normalized-return evidence with sample-size and active-day gates.
+
+Important limits: no trained neural/LLM agents; no historical downloads; no consolidated Forex order book; no autonomous startup; worker/monitor coordination is one process only; historical prices may not be bid/ask executable prices; unlike quote currencies are not aggregated into USD; forward reports do not approve real trading. `LIVE_TRADING_ENABLED` remains false.

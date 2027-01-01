@@ -97,3 +97,15 @@ The event payload retains provider/broker identity, pair, timeframe, strategy, s
 This first journal is intentionally browser-driven, not a background service. Capture stops when the operator pauses it or closes the cockpit. A disconnected/stale feed does not invalidate previously detected candidates. No notification delivery, autonomous decision coordinator, paper-order submission or real execution is added. Future milestones may add durable service-side scheduling, alert delivery with acknowledgements, chart event navigation and historical per-trade replay, after separate design and reliability tests.
 
 NEXORA_PRODUCT_SPEC_BUILD_3_7_0
+
+## Combined Builds 3.8.0–4.3.0 implementation and evidence boundary
+
+The Strategy Council is a set of deterministic specialist checks (data readiness, regime compatibility, EMA alignment, momentum and current broker spread). Missing live news/event integration is shown as ABSTAINED, never as a positive vote. Council outputs qualify for risk review only.
+
+Global automation controls persist with `enabled=false` by default. Starting the one-process Live-Paper worker is a separate operator action. The worker checks the active provider/broker, council output, strength/spread limits, per-pair and portfolio position limits, daily automated-trade count, configured realized USD loss/drawdown circuit breaker, current USD-converted position sizing and the existing simulated entry service. It attaches local SL/TP protection and verifies the existing paper protection monitor assumptions; after an API restart, existing protected positions are re-armed only when the operator explicitly arms the worker and source/cost assumptions match. Disabling the global policy stops new entries. No order route exists outside Live-Paper simulation.
+
+Historical replay reads only local OHLC rows already stored by Nexora. A read-only coverage endpoint reports valid bar counts/date ranges for each selected pair and timeframe, and the UI requires at least 60 valid bars per pair before replay. It records trade-level entries/exits and per-pair quote-currency equity/drawdown curves. The price basis may be midpoint/CSV/archive OHLC rather than executable bid/ask. It does not download Dukascopy or any other history.
+
+Paper-forward validation uses closed simulated positions, return on each trade's entry notional, equal-weight normalized compounding and evidence gates. It does not combine unlike quote-currency P&L, and even a `PAPER_REVIEW_CANDIDATE` is only a human-review prompt. It is not permission for real execution.
+
+Build 4.2 reconciliation reports local consistency issues but never modifies the ledger. Both paper automation and the existing protection monitor are process-local; deployments with more than one API process are unsupported until a shared worker/lease design is separately implemented.

@@ -1,4 +1,4 @@
-# Safety, scope and limitations — Build 3.6.0
+# Safety, scope and limitations — Combined Builds 3.8.0–4.3.0
 
 1. Active scope is the seven configured Forex major pairs only. Gold, Indian exchange instruments, crypto, global equities, indices and other commodities are deferred.
 2. Spot Forex is OTC and fragmented. A broker's quotes or market-book view are source-specific, not a consolidated global order book. Preserve broker/provider identity and never sum unrelated book quantities.
@@ -116,3 +116,15 @@ NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
 - No paper order is created, modified or closed. No broker account data is read. `LIVE_TRADING_ENABLED` remains hard-disabled.
 
 NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL
+
+## Combined Builds 3.8.0–4.3.0 boundaries
+
+- Specialist council rules are deterministic and explainable. A council result is only qualified for the separate portfolio risk review; it is not a probability or an order.
+- New automated paper entries are disabled by default, never auto-start after API restart, and require an explicit enable + arm action. Disabling the global policy signals the worker to stop; stopping new entries leaves the protection monitor running. The worker remains bound to the exact broker/provider source used when it was armed.
+- Automated entries use the existing simulated paper ledger only, the exact MT5 broker/provider source active at arm time, current quote-side risk sizing, existing portfolio/circuit-breaker gates and local simulated protection records. A source switch/disconnect fail-closes the new-entry worker.
+- The existing protection monitor is polling/process-local, not broker-side protection or a guaranteed fill. It is separate from the new-entry worker; re-arming the paper worker after API restart re-arms protection for compatible existing protected positions, but does not auto-start on application launch.
+- The new-entry worker and monitor are not coordinated across multiple API processes. Use one local API process.
+- Historical replay consumes the existing local OHLC archive only. The coverage endpoint checks available valid bars and reports whether at least 60 exist for each requested pair/range. It does not fetch new data. Entries use next-bar open; OHLC exits assume stop-first when both levels touch. P&L is per-pair quote-currency units, not aggregated USD.
+- Paper-forward metrics use equal-weight normalized per-trade returns. They are not a broker account equity curve or real-trading readiness certificate.
+- Reconciliation is read-only and does not auto-repair orders/positions.
+- No credential/account read, real broker order endpoint, paid API, cloud service or automatic market-data download is introduced. `LIVE_TRADING_ENABLED` remains hard-disabled.

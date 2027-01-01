@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 3.7.0 — Persistent Opportunity and Data-State Journal
+**Release:** Combined Builds 3.8.0–4.3.0 — Strategy Council and Paper Automation Validation
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -308,3 +308,9 @@ Adds an explicit, append-only research journal for live 1m opportunity snapshots
 The journal is observational and does not start the MT5 recorder, run a background worker, create/modify/close paper orders, read broker account information, or enable real execution. Capture pauses when disabled or when the cockpit page is closed. Events are stored locally in SQLite with append-only update/delete protection. No paid APIs, cloud services, external market downloads or new dependencies are added.
 
 NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL
+
+## Combined Builds 3.8.0–4.3.0 — strategy council, paper automation and validation
+
+This combined release adds a deterministic specialist-rule council with inspectable votes; persistent global paper automation controls; detailed per-trade historical replay over already stored local OHLC bars; an explicitly armed single-process Live-Paper worker using existing quote-side simulated fills and local protection records; fail-closed worker/recovery checks; and a persistent paper-forward evidence report. Historical P&L remains per-pair quote-currency units. The forward assessment is an equal-weight normalized diagnostic, not account equity or a live-readiness certificate.
+
+Automated paper entries are OFF by default and require the existing realized daily-loss/drawdown circuit breaker to be configured/enabled. The worker is process-local and never restores on startup. Real broker account reads and real order routes remain absent; `LIVE_TRADING_ENABLED` remains hard-disabled. Historical replay uses bars already present in `.data`; this release does not download history or use synthetic demo data as evidence.

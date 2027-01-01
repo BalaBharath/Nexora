@@ -2681,3 +2681,27 @@ full `scripts/run-tests.ps1`, dashboard `npm run build`, inspect the Trading
 Cockpit journal in connected and disconnected states, and review git diff.
 
 NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL
+
+NEXORA COMBINED BUILDS 3.8.0–4.3.0 — STRATEGY COUNCIL, PAPER AUTOMATION AND EVIDENCE
+
+Base revision: c45fd654bf66b96c39c38fda2a6f57de5cb1df5d
+
+Build 3.8.0 adds an explainable deterministic specialist council. It evaluates data readiness, market regime, EMA alignment, short-term momentum and broker spread. Live news context abstains because no live news adapter is connected to this candidate pipeline. The result is only qualification for independent risk review.
+
+Build 3.9.0 adds persistent global paper automation controls, default OFF. Controls are independently saved and the worker requires a separate arm action. Existing portfolio risk and configured realized-loss/drawdown circuit breakers remain authoritative.
+
+Build 4.0.0 adds detailed historical trade replay over locally archived OHLC bars, storing per-trade entries/exits, stop/target levels, exit reasons, costs, quote-currency P&L and per-pair equity/drawdown curves. The local-archive coverage inspector reports valid bars and requires at least 60 per pair/range. Entries use next-bar open; if a stop and target are both touched in one candle, stop is assumed first. Unlike quote currencies are not aggregated.
+
+Build 4.1.0 adds an explicitly armed single-process Live-Paper strategy worker. It uses active broker quote snapshots, candidate council approval, current USD conversion sizing, existing portfolio/circuit-breaker checks, unique candidate idempotency, the existing paper order ledger and local SL/TP protection. The worker remains bound to the broker/provider identity active at arm time; a source switch/disconnect fail-closes new entries. It checks monitor assumptions and can re-arm the local protection monitor for matching existing protected paper positions after an operator explicitly arms the worker following API restart. Disabling the global policy signals the worker to stop. It never sends a real broker order and does not auto-start at API launch.
+
+Build 4.2.0 adds fail-closed pause on worker errors, local reconciliation of automation attempts/positions/protection and append-only audit events. Reconciliation is read-only. The worker/monitor design supports one local API process only.
+
+Build 4.3.0 adds persistent paper-forward evidence reports based on closed simulated positions. Returns are normalized per entry notional; results are not account equity, consolidated USD P&L, profitability proof or permission for real trading.
+
+HISTORICAL DATA REQUIREMENT
+Historical replay needs a sufficient, complete local bar archive for every selected pair/timeframe/date range. This combined package does not download historical data. Use the existing Data Hub/local archive pipeline; any future provider backfill must be explicitly reviewed for coverage, data rights, AWS costs and limits. Synthetic demo fixtures are never performance evidence.
+
+SAFETY
+Automation is default OFF. It requires the existing realized daily-loss/drawdown circuit breaker to be configured and enabled. The existing process-local paper protection monitor separately manages local simulated protective checks. Stopping new entries does not stop the protection monitor. No live account information, credentials or real broker order route is added. `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+NEXORA_BUILDS_3_8_TO_4_3
