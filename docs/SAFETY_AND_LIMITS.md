@@ -1,4 +1,4 @@
-# Safety, scope and limitations — Build 0.5.0
+# Safety, scope and limitations — Build 3.1.0
 
 1. Active scope is the seven configured Forex major pairs only. Gold, Indian exchange instruments, crypto, global equities, indices and other commodities are deferred.
 2. Spot Forex is OTC and fragmented. A broker's quotes or market-book view are source-specific, not a consolidated global order book. Preserve broker/provider identity and never sum unrelated book quantities.
@@ -59,3 +59,14 @@ NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
 - No external market download, credential access, broker account read or real order submission is introduced. `LIVE_TRADING_ENABLED` remains hard-disabled.
 
 NEXORA_BUILDS_2_6_TO_2_8
+
+## Builds 2.9.0–3.1.0 — protective monitor safety
+
+- Batch checks include only open positions with an ACTIVE protection record. Each position result is isolated; a stale/missing quote for one position does not hide the results for other positions.
+- The monitor is process-local and OFF by default. It can run only after an explicit start request, a connected MT5 source and at least one ACTIVE protective level attached to the connected broker.
+- Poll interval is bounded to 1–60 seconds. Slippage and commission are explicit operator inputs; zero is allowed only when the operator explicitly supplies zero.
+- Each sweep uses the existing quote-side protection checker and paper close path. LONG protection evaluates bid; SHORT protection evaluates ask. The close path re-reads a fresh quote and applies the stated adverse slippage/commission assumptions.
+- Stale quotes, disconnected feeds, recorder gaps, polling gaps and price gaps can delay or worsen simulated exits. This monitor is not a broker-side protective order and cannot guarantee a trigger or fill at the configured level.
+- Only one monitor worker runs in an API process. Manual batch sweeps serialize with monitor sweeps. The worker stops when no ACTIVE protections remain, on MT5 disconnect and API shutdown; it is not automatically restored after restart. Multiple API worker processes are not coordinated and are outside the supported local-single-process setup.
+- No broker order endpoint, account credential read, market download or real execution is added. `LIVE_TRADING_ENABLED` remains hard-disabled.
+NEXORA_BUILDS_2_9_TO_3_1

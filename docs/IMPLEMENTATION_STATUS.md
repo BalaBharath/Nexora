@@ -1,4 +1,4 @@
-# Nexora implementation status — Build 2.2.0
+# Nexora implementation status — Build 3.1.0
 
 ## Implemented foundations
 
@@ -363,3 +363,12 @@ NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
 Implemented in this overlay: live-paper stop/target persistence and explicit protective checks; close-time USD conversion of realized paper P&L; optional daily realized-loss and realized drawdown entry circuit breakers; and fresh active-broker currency exposure reporting. Not implemented: background protective monitoring, guaranteed stop execution, unrealized-P&L circuit breakers, financing, margin, leverage, broker lot constraints, historical-paper risk controls, autonomous strategy execution or real broker execution.
 
 NEXORA_BUILDS_2_6_TO_2_8
+
+## Builds 2.9.0–3.1.0 — paper protection operations
+
+Implemented: a user-triggered sweep for all ACTIVE protective levels; a single process-local, explicitly started/stopped monitor with 1–60 second bounded polling; explicit operator slippage/commission inputs; active-broker protection filtering; per-position results, sweep/error counters and last-run status; automatic stop when no ACTIVE protections remain; monitor shutdown on MT5 disconnect and API shutdown; dashboard controls and health status.
+
+Not implemented: broker-side stop/target orders, guaranteed stop execution, guaranteed-lossless tick surveillance, monitor persistence across API restarts, multi-process coordination, real broker execution, or automatic strategy entry. Monitoring uses the latest recorded active-broker quote and the existing simulated paper close logic.
+
+NEXORA_BUILDS_2_9_TO_3_1
+NEXORA_BUILDS_2_9_TO_3_1

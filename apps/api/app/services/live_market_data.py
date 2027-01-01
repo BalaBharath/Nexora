@@ -138,6 +138,12 @@ class LiveMarketDataService:
             live_tick_recorder.stop()
         except ImportError:
             pass
+        # Explicitly armed paper protection worker must stop before MT5 disconnect.
+        try:
+            from .paper_protection_monitor import paper_protection_monitor
+            paper_protection_monitor.stop()
+        except Exception:
+            pass
         with self._lock:
             if self._provider is not None:
                 try:

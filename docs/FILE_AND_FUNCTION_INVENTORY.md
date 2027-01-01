@@ -1,4 +1,4 @@
-# File and function inventory — build 0.9.0
+# File and function inventory — builds 2.9.0–3.1.0
 
 - Tracked project source files (excluding runtime data/caches): **124** (122 project files + this inventory + the master TXT).
 - Python named function/method definitions: **203** (142 application, 48 tests/fixtures, 13 updater/tooling).
@@ -963,3 +963,16 @@ NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
 - Tests: `test_paper_protection.py`, `test_paper_circuit_breakers.py`, `test_paper_currency_exposure.py`, and `test_paper_risk_controls_api.py`.
 
 NEXORA_BUILDS_2_6_TO_2_8
+
+## Builds 2.9.0–3.1.0 inventory appendix
+
+- `apps/api/app/services/paper_protection_monitor.py`: `_validate_cost`, `check_all_protections`, `PaperProtectionMonitor`, `status`, `start`, `_run`, `stop`; serializes batch checks and manages the explicit process-local worker.
+- `apps/api/app/api/paper_protection_monitor.py`: `ProtectionSweepRequest`, `ProtectionMonitorStartRequest`, `check_all`, `monitor_status`, `monitor_start`, `monitor_stop`.
+- `apps/dashboard/src/PaperProtectionMonitorPanel.tsx`: batch check controls, explicit monitor start/stop, polling interval and exit-cost inputs, run/trigger/error counters and health display.
+- `apps/api/app/main.py`: registers the monitor API router and advances the release metadata.
+- `apps/api/app/services/live_market_data.py`: stops the paper protection monitor before closing the active MT5 adapter.
+- `apps/dashboard/src/DataHub.tsx`: renders the monitor panel.
+- `apps/dashboard/src/PaperProtectionPanel.tsx`: clarifies that single-position checks remain manual while the optional monitor is separately armed.
+- `tests/test_paper_protection_monitor.py`: batch filtering, per-position failure isolation, input limits and default-off monitor behaviour.
+- `tests/test_paper_protection_monitor_api.py`: route and request-validation checks.
+NEXORA_BUILDS_2_9_TO_3_1

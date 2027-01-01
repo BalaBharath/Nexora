@@ -2562,3 +2562,34 @@ background strategy execution, external market-data downloads, broker account
 reads, or real order routes are enabled. LIVE_TRADING_ENABLED remains false.
 
 NEXORA_BUILDS_2_6_TO_2_8
+
+NEXORA BUILDS 2.9.0–3.1.0 — MANAGED PAPER PROTECTION MONITORING
+
+Build 2.9.0 adds an explicitly requested batch sweep across every open position
+with ACTIVE stop-loss/take-profit levels. A stale quote or other error for one
+position is reported separately and does not suppress other per-position
+results.
+
+Build 3.0.0 adds one process-local protection monitor. It is OFF by default and
+requires the operator to start it with a 1–60 second poll interval plus explicit
+slippage and commission assumptions. Each poll uses the latest recorded quote
+from the active MT5 broker and the existing paper-only protection/close path.
+
+Build 3.1.0 adds monitor state, last-run time, run/check/trigger/error counters,
+manual batch-check controls, single-worker serialization, and shutdown when
+MT5 disconnects or the API stops. A backend restart does not restore the
+monitor; the operator must arm it again. The supported deployment remains one
+local API process; multiple worker processes are not coordinated.
+
+CRITICAL BOUNDARIES
+The monitor is not a broker-side stop order, a guaranteed fill, guaranteed
+lossless tick surveillance, or continuous exchange-grade execution. Polling,
+recorder and price gaps can delay detection and worsen simulated exit prices.
+LONG triggers evaluate bid and SHORT triggers evaluate ask. The existing
+close function obtains a fresh quote again and applies the explicitly entered
+adverse slippage and commission. No broker account information, credentials,
+market downloads, or real order routes are introduced. LIVE_TRADING_ENABLED
+remains hard-disabled.
+
+NEXORA_BUILDS_2_9_TO_3_1
+NEXORA_BUILDS_2_9_TO_3_1

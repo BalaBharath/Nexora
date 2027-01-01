@@ -12,6 +12,7 @@ import PortfolioRiskPanel from './PortfolioRiskPanel'
 import PaperProtectionPanel from './PaperProtectionPanel'
 import PaperCircuitBreakerPanel from './PaperCircuitBreakerPanel'
 import PaperCurrencyExposurePanel from './PaperCurrencyExposurePanel'
+import PaperProtectionMonitorPanel from './PaperProtectionMonitorPanel'
 import { api } from './api'
 import './data-hub.css'
 
@@ -179,7 +180,7 @@ function DataHub() {
   return (
     <div className="data-hub">
       <div className="page-heading">
-        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 1.3.0</div>
+        <div className="eyebrow">FOREX DATA INTELLIGENCE / BUILD 3.1.0</div>
         <h1>Data hub</h1>
         <p>Inspect OHLC and historical tick archives, review source provenance, identify potential gaps and audit data quality.</p>
       </div>
@@ -201,6 +202,7 @@ function DataHub() {
       <PaperProtectionPanel />
       <PaperCircuitBreakerPanel />
       <PaperCurrencyExposurePanel />
+      <PaperProtectionMonitorPanel />
       <PointInTimeReplayPanel />
       <NewsMacroPanel />
       <LiveMarketPanel />

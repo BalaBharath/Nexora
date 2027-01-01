@@ -1,0 +1,58 @@
+NEXORA BUILDS 2.9.0–3.1.0 HANDOFF
+=================================
+
+Purpose
+-------
+Add a carefully bounded operator-controlled protection workflow for the
+live-paper ledger. Existing stop-loss/take-profit levels can be checked in one
+batch, then optionally monitored by one process-local worker.
+
+Functional scope
+----------------
+2.9.0: POST /api/risk/protection/check-all checks all open positions whose
+protection state is ACTIVE. It reports each position independently, counting
+successful checks, triggered exits and failures. It does not create orders
+for positions without protective levels.
+
+3.0.0: POST /api/risk/protection/monitor/start explicitly arms a daemon thread.
+The request supplies a 1–60 second interval, slippage bps and commission bps
+per side. A fresh connected MT5 source and at least one ACTIVE protective
+position are required. The first sweep runs immediately, then at the chosen
+interval. A second start while running returns the current monitor status.
+
+3.1.0: GET /api/risk/protection/monitor exposes process-local health/counters.
+POST /api/risk/protection/monitor/stop stops the worker. Batch sweeps and
+monitor sweeps share a lock. The worker stops on MT5 disconnect and API
+shutdown. Data Hub displays manual sweep, start/stop, interval, costs, counters
+and last error.
+
+Execution details
+-----------------
+The service reuses check_and_execute_protection() and
+close_live_paper_position(). A trigger is evaluated using LONG bid or SHORT
+ask. The existing close function obtains a new fresh quote before simulated
+exit and applies the user-supplied adverse slippage and commission. No new
+price-fill algorithm is introduced.
+
+Operational constraints
+-----------------------
+- OFF by default; never auto-starts on boot or application startup.
+- Process-local only; monitor state/counters reset at API restart.
+- Single API process only; multiple worker processes are not coordinated.
+- Monitor requires ongoing fresh quotes in the existing live_ticks recorder.
+- Stop/target trigger and fill at the configured price are not guaranteed.
+- Stale quotes, recorder gaps, polling gaps and market gaps are operational
+  limitations. This is not a broker-held stop or continuous exchange feed.
+- No real broker order route/account access; LIVE_TRADING_ENABLED remains false.
+
+Validation
+----------
+Run tests/test_paper_protection_monitor.py and
+ tests/test_paper_protection_monitor_api.py, then the full backend suite and
+ dashboard npm run build. On the user's machine, manually verify status is
+ STOPPED after backend restart, explicit start works only when MT5 and active
+ protections are available, and stop/disconnect ends the worker.
+
+Base revision: 3882e3390b1e82846068e4289775615c5fa9527d
+Direct main workflow: apply -> validate -> git add -> commit -> git push origin main.
+No PR or feature branch is part of this project workflow.

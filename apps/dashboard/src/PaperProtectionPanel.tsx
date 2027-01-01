@@ -80,6 +80,6 @@ export default function PaperProtectionPanel() {
       <div className="table-wrap"><table><thead><tr><th>Pair</th><th>Side</th><th>Base units</th><th>Stop</th><th>Target</th><th>Protection state</th><th>Broker</th></tr></thead>
         <tbody>{items.map(item => <tr key={item.position_id}><td><b>{item.symbol}</b></td><td>{item.side}</td><td>{item.quantity_units.toLocaleString()}</td><td>{item.stop_loss_price ?? '—'}</td><td>{item.take_profit_price ?? '—'}</td><td>{item.protection_status ?? 'NOT SET'}</td><td>{item.broker_label}</td></tr>)}</tbody></table></div>
     </>}
-    <p className="data-footnote">Checks are user-triggered; there is no background monitor. LONG triggers use bid; SHORT triggers use ask. When a level is crossed, Nexora closes the simulated position using the existing fresh-quote paper-close path with the slippage and commission entered above. Polling gaps, gaps through a level and execution uncertainty can change the fill price. No broker orders are sent.</p>
+    <p className="data-footnote">Single-position checks remain user-triggered. The separately armed paper protection monitor is off by default and controlled in the Protection Monitor panel. LONG triggers use bid; SHORT triggers use ask. When a level is crossed, Nexora closes the simulated position using the existing fresh-quote paper-close path with the slippage and commission entered above. Polling gaps, gaps through a level and execution uncertainty can change the fill price. No broker orders are sent.</p>
   </section>
 }

@@ -62,3 +62,13 @@ NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
 All operations are paper-only. Stop/target checks do not run in the background. Circuit breakers use close-time USD-converted realized P&L and fail closed on unconverted closes. Exposure totals are withheld when required quotes are missing or stale.
 
 NEXORA_BUILDS_2_6_TO_2_8
+
+## Builds 2.9.0–3.1.0 protection operations
+
+- `POST /api/risk/protection/check-all`: one user-triggered sweep of every open position with ACTIVE protection.
+- `GET /api/risk/protection/monitor`: process-local monitor status and counters.
+- `POST /api/risk/protection/monitor/start`: explicitly arm the monitor with a 1–60 second interval and explicit simulated exit-cost assumptions.
+- `POST /api/risk/protection/monitor/stop`: stop the worker.
+
+The monitor is off by default, stops on MT5 disconnect or API shutdown, and does not survive a backend restart. It uses the latest recorded quote and the existing simulated close path only.
+NEXORA_BUILDS_2_9_TO_3_1

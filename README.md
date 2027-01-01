@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 2.8.0 — Live-Paper Risk Controls
+**Release:** Builds 2.9.0–3.1.0 — Managed Paper Protection Monitoring
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -267,3 +267,10 @@ NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
 These controls apply only to the live-paper ledger. Protective checks are user-triggered, not background monitored. Circuit breakers count realized closes only, not unrealized P&L, financing or margin. No real broker order route is added.
 
 NEXORA_BUILDS_2_6_TO_2_8
+
+## Builds 2.9.0–3.1.0 — Managed paper protection monitoring
+
+Build 2.9.0 adds an explicit batch sweep across all open positions with ACTIVE protective levels. Build 3.0.0 adds a single process-local monitor which can be started and stopped explicitly by the operator, with a bounded 1–60 second interval and explicit slippage/commission assumptions. Build 3.1.0 adds monitor health, counters and safe lifecycle handling: one worker per API process, no automatic startup, stop on MT5 disconnect and API shutdown, and a dashboard status/control panel.
+
+The monitor uses the latest recorded MT5 quotes and the existing simulated paper close path. It is not a broker-side stop, guaranteed fill, guaranteed-lossless tick watcher or real order route. A backend restart stops it; the operator must explicitly arm it again. MT5 and the tick recorder must provide fresh quotes. See `README-BUILDS-2.9-3.1-APPLY.txt`.
+NEXORA_BUILDS_2_9_TO_3_1
