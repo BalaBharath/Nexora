@@ -133,7 +133,7 @@ def evaluate_paper_entry(*, symbol: str, side: str, quantity_units: float,
     if len(counted) >= MAX_OPEN_POSITIONS:
         reasons.append(f"Portfolio position limit reached ({MAX_OPEN_POSITIONS}), including pending entries.")
     if len(same_symbol) >= MAX_OPEN_POSITIONS_PER_SYMBOL:
-        reasons.append(f"An open or pending {symbol} entry already exists; the per-pair limit is {MAX_OPEN_POSITIONS_PER_SYMBOL}.")
+        reasons.append(f"An open {symbol} position already exists or a pending {symbol} entry exists; the per-pair limit is {MAX_OPEN_POSITIONS_PER_SYMBOL}.")
     if not circuit_breaker["approved"]:
         reasons.extend(circuit_breaker["reasons"])
     return {

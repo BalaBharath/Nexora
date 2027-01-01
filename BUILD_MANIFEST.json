@@ -9,7 +9,7 @@
     "apps/api/app/services/unified_algorithm.py": "88b5cf39d76f78965e433772934600186b77061a",
     "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
     "apps/api/app/services/unified_paper.py": "70884ca603f2446870f561c4a95a8c4258d022c2",
-    "apps/api/app/services/portfolio_risk.py": "a33e9a5427cedf14ba58c244c7152050210457c1",
+    "apps/api/app/services/portfolio_risk.py": "816458879c10d15d5aafab3841e9118fea7b07d9",
     "apps/api/app/main.py": "6b3d64fc42c4cabd8cbd9b65b572af4691dbf672",
     "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
     "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
