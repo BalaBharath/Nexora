@@ -1,7 +1,7 @@
 MASTER PROJECT HANDOFF RECORD
 PROJECT: NEXORA — FOREX QUANTITATIVE RESEARCH AND AUTONOMOUS TRADING SYSTEM
 Document name: Everythign about Project.txt
-Version: 2.2.0
+Version: 3.7.0
 Created: 30 December 2026
 Status: Builds 1.0.0–1.8.0 provide the read-only MT5 quote bridge, polling-based live quote recorder, completed bid/ask bars, manual paper fills, live-market feature/regime/strategy intelligence and seven-pair opportunity ranking. Builds 1.9.0–2.2.0 add local archive/storage accounting, bounded sample-based acquisition planning, batch import of existing tick-derived bars into the point-in-time archive, quote-side cost sensitivity and chronological walk-forward diagnostics. Real broker execution remains hard-disabled.
 
@@ -2651,3 +2651,33 @@ The 30m view is derived only from six consecutive full 5m bars. Existing open pa
 The complete product architecture is documented in docs/PRODUCT_WORKSPACE_SPEC.md. Still future work: persistent opportunity alerts, push notifications, autonomous agent orchestration, synchronized chart interactions, historical per-trade replay, equity/drawdown curves, WebSocket data distribution, real market-depth feeds and any legal/technical review for real execution. Candidate rule strength is not a probability. `LIVE_TRADING_ENABLED` remains false.
 
 NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
+
+NEXORA BUILD 3.7.0 — PERSISTENT OPPORTUNITY AND DATA-STATE JOURNAL
+
+Verified upstream base when this overlay was prepared:
+c0ff57b17d9e9e7a5b03bdfd43aad2b056bc906f (main)
+
+The Trading Cockpit includes an operator-controlled opportunity journal. While
+capture is enabled and the Live-Paper cockpit remains open, a browser-driven
+15-second capture asks the backend to evaluate the existing seven-pair 1m
+research snapshot. Candidate detection is written once per provider/broker and
+candidate ID. Candidates that disappear are marked NO_LONGER_QUALIFIED only
+when their pair's current data state is READY. Data-state transitions are also
+recorded so stale, warming-up and disconnected periods remain visible.
+
+Each event records the source, pair, timeframe, strategy, direction, rule
+strength, rank, regime, bar-close time and relevant reason/context. Events are
+stored in an append-only SQLite table and can be inspected after the live
+candidate has changed or disappeared. The UI offers explicit Start/Pause
+controls. Capture stops when paused or when the page is closed; this is not a
+backend background worker or a guaranteed notification service.
+
+No market data is downloaded. No recorder is started automatically. No broker
+account is read. No paper or real order is created, modified, closed or routed.
+LIVE_TRADING_ENABLED remains false.
+
+Local verification required before commit: run `tests/test_opportunity_journal.py`,
+full `scripts/run-tests.ps1`, dashboard `npm run build`, inspect the Trading
+Cockpit journal in connected and disconnected states, and review git diff.
+
+NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL

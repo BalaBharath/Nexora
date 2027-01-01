@@ -106,3 +106,13 @@ NEXORA_BUILD_3_5_0_TRADING_COCKPIT
 - `LIVE_TRADING_ENABLED` remains hard-disabled.
 
 NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
+
+## Build 3.7.0 journal boundaries
+
+- Journal capture is explicit and browser-driven at a 15-second cadence only while enabled on the open Trading Cockpit. Closing the page or pausing capture stops new observations.
+- Candidate detection and invalidation are observations from existing deterministic research rules, not trade approvals, probabilities or orders.
+- A candidate is marked no-longer-qualified only when its pair has a READY current snapshot. Stale/disconnected/warming-up data cannot falsely invalidate it.
+- The journal is a local append-only SQLite event history. It is not a push-notification service, guaranteed alerting system, multi-process scheduler or lossless market-data recorder.
+- No paper order is created, modified or closed. No broker account data is read. `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL

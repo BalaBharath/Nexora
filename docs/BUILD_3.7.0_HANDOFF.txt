@@ -1,0 +1,52 @@
+NEXORA BUILD 3.7.0 — PERSISTENT OPPORTUNITY AND DATA-STATE JOURNAL
+
+Target branch: main only. Exact required base:
+c0ff57b17d9e9e7a5b03bdfd43aad2b056bc906f
+
+PURPOSE
+Build 3.6.0 displays the current seven-pair opportunity snapshot, but a candidate
+can disappear when the next completed bar changes the research output. Build
+3.7.0 adds a local append-only record of candidate lifecycle and pair data-state
+transitions so the operator can inspect what appeared, what stopped qualifying,
+and whether data quality blocked the view.
+
+DELIVERED IN 3.7.0
+- New SQLite append-only table `live_opportunity_journal` with UPDATE/DELETE
+  triggers that reject mutation of journal events.
+- Source-scoped events include provider ID and broker label.
+- Candidate detection is recorded once per source/candidate ID, including pair,
+  timeframe, strategy, direction, rule strength, rank, regime, bar-close time,
+  reason and feature/quote context.
+- Candidate no-longer-qualified events are recorded only when the pair's latest
+  1m research snapshot is READY and the previous candidate is absent.
+- Warming-up and stale states are recorded only on transitions. After a source
+  has been seen at least once, a disconnected adapter transition is recorded
+  against that last-known provider/broker identity. A stale/disconnected pair
+  does not falsely invalidate its previous candidate.
+- New API endpoints: POST capture, GET events and GET status.
+- Trading Cockpit has explicit Start/Pause journal controls and event history.
+- Capture cadence is 15 seconds while the operator has enabled it and the
+  cockpit remains open. It stops when paused, unmounted or the page is closed.
+
+LIMITS
+- This is a research event journal, not notification delivery, guaranteed alerts,
+  a backend scheduler, WebSocket stream or lossless tick recorder.
+- Candidate scoring remains existing deterministic rule strength, not win
+  probability or expected return.
+- It does not approve, create, modify or close paper orders.
+- No autonomous strategy agents, broker account reads, real order path or
+  external market-data downloads are added.
+- No new Python/JavaScript dependencies are introduced.
+- `LIVE_TRADING_ENABLED` remains false.
+
+VALIDATION REQUIRED ON USER MACHINE
+1. Focused: `python -m pytest -q tests\test_opportunity_journal.py`
+2. Full backend: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force`
+   then ` .\scripts\run-tests.ps1`
+3. Frontend: `cd apps\dashboard`, `npm run build`, `cd ..\..`
+4. Inspect connected Live-Paper journal start/pause, candidate detection,
+   event de-duplication, data-state changes, disconnect behaviour and historical
+   event visibility.
+5. Review `git status --short`, `git diff --check`, stage, commit and push main.
+
+No commit, push, branch or PR is performed by the updater.

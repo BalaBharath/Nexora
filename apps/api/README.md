@@ -104,3 +104,13 @@ The seven-pair monitor reuses `GET /api/live-market/status`, `GET /api/live-mark
 No backend route, database migration or package is added in this release. The dashboard's polling is bounded to the selected local workstation and uses the existing local API. It does not place or modify orders.
 
 NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
+
+## Build 3.7.0 opportunity journal API
+
+- `POST /api/live-market/opportunity-journal/capture`: explicitly compute the current live 1m research snapshot and append any new candidate/data-state lifecycle events. This endpoint does not submit paper orders.
+- `GET /api/live-market/opportunity-journal/events?limit=50`: read recent append-only journal events; optional `symbol` filter.
+- `GET /api/live-market/opportunity-journal/status`: report event count, last event time and capture policy.
+
+The dashboard calls capture only while the operator has enabled the journal on the Trading Cockpit. Its 15-second cadence is browser-driven, not a backend worker; closing the page stops capture. A connected current MT5 provider/broker is required to persist live observations. Disconnected snapshots are returned as not-recorded and do not invalidate existing candidates.
+
+NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL

@@ -87,3 +87,13 @@ A convincing strategy needs chronologically correct point-in-time data, bid/ask-
 These remain future engineering milestones and must not be described as delivered until implemented and tested.
 
 NEXORA_PRODUCT_WORKSPACE_SPEC_V1
+
+## Build 3.7.0 — opportunity lifecycle journal
+
+The Trading Cockpit now has an operator-controlled live opportunity journal. While enabled in Live-Paper, the browser asks the backend to capture the current 1m seven-pair intelligence snapshot every 15 seconds. Candidate detection is persisted once per candidate/provider/broker. When a candidate disappears from a pair's current research output while that pair remains data-READY, a no-longer-qualified event is appended. Pair data-state changes (for example warming-up, stale, ready or live-feed-not-ready) are also recorded only when state transitions.
+
+The event payload retains provider/broker identity, pair, timeframe, strategy, side, rank, rule strength, regime, completed-bar time, reasons and available feature/quote context. The event ledger is append-only and can be inspected after the candidate is no longer current.
+
+This first journal is intentionally browser-driven, not a background service. Capture stops when the operator pauses it or closes the cockpit. A disconnected/stale feed does not invalidate previously detected candidates. No notification delivery, autonomous decision coordinator, paper-order submission or real execution is added. Future milestones may add durable service-side scheduling, alert delivery with acknowledgements, chart event navigation and historical per-trade replay, after separate design and reliability tests.
+
+NEXORA_PRODUCT_SPEC_BUILD_3_7_0

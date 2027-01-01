@@ -401,3 +401,16 @@ Implemented in the dashboard: seven-pair completed-1m overview cards; read-only 
 Not implemented: autonomous agent execution, automated order routing, historical per-trade replay, persistent opportunity alerts/notifications, WebSockets, centralized FX depth, calibrated probability, equity curve or live-real execution. Candidate rule-strength is not win probability. The UI remains read-only.
 
 NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
+
+## Build 3.7.0 — persistent opportunity lifecycle journal
+
+Implemented in source:
+- Append-only SQLite journal with immutable event rows for candidate detection, candidate no-longer-qualified transitions and pair data-state changes.
+- Candidate records retain provider/broker identity, symbol, timeframe, strategy, direction, rank, rule strength, regime, bar-close time, reasons and selected feature/quote context.
+- Repeated 15-second captures do not duplicate the same candidate for the same provider/broker/candidate ID.
+- Candidate invalidation occurs only when that pair's current 1m state is READY; stale, warming-up and disconnected pairs do not erase a candidate from the journal.
+- New API read/capture endpoints and a Trading Cockpit panel with explicit Start/Pause capture controls.
+
+Capture is browser-driven while the cockpit is open; no background scheduler or autonomous strategy/order execution is introduced. User-machine test and UI validation are required before commit.
+
+NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL

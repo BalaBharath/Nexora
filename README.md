@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 3.6.0 — Seven-Pair Opportunity Monitor and Multi-Timeframe Workstation
+**Release:** Build 3.7.0 — Persistent Opportunity and Data-State Journal
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -300,3 +300,11 @@ The 1m, 5m, 15m and 1h charts reuse existing APIs. The 30m chart is derived from
 This is a read-only monitor/workstation. It does not run autonomous agents, approve trades, submit or close paper orders, connect a real account, persist disappearing opportunity alerts, provide global Forex market depth, or create historical per-trade replay/equity curves. `LIVE_TRADING_ENABLED` remains false.
 
 NEXORA_BUILD_3_6_0_OPPORTUNITY_WORKSTATION
+
+## Build 3.7.0 — persistent opportunity and data-state journal
+
+Adds an explicit, append-only research journal for live 1m opportunity snapshots. While the operator enables capture in the Trading Cockpit, the browser requests a read-only snapshot every 15 seconds. The API persists a candidate once per provider/broker/candidate ID, records when a candidate is no longer present after its pair has a READY snapshot, and records data-state transitions. A stale or disconnected pair does not falsely invalidate an earlier candidate.
+
+The journal is observational and does not start the MT5 recorder, run a background worker, create/modify/close paper orders, read broker account information, or enable real execution. Capture pauses when disabled or when the cockpit page is closed. Events are stored locally in SQLite with append-only update/delete protection. No paid APIs, cloud services, external market downloads or new dependencies are added.
+
+NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL

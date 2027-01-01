@@ -7,6 +7,8 @@ import LivePaperPanel from './LivePaperPanel'
 import LiveIntelligencePanel from './LiveIntelligencePanel'
 /* NEXORA_BUILD_3_5_0_TRADING_COCKPIT */
 import TradingCockpit from './TradingCockpit'
+/* NEXORA_BUILD_3_7_0_OPPORTUNITY_JOURNAL */
+import OpportunityJournalPanel from './OpportunityJournalPanel'
 
 type Mode = 'LIVE_REAL' | 'LIVE_PAPER' | 'HISTORICAL_PAPER'
 type Page = 'Trading Cockpit' | 'Overview' | 'Market Monitor' | 'Intelligence' | 'Decision Flow' | 'Opportunity Board' | 'Portfolio & Risk' | 'News & Events' | 'Research Lab' | 'Data Hub' | 'System Health'
@@ -289,7 +291,7 @@ function App() {
   </>
 
   const renderPage = () => {
-    if (page === 'Trading Cockpit') return <><PageHeading eyebrow="BUILD 3.5.0 / UNIFIED WORKSPACE" title="Trading cockpit" subtitle="One mode-aware workspace for archived candles, broker-scoped live-paper data, research context and the simulated execution ledger." /><TradingCockpit mode={mode} /></>
+    if (page === 'Trading Cockpit') return <><PageHeading eyebrow="BUILD 3.5.0 / UNIFIED WORKSPACE" title="Trading cockpit" subtitle="One mode-aware workspace for archived candles, broker-scoped live-paper data, research context and the simulated execution ledger." /><><OpportunityJournalPanel mode={mode} /><TradingCockpit mode={mode} /></></>
     if (page === 'Overview') {
       if (mode === 'HISTORICAL_PAPER') return renderHistoricalPaper()
       if (mode === 'LIVE_PAPER') return renderLivePaper()

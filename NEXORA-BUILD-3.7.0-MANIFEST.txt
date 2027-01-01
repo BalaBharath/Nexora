@@ -1,0 +1,48 @@
+NEXORA BUILD 3.7.0 FILE MANIFEST
+================================
+Base revision: c0ff57b17d9e9e7a5b03bdfd43aad2b056bc906f
+Target branch: main (direct update only; no branches or PRs)
+
+PACKAGE FILES
+-------------
+- overlay/opportunity_journal.py
+- overlay/opportunity_journal_api.py
+- overlay/OpportunityJournalPanel.tsx
+- overlay/opportunity-journal.css
+- overlay/test_opportunity_journal.py
+- overlay/BUILD_3.7.0_HANDOFF.txt
+- scripts/apply-build-3.7.0.py
+- README-BUILD-3.7.0-APPLY.txt
+- NEXORA-BUILD-3.7.0-MANIFEST.txt
+
+PROJECT FILES CREATED BY THE GUARDED UPDATER
+--------------------------------------------
+- apps/api/app/services/opportunity_journal.py
+- apps/api/app/api/opportunity_journal.py
+- apps/dashboard/src/OpportunityJournalPanel.tsx
+- apps/dashboard/src/opportunity-journal.css
+- tests/test_opportunity_journal.py
+- docs/BUILD_3.7.0_HANDOFF.txt
+
+PROJECT FILES MODIFIED BY THE GUARDED UPDATER
+---------------------------------------------
+- apps/api/app/main.py
+- apps/dashboard/src/App.tsx
+- README.md
+- apps/api/README.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/SAFETY_AND_LIMITS.md
+- docs/PRODUCT_WORKSPACE_SPEC.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- Everything about project/Everythign about Project.txt
+
+RUNTIME DATA EXCLUDED
+--------------------
+.env, .data, SQLite databases/WAL, raw BI5/Parquet, MT5 settings, .venv,
+node_modules, caches, logs, dist and build output.
+
+EXTERNAL SIDE EFFECTS
+---------------------
+No market-data download, paid/cloud service, broker account read, broker order,
+recorder auto-start, commit, push, branch creation or pull request.
+LIVE_TRADING_ENABLED remains hard-disabled.
