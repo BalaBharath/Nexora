@@ -5,14 +5,17 @@ import LiveMarketPanel from './LiveMarketPanel'
 import LiveRecorderPanel from './LiveRecorderPanel'
 import LivePaperPanel from './LivePaperPanel'
 import LiveIntelligencePanel from './LiveIntelligencePanel'
+/* NEXORA_BUILD_3_5_0_TRADING_COCKPIT */
+import TradingCockpit from './TradingCockpit'
 
 type Mode = 'LIVE_REAL' | 'LIVE_PAPER' | 'HISTORICAL_PAPER'
-type Page = 'Overview' | 'Market Monitor' | 'Intelligence' | 'Decision Flow' | 'Opportunity Board' | 'Portfolio & Risk' | 'News & Events' | 'Research Lab' | 'Data Hub' | 'System Health'
+type Page = 'Trading Cockpit' | 'Overview' | 'Market Monitor' | 'Intelligence' | 'Decision Flow' | 'Opportunity Board' | 'Portfolio & Risk' | 'News & Events' | 'Research Lab' | 'Data Hub' | 'System Health'
 type NavItem = { page: Page; description: string; group: string }
 
 type Agent = { id: string; name: string; parent: string | null; status: string; description: string }
 
 const navigation: NavItem[] = [
+  { page: 'Trading Cockpit', description: 'Unified chart, market context and paper ledger', group: 'Workspace' },
   { page: 'Overview', description: 'System snapshot and activity', group: 'Workspace' },
   { page: 'Market Monitor', description: 'Forex pair and dataset coverage', group: 'Workspace' },
   { page: 'Intelligence', description: 'Agent hierarchy and runtime traces', group: 'Intelligence' },
@@ -286,6 +289,7 @@ function App() {
   </>
 
   const renderPage = () => {
+    if (page === 'Trading Cockpit') return <><PageHeading eyebrow="BUILD 3.5.0 / UNIFIED WORKSPACE" title="Trading cockpit" subtitle="One mode-aware workspace for archived candles, broker-scoped live-paper data, research context and the simulated execution ledger." /><TradingCockpit mode={mode} /></>
     if (page === 'Overview') {
       if (mode === 'HISTORICAL_PAPER') return renderHistoricalPaper()
       if (mode === 'LIVE_PAPER') return renderLivePaper()

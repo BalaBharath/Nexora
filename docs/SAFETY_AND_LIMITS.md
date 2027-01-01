@@ -1,4 +1,4 @@
-# Safety, scope and limitations — Build 3.1.0
+# Safety, scope and limitations — Build 3.5.0
 
 1. Active scope is the seven configured Forex major pairs only. Gold, Indian exchange instruments, crypto, global equities, indices and other commodities are deferred.
 2. Spot Forex is OTC and fragmented. A broker's quotes or market-book view are source-specific, not a consolidated global order book. Preserve broker/provider identity and never sum unrelated book quantities.
@@ -79,3 +79,15 @@ NEXORA_BUILDS_2_9_TO_3_1
 - Historical runs keep equal subaccounts per selected pair. P&L uses abstract simulation-capital units only. Contract size, pip value, broker account currency and quote-currency conversion are not modeled; do not interpret results as broker-account P&L.
 - Daily loss and drawdown stops use realized simulation P&L only and block later entries; they do not forcibly liquidate an open position. One open position per selected symbol is simulated; there is no portfolio-wide cross-pair concurrency or exposure governor in this historical layer.
 - No paid API, hosted service, GPU or external data download is introduced. `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+## Build 3.5.0 cockpit boundaries
+
+- Trading Cockpit is read-only. It adds no order-entry, order-close or order-edit action.
+- Live-Paper bars are filtered by the current connected MT5 provider ID and broker label. When disconnected, the cockpit clears live bars and does not label old snapshots as current.
+- The explicit bar-build button processes only locally recorded ticks. It does not connect MT5, start the recorder or download data.
+- Historical Paper/Live-Real reference candles use the existing local OHLC archive. Live-Real is locked; those candles are not a real-time feed.
+- EMA/RSI values and candidate labels are research context, not calibrated probabilities or recommendations. The chart's EMA overlays are visual only.
+- The order/position/fill ledger is observational and scoped to the selected pair and active broker source. P&L remains in the existing simulator currency semantics.
+- No third-party charting dependency, cloud service, paid API, account read or broker order route is added. `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+NEXORA_BUILD_3_5_0_TRADING_COCKPIT

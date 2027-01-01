@@ -992,3 +992,13 @@ NEXORA_BUILDS_2_9_TO_3_1
 - `apps/dashboard/src/App.tsx`: opt-in risk controls and result summary for Historical Paper.
 - `apps/api/app/main.py`, `apps/api/app/domain/schemas.py`, `apps/api/app/api/routes.py`, `apps/api/app/services/historical_paper.py`: API wiring and optional Historical Paper risk configuration.
 - Tests: `test_paper_risk_reliability.py`, `test_contract_margin.py`, `test_historical_risk_controls.py`.
+
+## Build 3.5.0 additions
+
+- `apps/dashboard/src/TradingCockpit.tsx` — mode-aware read-only chart workspace; loads archived bars, source-filtered live quote bars, live research candidates, simulated ledger records and historical run summaries.
+- `apps/dashboard/src/trading-cockpit.css` — responsive cockpit layout and SVG chart presentation.
+- `apps/dashboard/src/App.tsx` — adds the Trading Cockpit page to Workspace navigation and passes the selected execution mode into the cockpit.
+
+The cockpit reuses existing API routes; no backend service or database schema is added.
+
+NEXORA_BUILD_3_5_0_TRADING_COCKPIT

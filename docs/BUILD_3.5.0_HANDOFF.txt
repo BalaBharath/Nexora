@@ -1,0 +1,54 @@
+NEXORA BUILD 3.5.0 HANDOFF — UNIFIED TRADING COCKPIT FOUNDATION
+
+BASE
+----
+Main base: fcbc938224e6dd96593658185df575b72585c81d
+Target: direct update to main only; no branch or pull request.
+
+DELIVERED
+---------
+A new read-only Trading Cockpit page is integrated into the existing global
+Live-Real / Live-Paper / Historical-Paper mode selector.
+
+The cockpit contains:
+- Pair and timeframe selectors for the seven configured Forex majors.
+- SVG candlesticks with OHLC tooltips and EMA20/EMA50 visual overlays.
+- Basic RSI14 context and selected market/bar count/source metadata.
+- Historical Paper candles sourced from the existing local OHLC archive.
+- Live-Paper completed quote bars scoped to the connected provider ID and broker
+  label; disconnected live mode deliberately clears the live chart.
+- A manual completed-bar build action using locally recorded ticks only.
+- Live research-only candidates, read-only simulated positions/orders/fills,
+  and open-position entry markers for the selected pair/source.
+- Historical Paper saved-run summaries.
+- Locked Live-Real mode with archive-only reference candles.
+
+ARCHITECTURE
+------------
+No backend service, API route, database schema or third-party package is added.
+The frontend reuses existing routes:
+- /api/market/bars
+- /api/live-market/status
+- /api/live-market/bars
+- /api/live-market/bars/build (explicit button only)
+- /api/live-market/intelligence/snapshot
+- /api/live-market/paper/state
+- /api/historical-paper/runs
+
+SAFETY
+------
+The cockpit is observational. It contains no paper order submit/close buttons and
+no real order ticket. Live bars and paper ledger rows are filtered to the active
+broker/provider. It never treats archive data as Live-Real data. The recorder is
+not auto-started. Existing data is preserved. LIVE_TRADING_ENABLED stays false.
+
+NOT YET INCLUDED
+----------------
+A complete visual order lifecycle with historical per-trade entry/exit fills,
+SL/TP protection lines, combined portfolio equity curve, order editing and
+real broker execution are outside Build 3.5.0.
+
+VALIDATION EXPECTATION
+---------------------
+Run `scripts/run-tests.ps1` and `npm run build` under apps/dashboard. No user
+machine tests or live broker validation are claimed by this handoff.

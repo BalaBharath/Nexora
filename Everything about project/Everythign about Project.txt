@@ -2633,3 +2633,11 @@ No account information is read. No real broker order route is added.
 LIVE_TRADING_ENABLED remains hard-disabled.
 
 NEXORA_BUILDS_3_2_TO_3_4
+
+NEXORA BUILD 3.5.0 — UNIFIED TRADING COCKPIT FOUNDATION
+
+A dedicated Trading Cockpit page now uses the existing Live-Real / Live-Paper / Historical-Paper mode switch. It displays local archive or active-broker scoped live-paper candlesticks, EMA20/EMA50 overlays, basic RSI context, research-only candidates, open simulated positions and read-only order/fill history. Live-Paper mode uses only the currently connected provider/broker series; disconnected mode does not present old data as live. Completed bars can be explicitly built from locally recorded ticks.
+
+Live-Real remains locked. This is not a complete execution terminal: historical per-trade fill markers, protective-level overlays, an equity curve and editable tickets remain future work. No new backend routes, paid APIs, external data downloads or real broker execution are introduced. `LIVE_TRADING_ENABLED` remains false.
+
+NEXORA_BUILD_3_5_0_TRADING_COCKPIT

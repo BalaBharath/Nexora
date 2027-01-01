@@ -82,3 +82,17 @@ NEXORA_BUILDS_2_9_TO_3_1
 - Historical Paper accepts optional `risk_controls_enabled`, `stop_loss_pct`, `take_profit_pct`, `risk_per_trade_pct`, `daily_loss_limit_pct` and `max_drawdown_limit_pct` fields.
 
 Reliability inspection never connects to MT5 or starts/stops the recorder. The monitor independently pauses fail-closed after any failed sweep/worker error and requires manual review/rearm. The margin calculator does not fetch broker specifications or account equity. Historical mode remains OHLC-only and reports abstract simulation-capital units, not broker currency or quote-currency P&L. No paid service, cloud dependency, network market download or real order route is added.
+
+## Build 3.5.0 dashboard data paths
+
+The Trading Cockpit is a frontend-only composition over existing read endpoints:
+- `GET /api/market/bars` for local archived OHLC bars in Historical Paper and archive-reference mode.
+- `GET /api/live-market/status` and `GET /api/live-market/bars` for currently connected broker-scoped Live-Paper quotes and completed bars.
+- `POST /api/live-market/bars/build` only after the operator presses **Build bars from recorded ticks**; it reads locally recorded ticks and writes completed/revised bars.
+- `GET /api/live-market/intelligence/snapshot` for read-only research candidates.
+- `GET /api/live-market/paper/state` for read-only simulated positions, orders and fills.
+- `GET /api/historical-paper/runs` for saved historical simulation summaries.
+
+No new API route is added. The dashboard does not send paper orders, close positions, access MT5 account information or create real broker orders.
+
+NEXORA_BUILD_3_5_0_TRADING_COCKPIT

@@ -378,3 +378,18 @@ NEXORA_BUILDS_2_9_TO_3_1
 Implemented: local quote-quality inspection for the seven configured pairs; append-only quote reliability audit history; offline contract/lot-step/margin estimates from manually supplied specifications and conversion assumptions; optional Historical Paper risk-aware replay with risk-budget sizing, stop-loss/take-profit checks, daily realized-loss entry blocks and realized drawdown entry blocks.
 
 Not implemented: automatic monitor recovery/rearm after an error; automatic broker contract metadata discovery; broker account equity/free-margin reads; conversion of all historical pair P&L into a common USD portfolio; tick-level historical exits; intrabar path reconstruction; financing/swap, liquidity, market impact or actual broker execution. Historical risk mode is opt-in and one-position-per-symbol. Its subaccounts are abstract simulation-capital units.
+
+## Build 3.5.0 — unified Trading Cockpit foundation
+
+Implemented:
+- A dedicated cockpit navigation page using the existing three-mode top-level switch.
+- Lightweight, dependency-free SVG candlesticks with EMA20/EMA50 visual overlays and RSI14 context.
+- Historical Paper chart reads from the same local OHLC archive used by the existing historical-paper runner.
+- Live-Paper chart reads completed bars from the connected MT5 provider/broker only; disconnected state clears the live view rather than presenting old quotes as live.
+- Explicit completed-bar build action from already-recorded ticks, plus a 15-second read-only refresh while Live-Paper is selected.
+- Live intelligence candidates and paper positions/orders/fills shown read-only; open-position entry levels can be overlaid on the chart.
+- Live-Real remains locked and uses only clearly labelled archived reference candles.
+
+Not implemented in 3.5.0: real execution, order tickets, historical per-trade replay overlays, protective SL/TP chart lines, portfolio equity curve, multi-source selector or new provider/API services.
+
+NEXORA_BUILD_3_5_0_TRADING_COCKPIT

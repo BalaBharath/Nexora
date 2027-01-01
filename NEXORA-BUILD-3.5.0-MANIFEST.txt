@@ -1,0 +1,39 @@
+NEXORA BUILD 3.5.0 FILE MANIFEST
+Base revision: fcbc938224e6dd96593658185df575b72585c81d
+Target branch: main (direct update only; no branches/PRs)
+
+NEW FILES
+---------
+- apps/dashboard/src/TradingCockpit.tsx
+- apps/dashboard/src/trading-cockpit.css
+- scripts/apply-build-3.5.0.py
+- docs/BUILD_3.5.0_HANDOFF.txt
+- README-BUILD-3.5.0-APPLY.txt
+- NEXORA-BUILD-3.5.0-MANIFEST.txt
+
+PATCHED BY APPLY SCRIPT
+-----------------------
+- apps/dashboard/src/App.tsx
+- README.md
+- apps/api/README.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- docs/SAFETY_AND_LIMITS.md
+- Everything about project/Everythign about Project.txt
+
+NO BACKEND SOURCE OR SCHEMA CHANGE
+----------------------------------
+No backend Python source, database schema, API route, Python dependency or
+JavaScript dependency is added or modified. Existing read-only APIs are reused.
+
+RUNTIME DATA EXCLUDED
+---------------------
+.env, .data, SQLite databases/WAL, raw BI5/Parquet archives, MT5 settings,
+.venv, node_modules, caches, logs and build outputs.
+
+EXTERNAL SIDE EFFECTS
+---------------------
+No network market download, paid service, cloud service, account read, broker
+order, commit, push, branch creation or pull request. The operator-triggered
+bar-build action reads local recorded ticks only. LIVE_TRADING_ENABLED remains
+hard-disabled.

@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Builds 2.9.0–3.1.0 — Managed Paper Protection Monitoring
+**Release:** Build 3.5.0 — Unified Trading Cockpit Foundation
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -280,3 +280,13 @@ NEXORA_BUILDS_2_9_TO_3_1
 Build 3.2.0 adds local active-broker quote-quality inspection for all seven configured Forex pairs and append-only reliability audit snapshots. It does not connect MT5 or operate the tick recorder. Separately, the protection monitor pauses to PAUSED_ERROR after any failed sweep/worker exception and requires manual review/rearm. Build 3.3.0 adds an offline contract/lot/margin estimator based only on operator-entered broker specifications and conversion assumptions; it does not read broker account data. Build 3.4.0 adds opt-in stop-loss/take-profit replay, risk-budget sizing, daily realized-loss entry blocks and realized drawdown entry blocks to Historical Paper. All services are local and use existing free dependencies; there are no paid APIs, cloud services or data downloads.
 
 Historical risk outputs are abstract simulation-capital units (not broker currency or quote-currency P&L), not a consolidated USD portfolio. Stop/target checks use OHLC bars; if both levels occur in the same candle, stop-loss is assumed first. The outputs are research diagnostics, not broker-accurate fills or evidence of profitability. Real order execution remains hard-disabled.
+
+## Build 3.5.0 — unified trading cockpit foundation
+
+Adds a dedicated, read-only Trading Cockpit page shared by the existing Live-Real, Live-Paper and Historical-Paper mode selector. It renders a lightweight SVG candlestick chart with EMA20/EMA50 overlays, basic RSI context, active live-paper entry markers, mode-specific data provenance, live research-only candidates, and a read-only positions/orders/fills view.
+
+Live-Paper candles and ledger rows are filtered to the currently connected MT5 provider/broker identity; no broker streams are blended. The operator can explicitly build completed OHLC bars from already-recorded ticks. Historical Paper and Live-Real reference views read the existing local OHLC archive; Live-Real is visibly locked and the chart is labelled archive-only. No new API service, market download, third-party package or real order route is introduced.
+
+This is the cockpit foundation, not a complete execution terminal: the chart does not yet render historical trade-by-trade fills, persistent protective-level overlays, an equity curve, or editable order tickets. Existing Live Paper controls remain in their existing workspace. `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+NEXORA_BUILD_3_5_0_TRADING_COCKPIT
