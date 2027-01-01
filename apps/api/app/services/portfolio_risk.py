@@ -31,6 +31,8 @@ def _open_positions(conn) -> list[dict[str, Any]]:
 
 
 def _unified_live_positions(conn) -> list[dict[str, Any]]:
+    if not callable(getattr(conn, "execute", None)):
+        return []
     try:
         rows = conn.execute(
             """SELECT position_id, symbol, side, quantity_units, average_entry_price AS entry_price,
@@ -47,6 +49,8 @@ def _unified_live_positions(conn) -> list[dict[str, Any]]:
 
 
 def _pending_live_entries(conn) -> list[dict[str, Any]]:
+    if not callable(getattr(conn, "execute", None)):
+        return []
     try:
         rows = conn.execute(
             """SELECT order_id AS position_id, symbol, side, requested_quantity AS quantity_units,

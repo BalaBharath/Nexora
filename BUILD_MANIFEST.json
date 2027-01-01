@@ -5,11 +5,11 @@
   "files": {
     "apps/api/app/api/algorithm_engine.py": "bf2efd50a4cf1b0a59a4ec432b11ae3a3de779b9",
     "apps/api/app/api/paper_engine.py": "3db2bfe39dfde23221ef4368c6f384227698164d",
-    "apps/api/app/api/live_research.py": "e7643678e71af2c0da66e9d4e3218ac90243d434",
+    "apps/api/app/api/live_research.py": "a360797b6e12b01abb642de05f801be4a82bca80",
     "apps/api/app/services/unified_algorithm.py": "88b5cf39d76f78965e433772934600186b77061a",
     "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
     "apps/api/app/services/unified_paper.py": "70884ca603f2446870f561c4a95a8c4258d022c2",
-    "apps/api/app/services/portfolio_risk.py": "816458879c10d15d5aafab3841e9118fea7b07d9",
+    "apps/api/app/services/portfolio_risk.py": "ea60782f6ef77aa1970d05962bc89c61a57d339c",
     "apps/api/app/main.py": "6b3d64fc42c4cabd8cbd9b65b572af4691dbf672",
     "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
     "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
@@ -23,7 +23,7 @@
     "README-BUILDS-5.2-5.4.txt": "7c058815f3dcbbfbd30b6554d644dc319c62dff5"
   },
   "validation": {
-    "focused_tests": "Added; GitHub Actions run pending after push",
+    "focused_tests": "Fixing compatibility failures found in Build 5.4 CI run 25; next CI run pending",
     "full_existing_project_suite": "GitHub Actions CI will run backend tests and dashboard build",
     "local_runtime_test": "Not run in the packaging environment"
   },

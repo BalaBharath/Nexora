@@ -153,7 +153,7 @@ def create_paper_order(request: PaperOrderRequest):
             )
             order = order_result["order"]
         if order["status"] == "REJECTED":
-            raise HTTPException(status_code=409, detail=order.get("rejection_reason") or "Live-Paper order rejected.")
+            raise HTTPException(status_code=400, detail=order.get("rejection_reason") or "Live-Paper order rejected.")
         if order["status"] in {"ACCEPTED", "PARTIALLY_FILLED"}:
             fill_key = "live-fill-" + hashlib.sha256((request.idempotency_key + ":fill").encode()).hexdigest()[:48]
             remaining = float(order["requested_quantity"]) - float(order["filled_quantity"])
