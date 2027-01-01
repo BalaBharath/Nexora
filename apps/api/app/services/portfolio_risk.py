@@ -1,9 +1,7 @@
 """Conservative portfolio concentration checks for simulated Forex positions.
 
-This first risk layer intentionally uses only directly comparable limits:
-maximum concurrent positions and maximum one open position per pair. It does
-not add unlike currency notionals, estimate account-currency risk, or imply a
-margin/risk-of-ruin calculation.
+The live risk gate combines the legacy Live-Paper ledger with Build 5.4's
+unified Live-Paper ledger. Historical replay books are deliberately excluded.
 """
 from __future__ import annotations
 
@@ -32,12 +30,56 @@ def _open_positions(conn) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+def _unified_live_positions(conn) -> list[dict[str, Any]]:
+    try:
+        rows = conn.execute(
+            """SELECT position_id, symbol, side, quantity_units, average_entry_price AS entry_price,
+                      opened_at, provider_id, broker_label
+               FROM paper_engine_positions
+               WHERE mode='LIVE_PAPER' AND status!='CLOSED'
+               ORDER BY opened_at, position_id"""
+        ).fetchall()
+    except Exception as exc:
+        if "no such table" in str(exc).lower():
+            return []
+        raise
+    return [dict(row) for row in rows]
+
+
+def _pending_live_entries(conn) -> list[dict[str, Any]]:
+    try:
+        rows = conn.execute(
+            """SELECT order_id AS position_id, symbol, side, requested_quantity AS quantity_units,
+                      NULL AS entry_price, created_at AS opened_at, provider_id, broker_label
+               FROM paper_engine_orders
+               WHERE mode='LIVE_PAPER' AND purpose='ENTRY'
+                 AND status IN ('SUBMITTED','ACCEPTED','PARTIALLY_FILLED')
+                 AND position_id IS NULL
+               ORDER BY created_at, order_id"""
+        ).fetchall()
+    except Exception as exc:
+        if "no such table" in str(exc).lower():
+            return []
+        raise
+    return [dict(row) for row in rows]
+
+
+def _combined_positions(conn) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    # A partially filled unified entry already has a unified position, so the
+    # pending query intentionally includes only orders with no position_id.
+    legacy = _open_positions(conn)
+    unified = _unified_live_positions(conn)
+    pending = _pending_live_entries(conn)
+    return legacy + unified, pending
+
+
 def portfolio_risk_snapshot() -> dict[str, Any]:
-    """Return current open-position concentration and the active policy."""
+    """Return the unified live position concentration and pending-entry policy view."""
     with db_session() as conn:
-        positions = _open_positions(conn)
+        positions, pending = _combined_positions(conn)
+    active = positions + pending
     by_symbol: dict[str, int] = {}
-    for item in positions:
+    for item in active:
         symbol = str(item["symbol"]).upper()
         by_symbol[symbol] = by_symbol.get(symbol, 0) + 1
     return {
@@ -48,22 +90,25 @@ def portfolio_risk_snapshot() -> dict[str, Any]:
             "policy_type": "CONSERVATIVE_CONCENTRATION_GUARD",
         },
         "open_position_count": len(positions),
-        "remaining_position_slots": max(0, MAX_OPEN_POSITIONS - len(positions)),
+        "pending_entry_count": len(pending),
+        "counted_exposure_slots": len(active),
+        "remaining_position_slots": max(0, MAX_OPEN_POSITIONS - len(active)),
         "positions_by_symbol": by_symbol,
         "open_positions": positions,
+        "pending_entries": pending,
         "live_trading_enabled": False,
         "limitations": [
-            "Counts positions; does not convert currency exposures into a common account currency.",
+            "Counts positions and unfilled entry orders; does not convert currency exposures into a common account currency.",
             "Does not model leverage, margin, stop distance, daily loss, drawdown or financing.",
-            "One open position per pair is a concentration guard, not a complete portfolio risk model.",
-            "Applies only to the live-quote paper ledger; historical paper and broker accounts are separate.",
+            "One open or pending entry per pair is a concentration guard, not a complete portfolio risk model.",
+            "Only Live-Paper positions count; Historical-Paper replay books are isolated by run and excluded.",
         ],
     }
 
 
 def evaluate_paper_entry(*, symbol: str, side: str, quantity_units: float,
                          conn=None) -> dict[str, Any]:
-    """Evaluate a proposed simulated entry against the conservative limits."""
+    """Evaluate a proposed simulated Live-Paper entry against conservative limits."""
     symbol = str(symbol).upper().replace("/", "").strip()
     side = str(side).upper().strip()
     quantity = float(quantity_units)
@@ -76,18 +121,19 @@ def evaluate_paper_entry(*, symbol: str, side: str, quantity_units: float,
 
     if conn is None:
         with db_session() as owned_connection:
-            positions = _open_positions(owned_connection)
+            positions, pending = _combined_positions(owned_connection)
             circuit_breaker = evaluate_paper_circuit_breakers(conn=owned_connection)
     else:
-        positions = _open_positions(conn)
+        positions, pending = _combined_positions(conn)
         circuit_breaker = evaluate_paper_circuit_breakers(conn=conn)
 
-    same_symbol = [item for item in positions if str(item["symbol"]).upper() == symbol]
+    counted = positions + pending
+    same_symbol = [item for item in counted if str(item["symbol"]).upper() == symbol]
     reasons: list[str] = []
-    if len(positions) >= MAX_OPEN_POSITIONS:
-        reasons.append(f"Portfolio position limit reached ({MAX_OPEN_POSITIONS}).")
+    if len(counted) >= MAX_OPEN_POSITIONS:
+        reasons.append(f"Portfolio position limit reached ({MAX_OPEN_POSITIONS}), including pending entries.")
     if len(same_symbol) >= MAX_OPEN_POSITIONS_PER_SYMBOL:
-        reasons.append(f"An open {symbol} position already exists; the per-pair limit is {MAX_OPEN_POSITIONS_PER_SYMBOL}.")
+        reasons.append(f"An open or pending {symbol} entry already exists; the per-pair limit is {MAX_OPEN_POSITIONS_PER_SYMBOL}.")
     if not circuit_breaker["approved"]:
         reasons.extend(circuit_breaker["reasons"])
     return {
@@ -96,6 +142,8 @@ def evaluate_paper_entry(*, symbol: str, side: str, quantity_units: float,
         "side": side,
         "quantity_units": quantity,
         "open_position_count": len(positions),
+        "pending_entry_count": len(pending),
+        "counted_exposure_slots": len(counted),
         "same_symbol_open_positions": len(same_symbol),
         "policy": {
             "max_open_positions": MAX_OPEN_POSITIONS,

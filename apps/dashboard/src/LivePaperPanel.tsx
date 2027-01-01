@@ -136,7 +136,7 @@ export default function LivePaperPanel() {
         slippage_bps: exitSlip, commission_bps_per_side: exitCommission,
         idempotency_key: `exit-${position.position_id}`,
       }) as any
-      setMessage(`Paper position closed. Net simulated P&L: ${Number(result.fill.net_pnl).toFixed(4)} in quote currency.`)
+      setMessage(`Paper position closed. Net simulated P&L: ${Number(result.position.net_pnl ?? 0).toFixed(4)} in quote currency.`)
       await refresh()
     } catch (err) { setError((err as Error).message); await refresh() }
     finally { setBusy(false) }
@@ -147,7 +147,7 @@ export default function LivePaperPanel() {
   return (
     <section className="panel">
       <div className="panel-head"><div><div className="eyebrow">BUILD 1.4.0 / LIVE-QUOTE PAPER EXECUTION</div><h2>Live paper trading</h2>
-        <small className="data-footnote">Fills use the active MT5 broker's latest valid recorded bid/ask quote · no broker orders</small></div>
+        <small className="data-footnote">Build 5.4 shared paper ledger · active MT5 bid/ask quote · no broker orders</small></div>
         <span className={`pill ${canOpen ? 'implemented' : 'research-only'}`}>{canOpen ? 'LIVE QUOTE READY' : 'WAITING FOR LIVE QUOTE'}</span>
       </div>
       {error && <div className="data-message data-error">{error}</div>}
@@ -190,7 +190,7 @@ export default function LivePaperPanel() {
       </div>
       <div className="data-kpis data-kpis-compact">
         <div className="data-kpi"><span>Paper orders</span><b>{state?.orders.length ?? 0}</b></div>
-        <div className="data-kpi"><span>Open positions</span><b>{state?.positions.filter(p => p.status === 'OPEN').length ?? 0}</b></div>
+        <div className="data-kpi"><span>Open positions</span><b>{state?.positions.filter(p => ['OPEN', 'PROTECTED', 'PARTIALLY_CLOSED'].includes(p.status)).length ?? 0}</b></div>
         <div className="data-kpi"><span>Recorded fills</span><b>{state?.fills.length ?? 0}</b></div>
         <div className="data-kpi"><span>Live execution</span><b>DISABLED</b></div>
       </div>
@@ -200,7 +200,7 @@ export default function LivePaperPanel() {
             <td><b>{position.symbol}</b></td><td>{position.broker_label}</td><td>{position.side}</td><td>{position.quantity_units.toLocaleString()}</td>
             <td>{position.entry_price.toFixed(6)}</td><td>{position.status}</td>
             <td>{position.net_pnl == null ? '—' : position.net_pnl.toFixed(4)}</td>
-            <td>{position.status === 'OPEN' ? <button className="small-button" disabled={busy || !readiness?.adapter_connected || readiness.broker_label !== position.broker_label} onClick={() => void closePosition(position)}>Close paper position</button> : '—'}</td>
+            <td>{['OPEN', 'PROTECTED', 'PARTIALLY_CLOSED'].includes(position.status) ? <button className="small-button" disabled={busy || !readiness?.adapter_connected || readiness.broker_label !== position.broker_label} onClick={() => void closePosition(position)}>Close paper position</button> : '—'}</td>
           </tr>)}</tbody>
         </table>
         {!state?.positions.length && <div className="empty"><b>No simulated positions</b><span>Connect MT5, start recording and wait for a fresh valid quote before opening a simulated position.</span></div>}

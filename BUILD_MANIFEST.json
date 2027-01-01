@@ -1,29 +1,37 @@
 {
-  "release": "Nexora Builds 4.9.0-5.1.0 Research Foundation",
+  "release": "Nexora Builds 5.2.0-5.4.0 Unified Algorithm, Replay and Paper Execution",
   "baseline_branch": "main",
-  "baseline_commit": "6748f0017aeda3cad65d7221bd6e352641849074",
+  "baseline_commit": "e8e9b4c8304effe4412f1681ce193244c388675d",
   "files": {
-    "README-BUILDS-4.9-5.1-APPLY.txt": "ee43b73b2fe2bb4a94a5384fc7bd9fe33c68f0eccf3c6adb5df7abb2fd53273d",
-    "apps/api/app/api/research_protocol.py": "192da2ad4be0932adda62723a2db08f9326d2e9229b901b05435ce93d13c4454",
-    "apps/api/app/services/research_protocol.py": "8cbae3ac443b41f1cde41e5216d385bba24af9b741b7a906338718b055865a9d",
-    "apps/dashboard/src/ResearchProtocolPanel.tsx": "20123237b46f4ef0e5b017da42cf1a97052709bc87a63be58ba96e2daace0aea",
-    "docs/BUILD_4.9_TO_5.1_RESEARCH_FOUNDATION.md": "9832ec705f4a640b571f2de0fb9787d116b43381d1183bf158a9b493047bcc0b",
-    "scripts/apply-build-5.1.0.py": "888ad4ef4189b95c47ad95d2a59f25f59eccdf20f70c23afa17dfd7e6b4c73f7",
-    "tests/test_research_protocol.py": "fc5844b8ffebd25fc811d6d33589ada72f50aaf82565648124ea065b628c788d"
+    "apps/api/app/api/algorithm_engine.py": "bf2efd50a4cf1b0a59a4ec432b11ae3a3de779b9",
+    "apps/api/app/api/paper_engine.py": "3db2bfe39dfde23221ef4368c6f384227698164d",
+    "apps/api/app/api/live_research.py": "e7643678e71af2c0da66e9d4e3218ac90243d434",
+    "apps/api/app/services/unified_algorithm.py": "88b5cf39d76f78965e433772934600186b77061a",
+    "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
+    "apps/api/app/services/unified_paper.py": "70884ca603f2446870f561c4a95a8c4258d022c2",
+    "apps/api/app/services/portfolio_risk.py": "a33e9a5427cedf14ba58c244c7152050210457c1",
+    "apps/api/app/main.py": "6b3d64fc42c4cabd8cbd9b65b572af4691dbf672",
+    "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
+    "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
+    "apps/dashboard/src/LivePaperPanel.tsx": "f60b85aad9a8093b7ff780ae2e60b56376393b6c",
+    "tests/test_unified_algorithm.py": "ba009bcc2846a6ef35209ff5e89677a5907cfd2c",
+    "tests/test_unified_paper_engine.py": "b4af944c45d091344b7c0a420980ab9424817a68",
+    "tests/test_algorithm_engine_api.py": "8b019cc8d7a5c3a60ae1a5e7460809f6a7b76ec6",
+    "tests/test_algorithm_replay.py": "61fecb86cc646fd441965a9d17c98b9551db680e",
+    "tests/test_live_paper_unified_integration.py": "607c435faa1060b3c5cf084ae76c16b3dc09c902",
+    "docs/BUILDS_5.2_TO_5.4_UNIFIED_ENGINE.md": "34a567956a2b08c7d7420a39e6d411864e61d395",
+    "README-BUILDS-5.2-5.4.txt": "7c058815f3dcbbfbd30b6554d644dc319c62dff5"
   },
   "validation": {
-    "new_python_tests": "13 passed",
-    "python_syntax": "passed",
-    "updater_baseline_simulation": "passed",
-    "updater_idempotence": "passed",
-    "full_existing_project_suite": "not run in this packaging environment; run scripts/run-tests.ps1 after applying"
+    "focused_tests": "Added; GitHub Actions run pending after push",
+    "full_existing_project_suite": "GitHub Actions CI will run backend tests and dashboard build",
+    "local_runtime_test": "Not run in the packaging environment"
   },
   "safety": {
     "historical_downloads": 0,
     "provider_network_requests_during_apply": 0,
     "archive_writes_during_apply": 0,
-    "database_migrations": 0,
-    "paper_orders_created": 0,
+    "paper_orders_created_during_apply": 0,
     "broker_orders_sent": 0,
     "live_trading_enabled": false
   },
