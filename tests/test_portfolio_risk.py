@@ -6,15 +6,27 @@ from apps.api.app.services.portfolio_risk import (
 class FakeResult:
     def __init__(self, rows):
         self._rows = rows
+
     def fetchall(self):
         return self._rows
+
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
 
 
 class FakeConnection:
     def __init__(self, rows):
         self.rows = rows
-    def execute(self, *_args):
+
+    def execute(self, sql, *_args):
+        # The Build 2.7 circuit-breaker integration reads its optional policy
+        # separately from the open-position query. This fixture has no policy.
+        if "live_paper_risk_policy" in sql:
+            return FakeResult([])
         return FakeResult(self.rows)
+
+
+# Nexora Build 2.6–2.8 Hotfix 2: SQLite policy-query-aware test double.
 
 
 def position(symbol, index=0):

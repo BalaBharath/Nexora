@@ -1,0 +1,49 @@
+NEXORA BUILD 2.7.0 — REALIZED DAILY-LOSS AND DRAWDOWN CIRCUIT BREAKERS
+=====================================================================
+
+Purpose
+-------
+Adds optional operator-configured entry circuit breakers for the live-paper
+ledger. Limits use closed-position net P&L converted into USD at close time.
+
+Configuration
+-------------
+The operator configures:
+- A manual starting paper-account equity in USD.
+- A daily realized-loss limit percentage.
+- A maximum realized drawdown percentage.
+
+The initial configuration starts a new measurement baseline. Replacing an
+existing policy requires explicit acknowledgement that the baseline is being
+reset. Earlier event records remain stored but are excluded from the new
+measurement window.
+
+Close accounting
+----------------
+Each newly closed live-paper position records its quote-currency net P&L and
+USD conversion rate in the same SQLite transaction as the simulated exit fill.
+USD-quoted pairs use identity conversion. JPY/CAD/CHF quote P&L uses a fresh
+USD/quote-currency mid quote from the same active broker source and its inverse.
+If conversion is unavailable, the paper close still completes and the event is
+recorded as UNAVAILABLE. New entries then fail closed while that unconverted
+close remains inside the active baseline.
+
+Entry gate
+----------
+The existing portfolio risk service checks the enabled circuit breakers within
+the same live-paper entry transaction as its existing concentration policy.
+A daily loss or realized drawdown limit blocks new live-paper entries. The
+protection/close route is not blocked by an entry circuit breaker.
+
+API
+---
+GET  /api/risk/circuit-breaker
+POST /api/risk/circuit-breaker/configure
+
+Important limitations
+---------------------
+Metrics are realized-only. They exclude unrealized open-position P&L, floating
+equity, margin, leverage, swaps/financing, deposits and withdrawals. The manual
+USD equity baseline is not read from MT5. A reset changes the active risk
+measurement window; it is an operator action and should be reviewed carefully.
+Historical-paper and real accounts are outside this policy.

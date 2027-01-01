@@ -1,0 +1,31 @@
+NEXORA BUILD 2.8.0 — MULTI-CURRENCY LIVE-PAPER EXPOSURE
+======================================================
+
+Purpose
+-------
+Adds a read-only currency exposure snapshot for open live-paper positions.
+
+Method
+------
+- Reads currently open positions from the live-paper SQLite ledger.
+- Marks each position using a fresh midpoint quote from the active MT5 broker.
+- Adds signed base-currency and quote-currency legs for LONG/SHORT positions.
+- Converts each currency balance into USD using fresh configured major-pair
+  quotes (direct for EUR/GBP/AUD/NZD, inverse for JPY/CAD/CHF, identity for USD).
+- Requires all needed mark and conversion quotes to be fresh and from the same
+  active provider/broker source.
+- If a required quote is missing, stale or invalid, the response is INCOMPLETE
+  and the aggregate gross exposure is withheld rather than presenting a
+  misleading partial total.
+
+API
+---
+GET /api/risk/currency-exposure
+
+Important limitations
+---------------------
+This is a current notional currency-balance view, not VaR, margin usage,
+liquidation value, expected loss or a risk forecast. It excludes swaps,
+financing, spread liquidation cost, market impact and future price movement.
+It does not change trade decisions or place orders. Historical-paper and real
+accounts are outside this view.

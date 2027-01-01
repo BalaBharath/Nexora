@@ -357,3 +357,9 @@ Implemented: active-source/fresh-quote position sizing for seven Forex majors; m
 Not implemented: stop-loss/take-profit persistence or monitoring, automatic exits, daily-loss or drawdown circuit breakers, combined currency exposure, margin/leverage, financing, broker lot-size rules, broker account-equity reads, historical-paper risk sizing, autonomous strategy execution or real broker execution.
 
 NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
+
+## Builds 2.6.0–2.8.0
+
+Implemented in this overlay: live-paper stop/target persistence and explicit protective checks; close-time USD conversion of realized paper P&L; optional daily realized-loss and realized drawdown entry circuit breakers; and fresh active-broker currency exposure reporting. Not implemented: background protective monitoring, guaranteed stop execution, unrealized-P&L circuit breakers, financing, margin, leverage, broker lot constraints, historical-paper risk controls, autonomous strategy execution or real broker execution.
+
+NEXORA_BUILDS_2_6_TO_2_8

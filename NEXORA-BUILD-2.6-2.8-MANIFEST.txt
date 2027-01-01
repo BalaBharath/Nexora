@@ -1,0 +1,36 @@
+NEXORA BUILDS 2.6.0–2.8.0 — RELEASE MANIFEST
+===========================================
+
+Target branch: main
+Base commit: 8f9c3c4b3aaff6f29239c40f03a7a2da6444c402
+Release version after apply: 2.8.0
+
+ZIP CONTENTS
+------------
+- scripts/apply-build-2.6-to-2.8.py
+- README-BUILDS-2.6-2.8-APPLY.txt
+- docs/BUILD_2.6.0_HANDOFF.txt
+- docs/BUILD_2.7.0_HANDOFF.txt
+- docs/BUILD_2.8.0_HANDOFF.txt
+- docs/BUILD_2.6_TO_2.8.0_INVENTORY.txt
+- Three backend risk services and three API router modules
+- Three dashboard panels
+- Four focused test modules
+
+DATABASE
+--------
+Adds protection-level, protection-event, circuit-policy and realized-risk-event
+SQLite objects. No existing table is dropped. Existing records are retained.
+Runtime databases are not included in the ZIP.
+
+EXCLUSIONS
+----------
+.env, .data, SQLite database files/WAL, raw/normalized market archives, .venv,
+node_modules, caches, logs, provider credentials and broker credentials.
+
+EXECUTION SAFETY
+----------------
+Research/live-paper only. No automatic background monitoring, no broker order
+route, no account-info read, no provider network call and no real order. The
+only close operation is the existing simulated paper-close path after an
+explicit protective-check action. LIVE_TRADING_ENABLED remains False.

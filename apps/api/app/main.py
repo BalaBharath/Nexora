@@ -12,11 +12,17 @@ from .api.live_research import router as live_research_router
 from .api.data_operations import router as data_operations_router
 from .api.research_validation import router as research_validation_router
 from .api.portfolio_risk import router as portfolio_risk_router
+from .api.paper_protection import router as paper_protection_router
+from .api.paper_circuit_breakers import router as paper_circuit_breakers_router
+from .api.paper_currency_exposure import router as paper_currency_exposure_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    # Initialize additive paper-risk ledgers before request transactions.
+    from .services.paper_circuit_breakers import ensure_circuit_schema
+    ensure_circuit_schema()
     try:
         yield
     finally:
@@ -27,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Nexora Forex Research API",
-    version="2.5.0",
+    version="2.8.0",
     description=(
         "Single-user Forex research platform with provider-scoped historical quotes, "
         "point-in-time facts/bars, historical news and macro intelligence, and read-only MT5 quote snapshots. "
@@ -51,6 +57,9 @@ app.include_router(live_research_router)
 app.include_router(data_operations_router)
 app.include_router(research_validation_router)
 app.include_router(portfolio_risk_router)
+app.include_router(paper_protection_router)
+app.include_router(paper_circuit_breakers_router)
+app.include_router(paper_currency_exposure_router)
 
 
 @app.get("/")
@@ -60,5 +69,5 @@ def root():
         "api": "/docs",
         "mode": "LOCAL_FOREX_RESEARCH_AND_PAPER",
         "live_trading_enabled": False,
-        "release": "2.5.0",
+        "release": "2.8.0",
     }

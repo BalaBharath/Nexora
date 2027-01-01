@@ -1,0 +1,80 @@
+NEXORA BUILDS 2.6.0–2.8.0 — COMBINED OVERLAY INVENTORY
+======================================================
+Base branch: main
+Exact expected base commit: 8f9c3c4b3aaff6f29239c40f03a7a2da6444c402
+Target release: 2.8.0
+
+New backend services
+--------------------
+- apps/api/app/services/paper_protection.py
+  - ensure_protection_schema
+  - _finite_optional
+  - protection_trigger
+  - list_protections
+  - set_protection
+  - check_and_execute_protection
+- apps/api/app/services/paper_circuit_breakers.py
+  - utc_now / _iso / _parse_time
+  - ensure_circuit_schema
+  - calculate_realized_risk_metrics
+  - record_realized_close
+  - evaluate_paper_circuit_breakers
+  - configure_paper_circuit_breakers
+  - get_paper_circuit_breaker_snapshot
+- apps/api/app/services/paper_currency_exposure.py
+  - calculate_currency_exposure_units
+  - _usd_conversion
+  - currency_exposure_snapshot
+
+New API modules
+---------------
+- apps/api/app/api/paper_protection.py
+- apps/api/app/api/paper_circuit_breakers.py
+- apps/api/app/api/paper_currency_exposure.py
+
+New dashboard panels
+--------------------
+- apps/dashboard/src/PaperProtectionPanel.tsx
+- apps/dashboard/src/PaperCircuitBreakerPanel.tsx
+- apps/dashboard/src/PaperCurrencyExposurePanel.tsx
+
+Existing project files patched by the updater
+----------------------------------------------
+- apps/api/app/main.py
+- apps/api/app/services/live_paper.py
+- apps/api/app/services/portfolio_risk.py
+- apps/dashboard/src/DataHub.tsx
+- pyproject.toml
+- README.md
+- apps/api/README.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/SAFETY_AND_LIMITS.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- Everything about project/Everythign about Project.txt
+
+New tests
+---------
+- tests/test_paper_protection.py
+- tests/test_paper_circuit_breakers.py
+- tests/test_paper_currency_exposure.py
+- tests/test_paper_risk_controls_api.py
+
+New additive SQLite objects
+----------------------------
+- live_paper_protection
+- live_paper_protection_events (append-only)
+- live_paper_risk_policy
+- live_paper_realized_risk_events (append-only)
+
+No existing paper-order, position, fill, tick or historical archive tables are
+dropped or rewritten. The only existing close-path integration records an
+additional close-time USD P&L event in the same transaction as the simulated
+exit. The existing portfolio entry gate gains the optional circuit-breaker
+check. `.env`, `.data`, SQLite runtime files, `.venv`, node_modules, credentials
+and cached/market archives are excluded.
+
+Safety
+------
+Live-paper only. No automatic background monitor, no real order endpoint, no
+MT5 account-info read, no provider network request and no market download.
+LIVE_TRADING_ENABLED remains hard-disabled.

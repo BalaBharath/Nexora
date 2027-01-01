@@ -1,0 +1,16 @@
+NEXORA BUILDS 2.6.0–2.8.0 — HOTFIX 2 MANIFEST
+============================================
+
+Base release: Builds 2.6.0–2.8.0 applied on local main.
+
+Package files:
+- scripts/apply-build-2.6-to-2.8-hotfix-2.py
+- README-HOTFIX-2.txt
+- NEXORA-BUILDS-2.6-2.8-HOTFIX-2-MANIFEST.txt
+
+Only project file modified by the updater:
+- tests/test_portfolio_risk.py
+
+No API/service/dashboard source files are changed.
+No .env, .data, SQLite, .venv, node_modules, caches or market data are read or changed.
+No network calls, commits, pushes, branch operations or PRs are performed.

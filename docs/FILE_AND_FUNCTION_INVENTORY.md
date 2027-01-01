@@ -945,3 +945,21 @@ NEXORA_BUILDS_2_3_TO_2_4
 - `apps/api/app/main.py`, `pyproject.toml`, root/API README, implementation/safety docs and the master project TXT: release metadata and scope documentation.
 
 NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
+
+## Builds 2.6.0–2.8.0 inventory appendix
+
+- `apps/api/app/services/paper_protection.py`: `ensure_protection_schema`, `_finite_optional`, `protection_trigger`, `list_protections`, `set_protection`, `check_and_execute_protection`.
+- `apps/api/app/services/paper_circuit_breakers.py`: `ensure_circuit_schema`, `calculate_realized_risk_metrics`, `record_realized_close`, `evaluate_paper_circuit_breakers`, `configure_paper_circuit_breakers`, `get_paper_circuit_breaker_snapshot`.
+- `apps/api/app/services/paper_currency_exposure.py`: `calculate_currency_exposure_units`, `_usd_conversion`, `currency_exposure_snapshot`.
+- `apps/api/app/api/paper_protection.py`: protection list/set/check routes and request schemas.
+- `apps/api/app/api/paper_circuit_breakers.py`: policy status/configure routes and request schema.
+- `apps/api/app/api/paper_currency_exposure.py`: read-only exposure route.
+- `apps/dashboard/src/PaperProtectionPanel.tsx`: user-managed paper protective levels and explicit trigger checks.
+- `apps/dashboard/src/PaperCircuitBreakerPanel.tsx`: operator-configured realized daily-loss and drawdown limits.
+- `apps/dashboard/src/PaperCurrencyExposurePanel.tsx`: active-broker currency exposure report.
+- `apps/api/app/services/live_paper.py`: records close-time USD-converted realized P&L in the exit transaction.
+- `apps/api/app/services/portfolio_risk.py`: enforces enabled circuit breakers alongside existing concentration limits.
+- `apps/api/app/main.py` and `apps/dashboard/src/DataHub.tsx`: register API routers and dashboard panels.
+- Tests: `test_paper_protection.py`, `test_paper_circuit_breakers.py`, `test_paper_currency_exposure.py`, and `test_paper_risk_controls_api.py`.
+
+NEXORA_BUILDS_2_6_TO_2_8

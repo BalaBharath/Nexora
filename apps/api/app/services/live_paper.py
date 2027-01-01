@@ -217,6 +217,8 @@ def close_live_paper_position(
     idempotency_key: str,
 ) -> dict:
     _ensure_schema()
+    from .paper_circuit_breakers import ensure_circuit_schema
+    ensure_circuit_schema()  # Create additive risk tables before opening the close transaction.
     slip, commission_rate = float(slippage_bps), float(commission_bps_per_side)
     if not (0 <= slip <= 1000 and 0 <= commission_rate <= 1000):
         raise ValueError("slippage_bps and commission_bps_per_side must each be between 0 and 1000")
@@ -255,6 +257,10 @@ def close_live_paper_position(
         exit_commission = quantity * fill_price * commission_rate / 10000.0
         total_commission = float(position["entry_commission"]) + exit_commission
         net = gross - total_commission
+        # Record close-time USD P&L in the same transaction as the simulated exit.
+        from .paper_circuit_breakers import record_realized_close
+        record_realized_close(conn=conn, position=position, net_pnl_quote=net,
+                              close_quote=quote, quote_reader=_quote)
         now = _iso()
         fill_id = str(uuid4())
         payload = {

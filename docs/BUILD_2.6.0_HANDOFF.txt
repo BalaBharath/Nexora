@@ -1,0 +1,37 @@
+NEXORA BUILD 2.6.0 — LIVE-PAPER PROTECTIVE LEVELS
+==================================================
+
+Purpose
+-------
+Adds persisted stop-loss and take-profit levels for existing open live-paper
+positions. Checks are explicit user actions; no background monitor is started.
+
+Behaviour
+---------
+- A position can have a stop-loss, a take-profit, or both.
+- LONG triggers use the executable bid; SHORT triggers use the executable ask.
+- Levels are validated against a fresh quote from the same active MT5 source that
+  opened the simulated position.
+- A user-triggered check reports whether a level has been crossed. When crossed,
+  Nexora calls the existing simulated close path with the user-entered exit
+  slippage and commission assumptions.
+- Trigger and level changes are retained in a separate append-only event table.
+- Existing order, position and fill tables are not rewritten. The new protection
+  tables are additive.
+
+API
+---
+GET  /api/risk/protection
+POST /api/risk/protection/set
+POST /api/risk/protection/check
+
+Important limitations
+---------------------
+This is not a broker-side stop/limit order. It does not run in the background;
+no check occurs until the user requests one. The MT5 recorder is polling-based
+and may miss price movements between observations. A price may gap through a
+level, and the subsequent paper close uses the next fresh quote, so the fill can
+differ from the stop/target price. No real order is sent.
+
+No provider download, account-info read, credential access or real execution is
+introduced. LIVE_TRADING_ENABLED remains hard-disabled.

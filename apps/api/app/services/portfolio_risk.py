@@ -11,6 +11,7 @@ from typing import Any
 
 from ..core.database import db_session
 from ..domain.instruments import get_instrument
+from .paper_circuit_breakers import evaluate_paper_circuit_breakers
 
 MAX_OPEN_POSITIONS = 5
 MAX_OPEN_POSITIONS_PER_SYMBOL = 1
@@ -76,8 +77,10 @@ def evaluate_paper_entry(*, symbol: str, side: str, quantity_units: float,
     if conn is None:
         with db_session() as owned_connection:
             positions = _open_positions(owned_connection)
+            circuit_breaker = evaluate_paper_circuit_breakers(conn=owned_connection)
     else:
         positions = _open_positions(conn)
+        circuit_breaker = evaluate_paper_circuit_breakers(conn=conn)
 
     same_symbol = [item for item in positions if str(item["symbol"]).upper() == symbol]
     reasons: list[str] = []
@@ -85,6 +88,8 @@ def evaluate_paper_entry(*, symbol: str, side: str, quantity_units: float,
         reasons.append(f"Portfolio position limit reached ({MAX_OPEN_POSITIONS}).")
     if len(same_symbol) >= MAX_OPEN_POSITIONS_PER_SYMBOL:
         reasons.append(f"An open {symbol} position already exists; the per-pair limit is {MAX_OPEN_POSITIONS_PER_SYMBOL}.")
+    if not circuit_breaker["approved"]:
+        reasons.extend(circuit_breaker["reasons"])
     return {
         "approved": not reasons,
         "symbol": symbol,
@@ -96,7 +101,8 @@ def evaluate_paper_entry(*, symbol: str, side: str, quantity_units: float,
             "max_open_positions": MAX_OPEN_POSITIONS,
             "max_open_positions_per_symbol": MAX_OPEN_POSITIONS_PER_SYMBOL,
         },
-        "reasons": reasons or ["The proposal passes the configured concentration checks."],
+        "circuit_breaker": circuit_breaker,
+        "reasons": reasons or ["The proposal passes the configured concentration and circuit-breaker checks."],
         "simulated_only": True,
         "live_trading_enabled": False,
     }

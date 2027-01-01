@@ -50,3 +50,15 @@ NEXORA_BUILDS_2_3_TO_2_4
 - No order is placed. The stop reference is not persisted or monitored. Existing paper-entry limits are rechecked by the order route.
 
 NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
+
+## Builds 2.6.0–2.8.0 risk APIs
+
+- `GET /api/risk/protection`: active protection levels for open live-paper positions.
+- `POST /api/risk/protection/set`: validate and attach a stop-loss and/or take-profit level.
+- `POST /api/risk/protection/check`: user-triggered quote check; closes a simulated position if a level was crossed.
+- `GET /api/risk/circuit-breaker` and `POST /api/risk/circuit-breaker/configure`: inspect/configure daily realized-loss and realized drawdown limits.
+- `GET /api/risk/currency-exposure`: fresh-quote, multi-currency live-paper exposure snapshot.
+
+All operations are paper-only. Stop/target checks do not run in the background. Circuit breakers use close-time USD-converted realized P&L and fail closed on unconverted closes. Exposure totals are withheld when required quotes are missing or stale.
+
+NEXORA_BUILDS_2_6_TO_2_8

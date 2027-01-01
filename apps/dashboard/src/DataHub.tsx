@@ -9,6 +9,9 @@ import LiveIntelligencePanel from './LiveIntelligencePanel'
 import DataOperationsPanel from './DataOperationsPanel'
 import ResearchValidationPanel from './ResearchValidationPanel'
 import PortfolioRiskPanel from './PortfolioRiskPanel'
+import PaperProtectionPanel from './PaperProtectionPanel'
+import PaperCircuitBreakerPanel from './PaperCircuitBreakerPanel'
+import PaperCurrencyExposurePanel from './PaperCurrencyExposurePanel'
 import { api } from './api'
 import './data-hub.css'
 
@@ -195,6 +198,9 @@ function DataHub() {
       <DataOperationsPanel />
       <ResearchValidationPanel />
       <PortfolioRiskPanel />
+      <PaperProtectionPanel />
+      <PaperCircuitBreakerPanel />
+      <PaperCurrencyExposurePanel />
       <PointInTimeReplayPanel />
       <NewsMacroPanel />
       <LiveMarketPanel />

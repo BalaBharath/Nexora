@@ -49,3 +49,13 @@ NEXORA_BUILDS_2_3_TO_2_4
 - Daily loss, drawdown, multi-currency exposure, margin/leverage, historical-paper risk, automatic paper exits and real execution remain unimplemented. `LIVE_TRADING_ENABLED` remains hard-disabled.
 
 NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
+
+## Builds 2.6.0–2.8.0 safety boundaries
+
+- Build 2.6 protection is persisted in a separate additive table. The dashboard requires an explicit user action to check levels. It checks LONG positions against bid and SHORT positions against ask, then uses the existing fresh-quote paper close with adverse slippage and commission inputs. It is not a continuously running stop monitor and cannot guarantee a fill at the level.
+- Build 2.7 circuit breakers use realized net P&L converted into USD using a fresh active-broker conversion quote at close time. Unrealized P&L, margin, financing and open-trade risk are excluded. If a conversion is unavailable, the close is still allowed and recorded as unconverted; new entries are then blocked until the operator reviews the record and explicitly resets the baseline.
+- Changing an existing circuit-breaker policy requires explicit baseline-reset acknowledgement. Resetting starts a new realized-equity measurement window; earlier close records are retained but excluded from the new baseline.
+- Build 2.8 exposure is a current notional currency-balance report, not VaR, margin usage, liquidation value or a loss forecast. It requires fresh quotes from one active broker source; partial totals are not presented as complete.
+- No external market download, credential access, broker account read or real order submission is introduced. `LIVE_TRADING_ENABLED` remains hard-disabled.
+
+NEXORA_BUILDS_2_6_TO_2_8

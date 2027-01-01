@@ -1,0 +1,13 @@
+NEXORA BUILDS 2.6.0–2.8.0 — HOTFIX 1 MANIFEST
+
+Files replaced:
+- scripts/apply-build-2.6-to-2.8.py
+- tests/test_paper_circuit_breakers.py
+
+Files added:
+- README-BUILD-2.6-TO-2.8-HOTFIX-1.txt
+- NEXORA-BUILDS-2.6-TO-2.8-HOTFIX-1-MANIFEST.txt
+
+No application service or runtime data file is modified by this hotfix.
+The product logic for protection, circuit breakers and currency exposure is
+unchanged. The updater remains exact-base guarded, main-only and atomic.

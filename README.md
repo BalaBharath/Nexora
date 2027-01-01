@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 2.5.0 — Live-Paper Risk-Based Position Sizing
+**Release:** Build 2.8.0 — Live-Paper Risk Controls
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -257,3 +257,13 @@ NEXORA_BUILDS_2_3_TO_2_4
 Adds `POST /api/risk/size` and a Live Paper calculator. The calculator uses the active MT5 broker's fresh quote, manually entered USD paper equity, a stop-price reference and a risk percentage capped at 2%. JPY/CAD/CHF quote-currency risk is converted with the same broker's fresh USD cross quote. It returns whole base-currency units and checks the existing portfolio concentration policy before copying the quantity into the paper form. It never submits an order. The stop price is not attached to a position or monitored. See `docs/BUILD_2.5.0_HANDOFF.txt`.
 
 NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
+
+## Builds 2.6.0–2.8.0 — Live-paper risk controls
+
+- Build 2.6.0 adds persistent stop-loss/take-profit levels for open live-paper positions and an explicit user-triggered check/close action using the existing quote-side paper-close path.
+- Build 2.7.0 adds optional operator-configured daily realized-loss and realized drawdown circuit breakers. New entries are blocked when an enabled limit is reached or a close cannot be converted into USD.
+- Build 2.8.0 adds a read-only currency exposure view using fresh active-broker midpoint marks and USD currency conversions.
+
+These controls apply only to the live-paper ledger. Protective checks are user-triggered, not background monitored. Circuit breakers count realized closes only, not unrealized P&L, financing or margin. No real broker order route is added.
+
+NEXORA_BUILDS_2_6_TO_2_8

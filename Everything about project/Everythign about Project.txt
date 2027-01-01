@@ -2526,3 +2526,39 @@ governance, autonomous paper strategy execution, and real broker execution.
 Real execution remains hard-disabled.
 
 NEXORA_BUILD_2_5_0_LIVE_PAPER_RISK_SIZING
+
+NEXORA BUILDS 2.6.0–2.8.0 — PAPER RISK CONTROLS
+
+BUILD 2.6.0 — PROTECTIVE PAPER LEVELS
+Open live-paper positions can have a stop-loss and/or take-profit level stored
+in a separate additive protection table. LONG checks use bid; SHORT checks use
+ask. A user explicitly requests a protection check. If a level is crossed,
+Nexora closes the simulated position through the existing fresh-quote paper
+close path with the entered slippage/commission assumptions. There is no
+background monitor and no guarantee of a fill at the configured level.
+
+BUILD 2.7.0 — DAILY REALIZED-LOSS AND DRAWDOWN CIRCUIT BREAKERS
+The operator can configure a USD paper-equity baseline, daily realized-loss
+limit and realized drawdown limit. Every newly closed live-paper position
+records quote-currency net P&L and a close-time USD conversion in the same
+SQLite transaction as the exit fill. New live-paper entries are blocked when
+an enabled limit is reached. Unrealized P&L, margin, financing and historical
+paper are excluded. If a close-time conversion cannot be obtained, the close
+still completes and the record is marked UNAVAILABLE; new entries fail closed
+until the operator reviews it and explicitly resets the baseline. Resetting
+the baseline retains old records but starts a new measurement window.
+
+BUILD 2.8.0 — MULTI-CURRENCY EXPOSURE
+A read-only snapshot computes signed base/quote currency legs for current
+live-paper positions, marks them at current active-broker midpoint quotes and
+converts each currency to USD through fresh major-pair quotes. Required quote
+failures make the snapshot INCOMPLETE and withhold gross totals. Gross absolute
+currency exposure is a notional concentration view, not VaR, margin or a loss
+forecast.
+
+All three builds are live-paper only. Protective checks are user-triggered;
+circuit breakers use realized outcomes only; exposure is read-only. No
+background strategy execution, external market-data downloads, broker account
+reads, or real order routes are enabled. LIVE_TRADING_ENABLED remains false.
+
+NEXORA_BUILDS_2_6_TO_2_8
