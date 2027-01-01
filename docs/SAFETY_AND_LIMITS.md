@@ -70,3 +70,12 @@ NEXORA_BUILDS_2_6_TO_2_8
 - Only one monitor worker runs in an API process. Manual batch sweeps serialize with monitor sweeps. The worker stops when no ACTIVE protections remain, on MT5 disconnect and API shutdown; it is not automatically restored after restart. Multiple API worker processes are not coordinated and are outside the supported local-single-process setup.
 - No broker order endpoint, account credential read, market download or real execution is added. `LIVE_TRADING_ENABLED` remains hard-disabled.
 NEXORA_BUILDS_2_9_TO_3_1
+
+## Builds 3.2.0–3.4.0 safety boundaries
+
+- Quote reliability uses the latest locally recorded `live_ticks` row from the active provider/broker. It is observational only; it does not connect MT5, start/stop the tick recorder or guarantee feed continuity. The monitor separately pauses fail-closed after a failed protective sweep or unexpected worker exception; operator review and manual rearm are required. Audits are append-only SQLite records.
+- Contract/margin estimates use operator-supplied contract size, minimum/step volume, leverage, price, quote-to-USD conversion and equity. These assumptions must be copied from the selected broker's instrument specification and verified by the operator. No MT5 account information or broker contract metadata is read. A passed estimate is not an order approval.
+- Historical risk controls are opt-in. Entry notional is the smaller of risk budget divided by stop distance and the existing per-entry capital-allocation cap. OHLC checks use stop-first conservative handling when stop and target are both touched within one candle; gaps and intrabar sequencing cannot be reconstructed from OHLC.
+- Historical runs keep equal subaccounts per selected pair. P&L uses abstract simulation-capital units only. Contract size, pip value, broker account currency and quote-currency conversion are not modeled; do not interpret results as broker-account P&L.
+- Daily loss and drawdown stops use realized simulation P&L only and block later entries; they do not forcibly liquidate an open position. One open position per selected symbol is simulated; there is no portfolio-wide cross-pair concurrency or exposure governor in this historical layer.
+- No paid API, hosted service, GPU or external data download is introduced. `LIVE_TRADING_ENABLED` remains hard-disabled.

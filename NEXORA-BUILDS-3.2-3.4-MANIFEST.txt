@@ -1,0 +1,50 @@
+NEXORA BUILDS 3.2.0–3.4.0 FILE MANIFEST
+Base revision: f3438af3c96c20178160629dd8bbe0ce405f07bb
+Target branch: main (direct update only; no branches/PRs)
+
+NEW FILES
+---------
+- apps/api/app/services/paper_risk_reliability.py
+- apps/api/app/services/contract_margin.py
+- apps/api/app/services/historical_risk_controls.py
+- apps/api/app/api/paper_risk_reliability.py
+- apps/api/app/api/contract_margin.py
+- apps/dashboard/src/PaperQuoteReliabilityPanel.tsx
+- apps/dashboard/src/ContractMarginPanel.tsx
+- tests/test_paper_risk_reliability.py
+- tests/test_contract_margin.py
+- tests/test_historical_risk_controls.py
+- tests/test_risk_controls_api.py
+- tests/test_paper_protection_monitor_safety.py
+- scripts/apply-build-3.2-to-3.4.py
+- docs/BUILD_3.2_TO_3.4_HANDOFF.txt
+- README-BUILDS-3.2-3.4-APPLY.txt
+- NEXORA-BUILDS-3.2-3.4-MANIFEST.txt
+
+PATCHED BY APPLY SCRIPT
+-----------------------
+- apps/api/app/main.py
+- apps/api/app/domain/schemas.py
+- apps/api/app/api/routes.py
+- apps/api/app/services/historical_paper.py
+- apps/api/app/services/paper_protection_monitor.py (fail-closed error pause)
+- apps/dashboard/src/PaperProtectionMonitorPanel.tsx (paused-state warning)
+- apps/dashboard/src/DataHub.tsx
+- apps/dashboard/src/App.tsx
+- pyproject.toml
+- README.md
+- apps/api/README.md
+- docs/IMPLEMENTATION_STATUS.md
+- docs/SAFETY_AND_LIMITS.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- Everything about project/Everythign about Project.txt
+
+RUNTIME DATA EXCLUDED
+---------------------
+.env, .data, SQLite databases/WAL, raw BI5, Parquet archives, MT5 terminal
+settings, .venv, node_modules, caches, logs and build outputs.
+
+EXTERNAL SIDE EFFECTS
+---------------------
+No paid APIs, cloud services, market downloads, account reads, broker orders,
+commits, pushes, branches or pull requests. LIVE_TRADING_ENABLED remains false.

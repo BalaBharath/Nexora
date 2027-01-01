@@ -72,3 +72,13 @@ NEXORA_BUILDS_2_6_TO_2_8
 
 The monitor is off by default, stops on MT5 disconnect or API shutdown, and does not survive a backend restart. It uses the latest recorded quote and the existing simulated close path only.
 NEXORA_BUILDS_2_9_TO_3_1
+
+## Builds 3.2.0–3.4.0 risk tooling
+
+- `GET /api/risk/reliability`: read-only status of latest active-broker recorded quotes across the configured pairs.
+- `POST /api/risk/reliability/audit`: append an immutable local quote-quality audit.
+- `GET /api/risk/reliability/history`: read recent audit snapshots.
+- `POST /api/risk/contract-margin/calculate`: offline margin estimate from explicit contract, lot, leverage, price, conversion and equity assumptions.
+- Historical Paper accepts optional `risk_controls_enabled`, `stop_loss_pct`, `take_profit_pct`, `risk_per_trade_pct`, `daily_loss_limit_pct` and `max_drawdown_limit_pct` fields.
+
+Reliability inspection never connects to MT5 or starts/stops the recorder. The monitor independently pauses fail-closed after any failed sweep/worker error and requires manual review/rearm. The margin calculator does not fetch broker specifications or account equity. Historical mode remains OHLC-only and reports abstract simulation-capital units, not broker currency or quote-currency P&L. No paid service, cloud dependency, network market download or real order route is added.

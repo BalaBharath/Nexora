@@ -976,3 +976,19 @@ NEXORA_BUILDS_2_6_TO_2_8
 - `tests/test_paper_protection_monitor.py`: batch filtering, per-position failure isolation, input limits and default-off monitor behaviour.
 - `tests/test_paper_protection_monitor_api.py`: route and request-validation checks.
 NEXORA_BUILDS_2_9_TO_3_1
+
+## Builds 3.2.0–3.4.0 inventory appendix
+
+- `apps/api/app/services/paper_risk_reliability.py`: `ensure_reliability_schema`, `inspect_quote_reliability`, `record_quote_reliability_audit`, `list_quote_reliability_audits`; rejects non-finite quote-age thresholds.
+- `apps/api/app/services/paper_protection_monitor.py`: fail-closed `PAUSED_ERROR` state on sweep/worker errors; manual review and rearm only.
+- `apps/dashboard/src/PaperProtectionMonitorPanel.tsx`: PAUSED / REVIEW REQUIRED status and manual recovery guidance.
+- `apps/api/app/api/paper_risk_reliability.py`: quote reliability snapshot, append-only audit and audit-history routes.
+- `apps/api/app/services/contract_margin.py`: `_positive`, `calculate_contract_margin`; offline lot-step normalization, notional and margin calculation.
+- `apps/api/app/api/contract_margin.py`: `ContractMarginRequest` and `contract_margin` route.
+- `apps/api/app/services/historical_risk_controls.py`: `_finite`, `_bar_day`, `simulate_historical_symbol_with_risk`; OHLC protective exits, risk-budget sizing and realized circuit-breaker entry blocks.
+- `apps/dashboard/src/PaperQuoteReliabilityPanel.tsx`: quote quality inspection and audit history.
+- `apps/dashboard/src/ContractMarginPanel.tsx`: manually parameterized contract/margin estimate UI.
+- `apps/dashboard/src/DataHub.tsx`: registers the new Data Hub panels.
+- `apps/dashboard/src/App.tsx`: opt-in risk controls and result summary for Historical Paper.
+- `apps/api/app/main.py`, `apps/api/app/domain/schemas.py`, `apps/api/app/api/routes.py`, `apps/api/app/services/historical_paper.py`: API wiring and optional Historical Paper risk configuration.
+- Tests: `test_paper_risk_reliability.py`, `test_contract_margin.py`, `test_historical_risk_controls.py`.

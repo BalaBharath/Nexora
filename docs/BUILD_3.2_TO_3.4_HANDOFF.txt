@@ -1,0 +1,57 @@
+NEXORA BUILD 3.2.0–3.4.0 HANDOFF
+
+Base: f3438af3c96c20178160629dd8bbe0ce405f07bb on main.
+
+PURPOSE
+Deliver three related local/free research upgrades:
+1. Quote reliability inspection and immutable audit history.
+2. Offline contract lot normalization and margin estimates using manual broker assumptions.
+3. Optional risk-aware Historical Paper replay.
+
+ARCHITECTURE
+Build 3.2 is read-only against the local live_ticks table and active in-process
+MT5 source identity. The explicit audit route appends one JSON snapshot to
+paper_quote_reliability_audits; update/delete triggers make the table immutable.
+It does not control the worker directly. The monitor is separately hardened to pause into PAUSED_ERROR after any per-position sweep error or unexpected worker exception. There is no automatic retry/rearm; inspect the error and quote reliability before manually starting it again.
+
+Build 3.3 is a pure calculator. It validates a configured Forex instrument,
+rounds lot volume down to the user-supplied lot step, then estimates units,
+quote notional, USD notional, margin and free margin. The user must supply the
+quote-currency-to-USD factor and all contract assumptions. Nothing is fetched.
+
+Build 3.4 adds an opt-in branch in historical_paper.py. The default false
+preserves the previous simulator. When enabled it calls
+simulate_historical_symbol_with_risk, which derives size from risk budget and
+stop distance, caps size by the existing per-entry allocation fraction, and
+checks OHLC stop/target levels on subsequent bars. If both levels are touched
+in one bar, stop is applied first. Realized daily-loss and realized drawdown
+limits block later entries only.
+
+KNOWN LIMITS
+- Historical risk-mode results use abstract simulation-capital units only; this
+  is not USD, broker account currency or quote-currency P&L. Per-run drawdown
+  summary is the worst single-pair drawdown, not a combined portfolio curve.
+  Contract size, pip value and account-currency conversion are not modeled.
+- OHLC replay cannot reconstruct intrabar ordering, spread path or true tick fills.
+  If stop and target both touch in one candle, stop is conservatively assumed first;
+  a gap through a stop is simulated at the worse bar open.
+- Stop/target levels are not broker-side instructions.
+- Historical risk limits do not force-close an already-open trade.
+- One position per symbol only; no combined cross-pair portfolio exposure limit.
+- Contract margin results depend entirely on manually supplied broker specs.
+- Quote-quality inspection only reports locally recorded quotes; it does not
+  guarantee continuous market data or connect MT5. The monitor independently
+  pauses fail-closed after any sweep/worker error and requires manual review.
+
+VALIDATION REQUIRED ON THE USER MACHINE
+- Focused risk tests.
+- Entire `scripts/run-tests.ps1` suite.
+- Dashboard `npm run build`.
+- Manually inspect reliability when connected MT5 and recorder are active.
+- Validate contract inputs against the selected broker's instrument spec.
+- Run an opt-in historical simulation first on a short date range with known
+  stored data; inspect the per-symbol risk summary and abstract simulation-unit limitation.
+
+SAFETY
+No paid APIs, cloud dependencies, extra packages, GPU, external downloads,
+account reads or real order routing. LIVE_TRADING_ENABLED remains false.

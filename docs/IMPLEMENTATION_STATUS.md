@@ -372,3 +372,9 @@ Not implemented: broker-side stop/target orders, guaranteed stop execution, guar
 
 NEXORA_BUILDS_2_9_TO_3_1
 NEXORA_BUILDS_2_9_TO_3_1
+
+## Builds 3.2.0–3.4.0
+
+Implemented: local quote-quality inspection for the seven configured pairs; append-only quote reliability audit history; offline contract/lot-step/margin estimates from manually supplied specifications and conversion assumptions; optional Historical Paper risk-aware replay with risk-budget sizing, stop-loss/take-profit checks, daily realized-loss entry blocks and realized drawdown entry blocks.
+
+Not implemented: automatic monitor recovery/rearm after an error; automatic broker contract metadata discovery; broker account equity/free-margin reads; conversion of all historical pair P&L into a common USD portfolio; tick-level historical exits; intrabar path reconstruction; financing/swap, liquidity, market impact or actual broker execution. Historical risk mode is opt-in and one-position-per-symbol. Its subaccounts are abstract simulation-capital units.

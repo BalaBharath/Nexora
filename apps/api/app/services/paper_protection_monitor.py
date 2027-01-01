@@ -168,6 +168,10 @@ class PaperProtectionMonitor:
                     self._last_run_at = result["checked_at"]
                     errors = [x.get("error") for x in result["results"] if x.get("error")]
                     self._last_error = "; ".join(errors)[:1000] if errors else None
+                if int(result.get("error_count", 0)) > 0:
+                    with self._lock:
+                        self._state = "PAUSED_ERROR"
+                    break
                 if int(result.get("protected_position_count", 0)) == 0:
                     # Nothing remains armed; release the worker instead of polling an empty ledger.
                     break
@@ -177,12 +181,14 @@ class PaperProtectionMonitor:
                     self._error_count += 1
                     self._last_run_at = datetime.now(timezone.utc).isoformat()
                     self._last_error = str(exc)[:1000]
-                if "disconnected" in str(exc).lower():
-                    break
+                with self._lock:
+                    self._state = "PAUSED_ERROR"
+                break
             if stop_event.wait(self._interval_seconds):
                 break
         with self._lock:
-            self._state = "STOPPED"
+            if self._state != "PAUSED_ERROR":
+                self._state = "STOPPED"
 
     def stop(self) -> dict[str, Any]:
         with self._lock:
@@ -194,7 +200,8 @@ class PaperProtectionMonitor:
             thread.join(timeout=5.0)
         with self._lock:
             if not thread or not thread.is_alive():
-                self._state = "STOPPED"
+                if self._state != "PAUSED_ERROR":
+                    self._state = "STOPPED"
                 self._thread = None
                 self._stop_event = None
         return self.status()

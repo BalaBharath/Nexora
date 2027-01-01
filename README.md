@@ -274,3 +274,9 @@ Build 2.9.0 adds an explicit batch sweep across all open positions with ACTIVE p
 
 The monitor uses the latest recorded MT5 quotes and the existing simulated paper close path. It is not a broker-side stop, guaranteed fill, guaranteed-lossless tick watcher or real order route. A backend restart stops it; the operator must explicitly arm it again. MT5 and the tick recorder must provide fresh quotes. See `README-BUILDS-2.9-3.1-APPLY.txt`.
 NEXORA_BUILDS_2_9_TO_3_1
+
+## Builds 3.2.0–3.4.0 — risk reliability, margin estimates and historical-paper controls
+
+Build 3.2.0 adds local active-broker quote-quality inspection for all seven configured Forex pairs and append-only reliability audit snapshots. It does not connect MT5 or operate the tick recorder. Separately, the protection monitor pauses to PAUSED_ERROR after any failed sweep/worker exception and requires manual review/rearm. Build 3.3.0 adds an offline contract/lot/margin estimator based only on operator-entered broker specifications and conversion assumptions; it does not read broker account data. Build 3.4.0 adds opt-in stop-loss/take-profit replay, risk-budget sizing, daily realized-loss entry blocks and realized drawdown entry blocks to Historical Paper. All services are local and use existing free dependencies; there are no paid APIs, cloud services or data downloads.
+
+Historical risk outputs are abstract simulation-capital units (not broker currency or quote-currency P&L), not a consolidated USD portfolio. Stop/target checks use OHLC bars; if both levels occur in the same candle, stop-loss is assumed first. The outputs are research diagnostics, not broker-accurate fills or evidence of profitability. Real order execution remains hard-disabled.

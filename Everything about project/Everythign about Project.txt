@@ -2593,3 +2593,43 @@ remains hard-disabled.
 
 NEXORA_BUILDS_2_9_TO_3_1
 NEXORA_BUILDS_2_9_TO_3_1
+
+NEXORA BUILDS 3.2.0–3.4.0 — RISK RELIABILITY, CONTRACT MODEL AND HISTORICAL RISK CONTROLS
+
+BUILD 3.2.0 — QUOTE RELIABILITY
+Local read-only inspection across the seven configured Forex pairs. Shows the
+latest active-broker recorded quote as FRESH, STALE, INVALID, MISSING or
+DISCONNECTED, including age and reason. Explicit audits are appended to a
+separate SQLite table with immutable audit history. This does not connect MT5
+or start/stop the tick recorder. The protection monitor separately pauses into
+PAUSED_ERROR after a failed sweep or unexpected worker exception; manual review
+and explicit rearm are required.
+
+BUILD 3.3.0 — OFFLINE CONTRACT AND MARGIN MODEL
+An offline calculator accepts operator-supplied contract size, minimum lot,
+lot step, leverage, reference price, quote-to-USD conversion and account
+assumptions. It normalizes lot volume down to the configured step and estimates
+notional, required margin, free margin and margin usage. It makes no broker
+metadata/account calls and creates no orders. Inputs must be verified against
+the selected broker's current instrument contract specification.
+
+BUILD 3.4.0 — HISTORICAL PAPER RISK CONTROLS
+Opt-in OHLC replay with risk-budget position sizing, stop-loss/take-profit
+levels, realized daily-loss entry blocks and realized drawdown entry blocks.
+Sizing is the smaller of risk-budget/stop-distance and the existing allocation
+cap. If one candle touches both stop and target, stop-loss is assumed first.
+Risk exits are simulated at OHLC levels, not tick-level or guaranteed fills.
+
+IMPORTANT HISTORICAL CURRENCY BOUNDARY
+Historical risk-mode pair simulations use abstract simulation-capital units.
+Contract size, pip value, broker account currency and quote-currency conversion
+are not modeled. Results are not broker-account P&L.
+The historical layer remains one position per pair, with no portfolio-wide
+cross-pair concurrency governor or broker margin engine.
+
+FREE / LOCAL / SAFETY
+No paid APIs, cloud services, GPU requirements or market downloads are added.
+No account information is read. No real broker order route is added.
+LIVE_TRADING_ENABLED remains hard-disabled.
+
+NEXORA_BUILDS_3_2_TO_3_4

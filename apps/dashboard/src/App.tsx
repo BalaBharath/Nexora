@@ -90,6 +90,12 @@ function App() {
   const [costBps, setCostBps] = useState('2')
   const [slippageBps, setSlippageBps] = useState('1')
   const [allocationPct, setAllocationPct] = useState('10')
+  const [riskControlsEnabled, setRiskControlsEnabled] = useState(false)
+  const [stopLossPct, setStopLossPct] = useState('1')
+  const [takeProfitPct, setTakeProfitPct] = useState('2')
+  const [riskPerTradePct, setRiskPerTradePct] = useState('0.5')
+  const [dailyLossLimitPct, setDailyLossLimitPct] = useState('3')
+  const [maxDrawdownLimitPct, setMaxDrawdownLimitPct] = useState('10')
   const [historicalResult, setHistoricalResult] = useState<any>(null)
   const [historicalRuns, setHistoricalRuns] = useState<any[]>([])
   const [selectedSymbol, setSelectedSymbol] = useState('EURUSD')
@@ -183,6 +189,12 @@ function App() {
         cost_bps_per_side: Number(costBps),
         slippage_bps_per_side: Number(slippageBps),
         position_fraction: Number(allocationPct) / 100,
+        risk_controls_enabled: riskControlsEnabled,
+        stop_loss_pct: Number(stopLossPct),
+        take_profit_pct: Number(takeProfitPct),
+        risk_per_trade_pct: Number(riskPerTradePct),
+        daily_loss_limit_pct: Number(dailyLossLimitPct),
+        max_drawdown_limit_pct: Number(maxDrawdownLimitPct),
       })
       setHistoricalResult(result)
       notify('Historical paper simulation completed')
@@ -221,6 +233,17 @@ function App() {
           <label>Execution cost per side (bps)<input type="number" min="0" max="1000" step="0.1" value={costBps} onChange={event => setCostBps(event.target.value)} required /></label>
           <label>Slippage per side (bps)<input type="number" min="0" max="1000" step="0.1" value={slippageBps} onChange={event => setSlippageBps(event.target.value)} required /></label>
         </div>
+        <div className="nx-risk-config">
+          <label className="nx-checkbox-option"><input type="checkbox" checked={riskControlsEnabled} onChange={event => setRiskControlsEnabled(event.target.checked)} /> Enable historical protective and risk controls</label>
+          {riskControlsEnabled && <div className="nx-form-grid">
+            <label>Stop-loss distance (%)<input type="number" min="0.01" max="20" step="0.01" value={stopLossPct} onChange={event => setStopLossPct(event.target.value)} required /></label>
+            <label>Take-profit distance (%)<input type="number" min="0.01" max="100" step="0.01" value={takeProfitPct} onChange={event => setTakeProfitPct(event.target.value)} required /></label>
+            <label>Risk budget per trade (%)<input type="number" min="0.01" max="2" step="0.01" value={riskPerTradePct} onChange={event => setRiskPerTradePct(event.target.value)} required /></label>
+            <label>Daily realized-loss stop (%)<input type="number" min="0.01" max="50" step="0.01" value={dailyLossLimitPct} onChange={event => setDailyLossLimitPct(event.target.value)} required /></label>
+            <label>Maximum realized drawdown stop (%)<input type="number" min="0.01" max="90" step="0.01" value={maxDrawdownLimitPct} onChange={event => setMaxDrawdownLimitPct(event.target.value)} required /></label>
+            <p className="data-footnote">Sizing uses risk budget divided by stop distance, then is capped by the existing capital-allocation setting. Stops are checked on OHLC bars; if stop and target are both hit in one candle, stop-loss is assumed first.</p>
+          </div>}
+        </div>
         <div className="nx-market-picker">
           <div><span className="nx-eyebrow">FOREX PAIRS WITH STORED DATA</span><h3>Select currency pairs to include</h3><p>Only configured Forex pairs with archived bars for the selected timeframe appear here.</p></div>
           {availableSymbols.length ? <div className="nx-symbol-grid">{availableSymbols.map((symbol: string) => <label className={`nx-symbol-option ${historySymbols.includes(symbol) ? 'selected' : ''}`} key={symbol}><input type="checkbox" checked={historySymbols.includes(symbol)} onChange={event => setHistorySymbols(current => event.target.checked ? [...current, symbol] : current.filter(item => item !== symbol))} /><span>{symbol}</span></label>)}</div> : <Empty title="No stored bars for this timeframe" detail="Import historical CSV data through Data Hub or load the synthetic sample to test the workflow." />}
@@ -230,19 +253,20 @@ function App() {
       {historicalResult && <section className="nx-results">
         <div className="nx-panel-title"><div><span className="nx-eyebrow">LATEST SIMULATION</span><h2>Performance summary</h2></div><Status value="COMPLETED" /></div>
         <div className="nx-result-grid">
-          <Metric label="Starting capital" value={money(historicalResult.initial_capital)} note="Simulation units" />
-          <Metric label="Gross profit" value={money(historicalResult.gross_profit)} accent="positive" />
-          <Metric label="Gross loss" value={money(historicalResult.gross_loss)} accent="negative" />
-          <Metric label="Total cuttings" value={money(historicalResult.total_costs)} note="Cost + slippage" />
-          <Metric label="Net P&L" value={money(historicalResult.net_pnl)} accent={historicalResult.net_pnl >= 0 ? 'positive' : 'negative'} note={`${fmt(historicalResult.net_return_pct, 2)}% return`} />
-          <Metric label="Ending balance" value={money(historicalResult.ending_capital)} />
+          <Metric label="Starting capital" value={historicalResult.risk_controls_enabled ? fmt(historicalResult.initial_capital, 2) : money(historicalResult.initial_capital)} note={historicalResult.risk_controls_enabled ? "Abstract units (not USD)" : "Simulation units"} />
+          <Metric label="Gross profit" value={historicalResult.risk_controls_enabled ? fmt(historicalResult.gross_profit, 2) : money(historicalResult.gross_profit)} accent="positive" />
+          <Metric label="Gross loss" value={historicalResult.risk_controls_enabled ? fmt(historicalResult.gross_loss, 2) : money(historicalResult.gross_loss)} accent="negative" />
+          <Metric label="Total costs" value={historicalResult.risk_controls_enabled ? fmt(historicalResult.total_costs, 2) : money(historicalResult.total_costs)} note="Cost + slippage" />
+          <Metric label="Net P&L" value={historicalResult.risk_controls_enabled ? fmt(historicalResult.net_pnl, 2) : money(historicalResult.net_pnl)} accent={historicalResult.net_pnl >= 0 ? 'positive' : 'negative'} note={`${fmt(historicalResult.net_return_pct, 2)}% return${historicalResult.risk_controls_enabled ? ' · abstract units' : ''}`} />
+          <Metric label="Ending balance" value={historicalResult.risk_controls_enabled ? fmt(historicalResult.ending_capital, 2) : money(historicalResult.ending_capital)} />
           <Metric label="Executed trades" value={fmt(historicalResult.trade_count, 0)} note={`${fmt(historicalResult.winning_trades, 0)} wins · ${fmt(historicalResult.losing_trades, 0)} losses`} />
           <Metric label="Markets processed" value={`${historicalResult.processed_symbols?.length || 0}/${historicalResult.requested_symbols?.length || 0}`} note={`${historicalResult.skipped_symbols?.length || 0} skipped`} />
         </div>
         <div className="nx-result-foot"><span>{historicalResult.start_date} → {historicalResult.end_date} · {historicalResult.timeframe}</span><span>Allocation per entry: {fmt(historicalResult.position_fraction * 100, 0)}% · No order list displayed</span></div>
+        {historicalResult.risk_controls_enabled && <section className="nx-panel"><div className="nx-panel-title"><div><span className="nx-eyebrow">HISTORICAL RISK MODE</span><h2>Per-pair simulation results</h2></div></div><p className="data-footnote">Each pair is simulated in abstract capital units. Contract size, pip value, quote-currency conversion and broker-account currency are not modeled.</p><div className="nx-table-wrap"><table><thead><tr><th>Pair</th><th>Net result (units)</th><th>Ending units</th><th>Trades</th><th>Max per-pair drawdown</th><th>SL exits</th><th>TP exits</th></tr></thead><tbody>{(historicalResult.per_symbol_results || []).map((item: any) => <tr key={item.symbol}><td><b>{item.symbol}</b></td><td>{fmt(item.net_pnl_units, 2)}</td><td>{fmt(item.ending_capital_units, 2)}</td><td>{fmt(item.trade_count, 0)}</td><td>{fmt(item.max_drawdown_pct, 2)}%</td><td>{item.stop_loss_exits}</td><td>{item.take_profit_exits}</td></tr>)}</tbody></table></div></section>}
         {historicalResult.skipped_symbols?.length > 0 && <div className="nx-inline-warning">Not processed: {historicalResult.skipped_symbols.map((item: any) => `${item.symbol} (${item.reason})`).join(' · ')}</div>}
       </section>}
-      <section className="nx-panel nx-history-panel"><div className="nx-panel-title"><div><span className="nx-eyebrow">SAVED RUNS</span><h2>Previous simulations</h2></div><span className="nx-muted">Summary only · no order details</span></div>{historicalRuns.length ? historicalRuns.slice(0, 8).map((run: any) => <div className="nx-run-row" key={run.backtest_id}><div><b>{run.requested_symbols?.join(', ') || 'Forex portfolio'}</b><small>{run.start_date} → {run.end_date} · {run.timeframe} · {run.trade_count} trades</small></div><strong className={run.net_pnl >= 0 ? 'positive' : 'negative'}>{money(run.net_pnl)}</strong><span>{new Date(run.created_at).toLocaleString()}</span></div>) : <Empty title="No historical paper runs yet" detail="Your first completed simulation will appear here." />}</section>
+      <section className="nx-panel nx-history-panel"><div className="nx-panel-title"><div><span className="nx-eyebrow">SAVED RUNS</span><h2>Previous simulations</h2></div><span className="nx-muted">Summary only · no order details</span></div>{historicalRuns.length ? historicalRuns.slice(0, 8).map((run: any) => <div className="nx-run-row" key={run.backtest_id}><div><b>{run.requested_symbols?.join(', ') || 'Forex portfolio'}</b><small>{run.start_date} → {run.end_date} · {run.timeframe} · {run.trade_count} trades</small></div><strong className={run.net_pnl >= 0 ? 'positive' : 'negative'}>{run.risk_controls_enabled ? `${fmt(run.net_pnl, 2)} units` : money(run.net_pnl)}</strong><span>{new Date(run.created_at).toLocaleString()}</span></div>) : <Empty title="No historical paper runs yet" detail="Your first completed simulation will appear here." />}</section>
       {!currentCoverage.length && <div className="nx-empty-action"><p>Need sample bars to check the interface? The bundled sample data is synthetic and must never be treated as real historical performance.</p><button className="nx-secondary" onClick={() => void loadDemo()} disabled={busy}>Load synthetic sample data</button></div>}
     </>
   )

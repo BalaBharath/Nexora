@@ -12,6 +12,7 @@ from ..core.database import db_session
 from ..domain.instruments import get_instrument, validate_timeframe
 from .event_store import utc_now
 from .features import ema, rsi_series
+from .historical_risk_controls import simulate_historical_symbol_with_risk
 
 
 def _utc_bound(value: str, end_of_day: bool = False) -> str:
@@ -130,6 +131,12 @@ def run_historical_paper(
     cost_bps_per_side=2.0,
     slippage_bps_per_side=1.0,
     position_fraction=0.1,
+    risk_controls_enabled=False,
+    stop_loss_pct=1.0,
+    take_profit_pct=2.0,
+    risk_per_trade_pct=0.5,
+    daily_loss_limit_pct=3.0,
+    max_drawdown_limit_pct=10.0,
 ):
     validate_timeframe(timeframe)
     start_bound = _utc_bound(start_date, end_of_day=False)
@@ -142,6 +149,17 @@ def run_historical_paper(
         raise ValueError("Starting capital must be greater than zero")
     if not 0 < position_fraction <= 0.5:
         raise ValueError("Capital allocation per entry must be greater than 0 and no more than 50%")
+    if risk_controls_enabled:
+        if not 0.01 <= float(stop_loss_pct) <= 20.0:
+            raise ValueError("stop_loss_pct must be between 0.01 and 20")
+        if take_profit_pct is not None and not 0.01 <= float(take_profit_pct) <= 100.0:
+            raise ValueError("take_profit_pct must be between 0.01 and 100")
+        if not 0.01 <= float(risk_per_trade_pct) <= 2.0:
+            raise ValueError("risk_per_trade_pct must be between 0.01 and 2")
+        if daily_loss_limit_pct is not None and not 0.01 <= float(daily_loss_limit_pct) <= 50.0:
+            raise ValueError("daily_loss_limit_pct must be between 0.01 and 50")
+        if max_drawdown_limit_pct is not None and not 0.01 <= float(max_drawdown_limit_pct) <= 90.0:
+            raise ValueError("max_drawdown_limit_pct must be between 0.01 and 90")
 
     selected = []
     for symbol in symbols:
@@ -169,10 +187,22 @@ def run_historical_paper(
         if len(bars) < 60:
             skipped.append({"symbol": symbol, "reason": f"Only {len(bars)} bars in the selected window; at least 60 are required"})
             continue
-        results.append(_simulate_symbol(
-            symbol, bars, sub_account, strategy_id,
-            float(cost_bps_per_side), float(slippage_bps_per_side), float(position_fraction),
-        ))
+        if risk_controls_enabled:
+            results.append(simulate_historical_symbol_with_risk(
+                symbol=symbol, bars=bars, starting_capital=sub_account, strategy_id=strategy_id,
+                cost_bps_per_side=float(cost_bps_per_side),
+                slippage_bps_per_side=float(slippage_bps_per_side),
+                position_fraction=float(position_fraction), stop_loss_pct=float(stop_loss_pct),
+                take_profit_pct=float(take_profit_pct) if take_profit_pct is not None else None,
+                risk_per_trade_pct=float(risk_per_trade_pct),
+                daily_loss_limit_pct=float(daily_loss_limit_pct) if daily_loss_limit_pct is not None else None,
+                max_drawdown_limit_pct=float(max_drawdown_limit_pct) if max_drawdown_limit_pct is not None else None,
+            ))
+        else:
+            results.append(_simulate_symbol(
+                symbol, bars, sub_account, strategy_id,
+                float(cost_bps_per_side), float(slippage_bps_per_side), float(position_fraction),
+            ))
 
     if not results:
         reasons = "; ".join(f"{item['symbol']}: {item['reason']}" for item in skipped)
@@ -212,6 +242,19 @@ def run_historical_paper(
         "losing_trades": losing_trades,
         "max_drawdown_pct": round(max((item["max_drawdown_pct"] for item in results), default=0.0), 4),
         "position_fraction": float(position_fraction),
+        "risk_controls_enabled": bool(risk_controls_enabled),
+        "stop_loss_pct": float(stop_loss_pct) if risk_controls_enabled else None,
+        "take_profit_pct": float(take_profit_pct) if risk_controls_enabled and take_profit_pct is not None else None,
+        "risk_per_trade_pct": float(risk_per_trade_pct) if risk_controls_enabled else None,
+        "daily_loss_limit_pct": float(daily_loss_limit_pct) if risk_controls_enabled and daily_loss_limit_pct is not None else None,
+        "max_drawdown_limit_pct": float(max_drawdown_limit_pct) if risk_controls_enabled and max_drawdown_limit_pct is not None else None,
+        "risk_control_summary": ({
+            "stop_loss_exits": sum(int(item.get("stop_loss_exits", 0)) for item in results),
+            "take_profit_exits": sum(int(item.get("take_profit_exits", 0)) for item in results),
+            "daily_limit_blocked_entries": sum(int(item.get("daily_limit_blocked_entries", 0)) for item in results),
+            "drawdown_limit_blocked_entries": sum(int(item.get("drawdown_limit_blocked_entries", 0)) for item in results),
+            "per_symbol": [{key: item.get(key) for key in ("symbol", "stop_loss_exits", "take_profit_exits", "max_drawdown_pct", "currency_note")} for item in results],
+        } if risk_controls_enabled else None),
         "cost_bps_per_side": float(cost_bps_per_side),
         "slippage_bps_per_side": float(slippage_bps_per_side),
         "capital_allocation": "Equal sub-account per selected Forex pair; unavailable pair allocations remain in cash",
@@ -221,9 +264,28 @@ def run_historical_paper(
             "Baseline EMA/RSI rules only; not the full autonomous agent research system",
             "No contract multiplier, currency conversion, financing, exchange taxes or broker margin model",
             "Cost and slippage are user-supplied assumptions",
+            "Risk-aware mode uses OHLC protective levels; if stop and target are both touched in one candle, stop is assumed first",
+            "Risk-aware mode reports abstract simulation-capital units, not broker account currency or quote-currency P&L",
             "Not a live broker execution or profitability guarantee",
         ],
     }
+
+    if risk_controls_enabled:
+        summary["simulation_unit"] = "ABSTRACT_UNSPECIFIED_CAPITAL_UNITS"
+        summary["financial_unit_note"] = "Simulation-capital units only; no broker account currency, quote-currency conversion, contract size or pip-value accounting is modeled."
+        summary["max_drawdown_scope"] = "WORST_SINGLE_SYMBOL"
+        summary["per_symbol_results"] = [{
+            "symbol": item["symbol"],
+            "starting_capital_units": round(sub_account, 2),
+            "net_pnl_units": round(float(item["net_pnl"]), 2),
+            "ending_capital_units": round(float(item["ending_capital"]), 2),
+            "trade_count": int(item["trades"]),
+            "max_drawdown_pct": round(float(item["max_drawdown_pct"]), 4),
+            "stop_loss_exits": int(item.get("stop_loss_exits", 0)),
+            "take_profit_exits": int(item.get("take_profit_exits", 0)),
+            "daily_limit_blocked_entries": int(item.get("daily_limit_blocked_entries", 0)),
+            "drawdown_limit_blocked_entries": int(item.get("drawdown_limit_blocked_entries", 0)),
+        } for item in results]
 
     config = {
         "symbols": selected,
@@ -235,6 +297,12 @@ def run_historical_paper(
         "cost_bps_per_side": float(cost_bps_per_side),
         "slippage_bps_per_side": float(slippage_bps_per_side),
         "position_fraction": float(position_fraction),
+        "risk_controls_enabled": bool(risk_controls_enabled),
+        "stop_loss_pct": float(stop_loss_pct) if risk_controls_enabled else None,
+        "take_profit_pct": float(take_profit_pct) if risk_controls_enabled and take_profit_pct is not None else None,
+        "risk_per_trade_pct": float(risk_per_trade_pct) if risk_controls_enabled else None,
+        "daily_loss_limit_pct": float(daily_loss_limit_pct) if risk_controls_enabled and daily_loss_limit_pct is not None else None,
+        "max_drawdown_limit_pct": float(max_drawdown_limit_pct) if risk_controls_enabled and max_drawdown_limit_pct is not None else None,
     }
     with db_session() as conn:
         conn.execute(

@@ -47,6 +47,12 @@ class HistoricalPaperRequest(BaseModel):
     cost_bps_per_side: float = Field(default=2.0, ge=0, le=1000)
     slippage_bps_per_side: float = Field(default=1.0, ge=0, le=1000)
     position_fraction: float = Field(default=0.1, gt=0, le=0.5)
+    risk_controls_enabled: bool = False
+    stop_loss_pct: float = Field(default=1.0, ge=0.01, le=20.0)
+    take_profit_pct: float | None = Field(default=2.0, ge=0.01, le=100.0)
+    risk_per_trade_pct: float = Field(default=0.5, ge=0.01, le=2.0)
+    daily_loss_limit_pct: float | None = Field(default=3.0, ge=0.01, le=50.0)
+    max_drawdown_limit_pct: float | None = Field(default=10.0, ge=0.01, le=90.0)
 
     @field_validator("symbols")
     @classmethod

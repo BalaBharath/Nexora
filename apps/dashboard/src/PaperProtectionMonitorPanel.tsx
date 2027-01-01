@@ -72,7 +72,7 @@ export default function PaperProtectionMonitorPanel() {
 
   return <section className="panel">
     <div className="panel-head"><div><div className="eyebrow">BUILD 2.9–3.1 / PROTECTION OPERATIONS</div><h2>Paper protection monitor</h2><small className="data-footnote">Manual sweep or explicitly armed simulated auto-close monitor · no broker orders</small></div>
-      <span className={`pill ${status?.running ? 'implemented' : 'research-only'}`}>{status?.running ? 'MONITOR RUNNING' : 'MONITOR STOPPED'}</span>
+      <span className={`pill ${status?.running ? 'implemented' : 'research-only'}`}>{status?.running ? 'MONITOR RUNNING' : status?.state === 'PAUSED_ERROR' ? 'PAUSED · REVIEW REQUIRED' : 'MONITOR STOPPED'}</span>
     </div>
     {error && <div className="data-message data-error">{error}</div>}
     {message && <div className="data-message data-success">{message}</div>}
@@ -96,6 +96,6 @@ export default function PaperProtectionMonitorPanel() {
     {sweep && <div className="table-wrap"><table><thead><tr><th>Pair</th><th>Position</th><th>Result</th><th>Error</th></tr></thead><tbody>
       {sweep.results.map(item => <tr key={item.position_id}><td><b>{item.symbol}</b></td><td>{item.position_id.slice(0, 8)}</td><td>{item.status}</td><td>{item.error ?? '—'}</td></tr>)}
     </tbody></table></div>}
-    <p className="data-footnote">The monitor never starts automatically. Starting it requires a connected MT5 source and at least one ACTIVE protective level. It stops on MT5 disconnect or API shutdown and does not survive a backend restart. It checks the latest recorded broker quote at the selected polling interval; this is not a guaranteed stop, continuous tick surveillance, or a broker-side order. A quote gap or polling gap can cause a worse simulated close price. LIVE_TRADING_ENABLED remains false.</p>
+    <p className="data-footnote">The monitor never starts automatically. Starting it requires a connected MT5 source and at least one ACTIVE protective level. Any per-position sweep error or unexpected worker failure pauses it with PAUSED · REVIEW REQUIRED; inspect quote reliability and the error before manually rearming. There is no automatic retry or rearm. It stops on MT5 disconnect or API shutdown and does not survive a backend restart. It checks the latest recorded broker quote at the selected polling interval; this is not a guaranteed stop, continuous tick surveillance, or a broker-side order. A quote gap or polling gap can cause a worse simulated close price. LIVE_TRADING_ENABLED remains false.</p>
   </section>
 }

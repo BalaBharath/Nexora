@@ -147,6 +147,12 @@ def historical_paper(request: HistoricalPaperRequest):
             request.symbols, request.timeframe, request.start_date, request.end_date,
             request.initial_capital, request.strategy_id, request.cost_bps_per_side,
             request.slippage_bps_per_side, request.position_fraction,
+            risk_controls_enabled=request.risk_controls_enabled,
+            stop_loss_pct=request.stop_loss_pct,
+            take_profit_pct=request.take_profit_pct,
+            risk_per_trade_pct=request.risk_per_trade_pct,
+            daily_loss_limit_pct=request.daily_loss_limit_pct,
+            max_drawdown_limit_pct=request.max_drawdown_limit_pct,
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc))
