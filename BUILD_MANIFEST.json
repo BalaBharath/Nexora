@@ -1,0 +1,39 @@
+{
+  "release": "Nexora Builds 4.9.0-5.1.0 Research Foundation",
+  "baseline_branch": "main",
+  "baseline_commit": "6748f0017aeda3cad65d7221bd6e352641849074",
+  "files": {
+    "README-BUILDS-4.9-5.1-APPLY.txt": "ee43b73b2fe2bb4a94a5384fc7bd9fe33c68f0eccf3c6adb5df7abb2fd53273d",
+    "apps/api/app/api/research_protocol.py": "192da2ad4be0932adda62723a2db08f9326d2e9229b901b05435ce93d13c4454",
+    "apps/api/app/services/research_protocol.py": "8cbae3ac443b41f1cde41e5216d385bba24af9b741b7a906338718b055865a9d",
+    "apps/dashboard/src/ResearchProtocolPanel.tsx": "20123237b46f4ef0e5b017da42cf1a97052709bc87a63be58ba96e2daace0aea",
+    "docs/BUILD_4.9_TO_5.1_RESEARCH_FOUNDATION.md": "9832ec705f4a640b571f2de0fb9787d116b43381d1183bf158a9b493047bcc0b",
+    "scripts/apply-build-5.1.0.py": "888ad4ef4189b95c47ad95d2a59f25f59eccdf20f70c23afa17dfd7e6b4c73f7",
+    "tests/test_research_protocol.py": "fc5844b8ffebd25fc811d6d33589ada72f50aaf82565648124ea065b628c788d"
+  },
+  "validation": {
+    "new_python_tests": "13 passed",
+    "python_syntax": "passed",
+    "updater_baseline_simulation": "passed",
+    "updater_idempotence": "passed",
+    "full_existing_project_suite": "not run in this packaging environment; run scripts/run-tests.ps1 after applying"
+  },
+  "safety": {
+    "historical_downloads": 0,
+    "provider_network_requests_during_apply": 0,
+    "archive_writes_during_apply": 0,
+    "database_migrations": 0,
+    "paper_orders_created": 0,
+    "broker_orders_sent": 0,
+    "live_trading_enabled": false
+  },
+  "excluded": [
+    ".data/",
+    ".env",
+    ".venv/",
+    "node_modules/",
+    "SQLite databases",
+    "AWS/FRED credentials",
+    "downloaded market data"
+  ]
+}

@@ -324,3 +324,8 @@ Stored UTC tick-derived timeframes now include 1m, 5m, 15m, 30m, 1h, 4h and 1d. 
 ## Build 4.5.0 — Historical data quality gate
 
 Build 4.5.0 adds a read-only audit of local raw BI5, normalized tick Parquet and derived bid/ask/mid/spread bars. It checks manifests, checksums, file containment, Parquet schema/counts, timestamps, UTC buckets and quote OHLC consistency. Weekend, missing weekday, `NO_DATA`, `NO_TICKS`, `FAILED` and corrupt-file states remain distinct. Run `scripts/audit-forex-data-quality.py` or call `GET /api/data-ops/quality`. Checksums are verified by default; one audit covers up to 31 calendar days. The audit does not download, repair or write archive data. `READY` is not a trading-performance or live-readiness claim.
+
+
+## Builds 4.9.0–5.1.0 — Research foundation
+
+Adds a local provider-readiness inventory, strict quote/source provenance contract, five-year chronological development/out-of-sample planner (2 years + year 3 onward), and read-only multi-timeframe opportunity confluence. No data is downloaded and no orders are created. See `docs/BUILD_4.9_TO_5.1_RESEARCH_FOUNDATION.md`.
