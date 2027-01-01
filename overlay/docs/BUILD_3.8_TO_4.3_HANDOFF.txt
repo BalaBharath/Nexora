@@ -1,0 +1,95 @@
+NEXORA COMBINED BUILDS 3.8.0–4.3.0
+===================================
+
+Base revision: c45fd654bf66b96c39c38fda2a6f57de5cb1df5d
+Target branch: main only. Direct commit/push remains the user's workflow.
+
+ONE INSTALLATION
+This ZIP contains six internally separated milestone implementations. The guarded updater installs all of them together and adds an Automation Center page. There are no six separate ZIP applications.
+
+MILESTONES
+3.8.0 — Deterministic Strategy Council
+  Specialist rules for data readiness, regime, EMA trend, momentum and spread.
+  Full per-rule votes/reasons. News abstains where a live news adapter is absent.
+  Qualification is only for independent risk review; not a probability or order.
+
+3.9.0 — Global Paper Automation Controls
+  Persisted controls; OFF by default. Risk/spread/position/daily-count/quantity
+  limits, ATR protective levels, polling and cost assumptions. Existing portfolio
+  and realized-loss/drawdown governors remain authoritative.
+
+4.0.0 — Detailed Historical Trade Replay
+  Local archive coverage inspector plus next-bar-open entries from prior
+  completed-bar signals; per-trade entry/exit, stop/target/exit reason,
+  quote-currency P&L and per-pair equity/drawdown curves. At least 60 valid
+  bars per selected pair/range. Reads only OHLC bars already in local `.data`.
+
+4.1.0 — Explicitly Armed Automated Live-Paper
+  One process-local worker, source-specific current data, candidate council,
+  independent risk preflight, capped unit sizing, existing local protection
+  records and existing simulated Live-Paper order ledger. OFF on startup.
+  Existing protected positions require same-source compatible monitor settings;
+  explicit arm after backend restart can re-arm the local protection monitor.
+  The worker remains bound to the armed broker/provider; source switch/disconnect
+  pauses new entries and requires review/re-arm.
+
+4.2.0 — Operations and Recovery
+  Single-worker status/counters, fail-closed PAUSED_ERROR, idempotent attempts,
+  append-only audit events and read-only paper-ledger reconciliation.
+
+4.3.0 — Paper-Forward Evidence
+  Closed-paper-trade evidence, normalized return diagnostics, per-pair metrics,
+  sample/day gates and persistent reports. Never enables or approves real trading.
+
+HISTORICAL DATA
+A sufficient history archive is required for meaningful Build 4.0 replay. This
+package uses locally available SQLite OHLC data and existing tick-derived bars.
+It does not automatically acquire historical data. Data Hub CSV import and the
+existing historical archive workflow remain the data-loading routes. Do not use
+synthetic demo data as performance evidence. Verify pair/timeframe coverage and
+time range before replay.
+
+APPLY
+1. Stop backend and frontend.
+2. From project root, sync main and confirm a clean tree:
+   cd "D:\Project - S"
+   git switch main
+   git pull --ff-only origin main
+   git rev-parse HEAD
+   git status --short
+3. Required base SHA:
+   c45fd654bf66b96c39c38fda2a6f57de5cb1df5d
+4. Extract ZIP into D:\Project - S preserving folders.
+5. Run:
+   .\.venv\Scripts\python.exe .\scripts\apply-build-3.8-to-4.3.py
+
+VALIDATE
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+python -m pytest -q tests\test_strategy_council.py tests\test_automation_store.py tests\test_historical_trade_replay.py tests\test_paper_automation.py tests\test_paper_recovery.py tests\test_paper_forward_validation.py
+.\scripts\run-tests.ps1
+cd apps\dashboard
+npm run build
+cd ..\..
+
+GIT REVIEW AND DIRECT PUSH AFTER VALIDATION
+   git status --short
+   git diff --check
+   git add -A
+   git diff --cached --check
+   git diff --cached --stat
+   git commit -m "Build 3.8-4.3: strategy council, paper automation and validation"
+   git push origin main
+
+IMPORTANT
+- Updater requires the exact base SHA and branch main; it does not commit/push.
+- The existing .env, .data, SQLite, WAL, raw BI5/Parquet, MT5 config, .venv,
+  node_modules, caches, logs and build output are not included/replaced.
+- PAPER automation is disabled by default. Configure and enable the existing
+  realized daily-loss/drawdown circuit breaker, enable the automation policy,
+  then separately arm the worker.
+- Stopping the new-entry worker leaves the existing paper protection monitor
+  running. Its process-local/polling limitations remain.
+- Real broker execution and account reads remain absent; LIVE_TRADING_ENABLED
+  remains hard-disabled.
+- Full backend regression and production dashboard build must be run locally.
+  Perform the comprehensive UI inspection after all six milestones are installed.

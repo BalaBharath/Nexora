@@ -1,0 +1,55 @@
+NEXORA COMBINED BUILDS 3.8.0–4.3.0 FILE MANIFEST
+================================================
+Base revision: c45fd654bf66b96c39c38fda2a6f57de5cb1df5d
+Target branch: main (direct update only; no branches or PRs)
+One ZIP / one guarded installation.
+
+NEW PROJECT FILES INSTALLED FROM overlay/
+----------------------------------------
+- apps/api/app/services/automation_store.py
+- apps/api/app/services/strategy_council.py
+- apps/api/app/services/historical_trade_replay.py (includes local archive coverage inspection)
+- apps/api/app/services/paper_automation.py
+- apps/api/app/services/paper_recovery.py
+- apps/api/app/services/paper_forward_validation.py
+- apps/api/app/api/automation_platform.py (includes GET /historical-coverage)
+- apps/dashboard/src/AutomationCenterPanel.tsx
+- apps/dashboard/src/automation-center.css
+- tests/test_strategy_council.py
+- tests/test_automation_store.py
+- tests/test_historical_trade_replay.py
+- tests/test_paper_automation.py
+- tests/test_paper_recovery.py
+- tests/test_paper_forward_validation.py
+- docs/NEXORA_3.8_TO_4.3_COMBINED_SPEC.md
+- docs/BUILD_3.8_TO_4.3_HANDOFF.txt
+
+PATCHED BY GUARDED UPDATER
+--------------------------
+- apps/api/app/main.py: API registration, schema initialization, worker shutdown, release version.
+- apps/dashboard/src/App.tsx: Automation Center import, navigation and render route.
+- README.md and apps/api/README.md.
+- docs/IMPLEMENTATION_STATUS.md
+- docs/SAFETY_AND_LIMITS.md
+- docs/PRODUCT_WORKSPACE_SPEC.md
+- docs/FILE_AND_FUNCTION_INVENTORY.md
+- Everything about project/Everythign about Project.txt
+- pyproject.toml version metadata.
+
+PACKAGE ROOT FILES
+------------------
+- scripts/apply-build-3.8-to-4.3.py
+- README-BUILD-3.8-4.3-APPLY.txt
+- NEXORA-BUILDS-3.8-TO-4.3-MANIFEST.txt
+
+RUNTIME DATA EXCLUDED
+--------------------
+.env, .data, SQLite databases/WAL, raw BI5/Parquet, MT5 settings, .venv,
+node_modules, caches, logs, dist and build output.
+
+EXTERNAL SIDE EFFECTS
+---------------------
+No history downloads, paid/cloud services, account reads, credentials, real
+broker orders, commits, pushes, branch creation or pull requests. Paper worker
+is default OFF and only accesses existing simulated Live-Paper endpoints.
+LIVE_TRADING_ENABLED remains hard-disabled.
