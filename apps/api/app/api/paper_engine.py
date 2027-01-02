@@ -6,6 +6,11 @@ from ..services.unified_paper import (
     submit_paper_order, fill_paper_order, cancel_paper_order,
     protect_paper_position, close_paper_position, paper_engine_state,
 )
+from ..services.paper_engine_reconciliation import (
+    run_paper_engine_reconciliation,
+    list_paper_engine_reconciliation_runs,
+    get_paper_engine_reconciliation_run,
+)
 router = APIRouter(prefix="/api/paper-engine", tags=["Unified paper execution"])
 class OrderRequest(BaseModel):
     mode: Literal["LIVE_PAPER", "HISTORICAL_PAPER"]
@@ -68,3 +73,27 @@ def close_position(position_id: str, request: CloseRequest):
         return close_paper_position(position_id=position_id, **request.model_dump())
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+
+@router.post("/reconciliation/run")
+def run_reconciliation():
+    try:
+        return run_paper_engine_reconciliation()
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/reconciliation/runs")
+def reconciliation_runs(limit: int = 50):
+    try:
+        return list_paper_engine_reconciliation_runs(limit=limit)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/reconciliation/runs/{run_id}")
+def reconciliation_run(run_id: str):
+    result = get_paper_engine_reconciliation_run(run_id)
+    if result is None:
+        raise HTTPException(404, "Reconciliation run not found.")
+    return result
+

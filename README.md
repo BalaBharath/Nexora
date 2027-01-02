@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 4.5.0 — Historical Data Quality Gate
+**Release:** Build 5.9.0 — Paper Engine Recovery and Reconciliation
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -339,3 +339,7 @@ See `docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md` and `docs/DEVELOPMENT_WORKFLOW.md
 ## Nexora Build 5.8.0
 
 Order-lifecycle reliability: serialized paper-order state transitions, strict fill idempotency, reserved exit quantities, safe cancel retries, and replayable close requests. Live broker execution remains disabled.
+
+## Nexora Build 5.9.0
+
+Paper-engine recovery diagnostics: a full-ledger consistency scan, separate pending-order/open-position status, and append-only reconciliation reports. The original trade ledger is never automatically repaired or rewritten.
