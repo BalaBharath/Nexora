@@ -1,7 +1,7 @@
 {
-  "release": "Nexora Build 5.10.0 Mode-Aware Paper Risk Governance",
+  "release": "Nexora Builds 5.11\u20135.13 Combined System Verification",
   "baseline_branch": "main",
-  "baseline_commit": "4b4d41ac074f7bb2de8b805e6c545c85eefc12e0",
+  "baseline_commit": "453f533c42e5c475cebc12c6e32bd8677a17fee5",
   "files": {
     "apps/api/app/api/algorithm_engine.py": "bf2efd50a4cf1b0a59a4ec432b11ae3a3de779b9",
     "apps/api/app/api/paper_engine.py": "6a93a8451dea832195da582365095e87d9bdcb1a",
@@ -10,7 +10,7 @@
     "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
     "apps/api/app/services/unified_paper.py": "af5596dde47ad77584242c0348d7e7b346d3b184",
     "apps/api/app/services/portfolio_risk.py": "c80d5aefa251092853d426d70a79e270cd56d8e2",
-    "apps/api/app/main.py": "757bec7a40755e4f19640e4fafa46ff809b46a26",
+    "apps/api/app/main.py": "97f5aab378eeb6d0c942e69e06b3ea9b2658a3df",
     "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
     "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
     "apps/dashboard/src/LivePaperPanel.tsx": "f60b85aad9a8093b7ff780ae2e60b56376393b6c",
@@ -33,7 +33,7 @@
     "docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md": "fba46e66c63bb3a0d2eae4ee37204ff09d88906d",
     "README-BUILDS-5.5-5.7.txt": "266ce8e72682dd17bd3a0c7cddbcef52842b18d6",
     "scripts/apply-build-5.5-to-5.7.py": "bbe2a40f2c16e9971a056226b30a83602a74a5c5",
-    "README.md": "7af8a8a7dab926dd819318a81002068c249308e1",
+    "README.md": "64e7e23a122306914b59e18e7ef72c300562e924",
     "tests/test_order_lifecycle_reliability.py": "b7092ab163de5b341e9801275d36e819bc1eb4ea",
     "docs/BUILDS_5.8_ORDER_LIFECYCLE.md": "0ff567e3189a7e7d568900b8a2b825a4def713b0",
     "README-BUILD-5.8.txt": "266774d4c2e1b6457461f00b866627bbdac1adbc",
@@ -47,20 +47,27 @@
     "tests/test_paper_mode_risk.py": "de8bcfcab83443ccf11af4a04067203ecbd32d1f",
     "docs/BUILDS_5.10_MODE_AWARE_RISK.md": "adbd632cf3a3050b856af11a80b48b553d225e93",
     "README-BUILD-5.10.txt": "fb62f7fb87bb55e1a768e66a47035b64cab21607",
-    "scripts/apply-build-5.10.py": "e2b33fe806e8c37e3fc68529da0fb5c7fbdfdd4d"
+    "scripts/apply-build-5.10.py": "e2b33fe806e8c37e3fc68529da0fb5c7fbdfdd4d",
+    "tests/test_build_5_11_to_5_13.py": "ab208effc0c8f7912bf76e51a7269b4612bbf6cf",
+    "docs/BUILDS_5.11_TO_5.13_COMBINED_VERIFICATION.md": "56bdf1c1265a950166067cd9a04d0c09a23efcac",
+    "README-BUILDS-5.11-5.13.txt": "cabbc18d4442f5dd24c4e248c54394e625511b6f",
+    "scripts/audit-build-5.11-to-5.13.py": "48230267d70ec6a4a9f711128d90467afe56484c",
+    "scripts/apply-build-5.11-to-5.13.py": "13f5d2dd17dd932fcbad781a26526aac5ba1793c"
   },
   "validation": {
-    "overlay_python_syntax": "Passed before source writes",
-    "focused_mode_risk_tests": "Must pass locally before approval",
-    "live_and_historical_risk_regressions": "Must pass locally before approval",
-    "full_project_suite": "Must pass scripts/run-tests.ps1 before approval",
-    "dashboard_production_build": "Must pass locally before approval"
+    "overlay_python_syntax": "Updater parsed test, audit and apply scripts before source writes",
+    "build_5_11_end_to_end_tests": "Must pass locally before approval",
+    "build_5_12_failure_and_resilience_tests": "Must pass locally before approval",
+    "build_5_13_release_and_ledger_audit_tests": "Must pass locally before approval",
+    "source_manifest_audit": "Must pass locally before approval",
+    "full_backend_pytest_suite": "Must pass scripts/run-tests.ps1 before approval",
+    "dashboard_production_build": "Must pass scripts/run-tests.ps1 before approval"
   },
   "safety": {
     "provider_network_requests_during_apply": 0,
     "historical_downloads": 0,
     "archive_writes_during_apply": 0,
-    "paper_orders_created_during_apply": 0,
+    "paper_orders_created_by_updater": 0,
     "broker_orders_sent": 0,
     "live_trading_enabled": false
   },
@@ -71,6 +78,7 @@
     "node_modules/",
     "SQLite databases",
     "AWS/FRED/broker credentials",
-    "downloaded market data"
+    "downloaded market data",
+    "MT5 terminal files"
   ]
 }

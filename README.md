@@ -1,8 +1,19 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 5.10.0 — Mode-Aware Paper Risk Governance
+**Release:** Builds 5.11–5.13 — Combined System Verification
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
+
+## Nexora Builds 5.11–5.13 — Combined System Verification
+
+This combined release verifies the existing strategy-to-paper lifecycle, failure handling and ledger safety. Strategy evaluation remains decision-only; risk review is separate; all fills remain simulated. It adds milestone-labelled integration tests and a source-manifest audit without adding a provider, downloading historical data, changing the trading database schema or enabling real execution.
+
+- **5.11:** End-to-end strategy decision, separate portfolio risk review, Historical-Paper order, fill, protection, close/P&L and reconciliation.
+- **5.12:** Fail-closed regressions for a disconnected Live-Paper quote source, mismatched Historical-Paper provenance, pre-decision quotes, overfills and fills after cancellation.
+- **5.13:** Release/API safety contract, immutable-ledger reconciliation verification and manifest hash audit.
+
+The three milestones are delivered in one overlay. Complete the focused tests, release audit, full backend suite and dashboard build locally before approving a single GitHub release. Historical-data acquisition/storage remains the next separate phase after this engineering verification.
+
 
 ## Build 0.8.0
 
