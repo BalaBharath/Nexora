@@ -357,7 +357,9 @@ def test_513_reconciliation_is_read_only_for_all_authoritative_trade_ledgers(cli
 def test_513_release_api_contract_keeps_real_execution_unavailable(client):
     root = client.get("/")
     assert root.status_code == 200
-    assert root.json()["release"] == "5.13.0"
+    release = root.json()["release"]
+    assert release == client.get("/openapi.json").json()["info"]["version"]
+    assert tuple(int(part) for part in release.split(".")) >= (5, 13, 0)
     assert root.json()["live_trading_enabled"] is False
 
     paths = set(client.get("/openapi.json").json()["paths"])

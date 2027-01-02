@@ -1,8 +1,20 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Builds 5.11–5.13 — Combined System Verification
+**Release:** Builds 5.14–5.18 — Historical Archive Readiness Software
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
+
+## Nexora Builds 5.14–5.18 — Historical Archive Readiness Software
+
+This release adds a strict read-only planner for full-range acquisition sizing, a sample-based storage estimate that includes selected timeframe Parquet, and a sequential long-range integrity audit built from the existing 31-day quality checker. It does not download market data. The final full-history acquisition and laptop run remain a later, explicitly approved operational step after the remaining product software is completed.
+
+- **5.14:** Long-range, bounded acquisition and coverage plan.
+- **5.15:** Measured storage estimates from existing raw, normalized tick and per-timeframe bar files; unknown samples remain unknown.
+- **5.16:** Sequential read-only quality audit across long date ranges.
+- **5.17:** Seven-pair/timeframe coverage matrix with visible missing/no-data/failed sessions.
+- **5.18:** Research-readiness result and an operator CLI/API plan. Planning and auditing never download provider data.
+
+The full product software is not declared complete by this data-readiness release. See `docs/SOFTWARE_COMPLETION_BEFORE_FINAL_DATA.md` for the remaining software sequence before the final bulk-data download and end-to-end laptop run.
 
 ## Nexora Builds 5.11–5.13 — Combined System Verification
 

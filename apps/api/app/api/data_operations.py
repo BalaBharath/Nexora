@@ -8,6 +8,7 @@ from ..services.data_operations import (
     get_data_operations_summary, import_tick_archive_batch_to_pit, plan_tick_download,
 )
 from ..services.data_quality import audit_historical_tick_archive
+from ..services.archive_readiness import build_archive_readiness_plan
 
 router = APIRouter(prefix="/api/data-ops", tags=["Data operations"])
 
@@ -73,6 +74,27 @@ def historical_archive_quality(
             symbols=selected_symbols, start_date=start_date, end_date=end_date,
             timeframes=selected_timeframes, provider_id=provider_id,
             verify_checksums=verify_checksums,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+@router.get("/readiness-plan")
+def historical_archive_readiness_plan(
+    start_date: date,
+    end_date: date,
+    symbols: str = Query(default="EURUSD,GBPUSD,USDJPY,AUDUSD,USDCAD,USDCHF,NZDUSD"),
+    timeframes: str = Query(default="1m,5m,15m,30m,1h,4h,1d"),
+    provider_id: str = "dukascopy_s3",
+):
+    """Return a zero-network full-range acquisition and storage plan."""
+    try:
+        selected_symbols = [item.strip() for item in symbols.split(",") if item.strip()]
+        selected_timeframes = [item.strip() for item in timeframes.split(",") if item.strip()]
+        return build_archive_readiness_plan(
+            symbols=selected_symbols, timeframes=selected_timeframes,
+            start_date=start_date, end_date=end_date, provider_id=provider_id,
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
