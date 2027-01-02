@@ -335,3 +335,7 @@ Adds a local provider-readiness inventory, strict quote/source provenance contra
 ## Builds 5.5.0–5.7.0 — unified Live-Paper risk
 
 See `docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md` and `docs/DEVELOPMENT_WORKFLOW.md`.
+
+## Nexora Build 5.8.0
+
+Order-lifecycle reliability: serialized paper-order state transitions, strict fill idempotency, reserved exit quantities, safe cancel retries, and replayable close requests. Live broker execution remains disabled.

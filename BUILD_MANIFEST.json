@@ -1,16 +1,16 @@
 {
-  "release": "Nexora Builds 5.5.0-5.7.0 Unified Live-Paper Risk and Protection",
+  "release": "Nexora Build 5.8.0 Order Lifecycle Reliability",
   "baseline_branch": "main",
-  "baseline_commit": "29ac845e8543ea6ae03a96c5940cc4f92bbf7b0a",
+  "baseline_commit": "5ab46dc1eecf888dd7d31cead1b53421d99b4f42",
   "files": {
     "apps/api/app/api/algorithm_engine.py": "bf2efd50a4cf1b0a59a4ec432b11ae3a3de779b9",
     "apps/api/app/api/paper_engine.py": "3db2bfe39dfde23221ef4368c6f384227698164d",
     "apps/api/app/api/live_research.py": "a360797b6e12b01abb642de05f801be4a82bca80",
     "apps/api/app/services/unified_algorithm.py": "88b5cf39d76f78965e433772934600186b77061a",
     "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
-    "apps/api/app/services/unified_paper.py": "5c40478e7bdd92a5aebb53dc98c87fbecb15eaec",
+    "apps/api/app/services/unified_paper.py": "4922b5307a08bfe1144680b36ea13c9adcad2c95",
     "apps/api/app/services/portfolio_risk.py": "c80d5aefa251092853d426d70a79e270cd56d8e2",
-    "apps/api/app/main.py": "9220dbb67b73caf85791fd5b9346310429bc69b6",
+    "apps/api/app/main.py": "26468ab3296846f6773c9ac8c9bb675101a17eff",
     "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
     "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
     "apps/dashboard/src/LivePaperPanel.tsx": "f60b85aad9a8093b7ff780ae2e60b56376393b6c",
@@ -33,14 +33,18 @@
     "docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md": "fba46e66c63bb3a0d2eae4ee37204ff09d88906d",
     "README-BUILDS-5.5-5.7.txt": "266ce8e72682dd17bd3a0c7cddbcef52842b18d6",
     "scripts/apply-build-5.5-to-5.7.py": "bbe2a40f2c16e9971a056226b30a83602a74a5c5",
-    "README.md": "bf5fd69d20c709e22391561192fc4a4610bd249c"
+    "README.md": "c6a4203737e4a642b4e771b18b80a80714324e46",
+    "tests/test_order_lifecycle_reliability.py": "b7092ab163de5b341e9801275d36e819bc1eb4ea",
+    "docs/BUILDS_5.8_ORDER_LIFECYCLE.md": "0ff567e3189a7e7d568900b8a2b825a4def713b0",
+    "README-BUILD-5.8.txt": "266774d4c2e1b6457461f00b866627bbdac1adbc",
+    "scripts/apply-build-5.8.py": "23412b52424434424df087f3c1a6483e96245ab9"
   },
   "validation": {
-    "overlay_python_syntax": "Passed by apply script before source writes",
-    "focused_tests": "Must be run locally after applying the overlay",
-    "full_existing_project_suite": "Must be run locally with scripts/run-tests.ps1 before approval",
-    "dashboard_production_build": "Included in scripts/run-tests.ps1; must pass locally before approval",
-    "local_runtime_test": "Not run by the packaging environment"
+    "patch_python_syntax": "Passed before applying source changes",
+    "focused_tests": "Must pass locally before approval",
+    "full_existing_project_suite": "Must pass scripts/run-tests.ps1 before approval",
+    "dashboard_production_build": "Must pass locally before approval",
+    "runtime_and_concurrency_stress": "Must be reviewed and run locally before approval"
   },
   "safety": {
     "historical_downloads": 0,

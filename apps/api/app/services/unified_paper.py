@@ -17,7 +17,8 @@ from ..core.database import db_session
 from ..domain.instruments import get_instrument
 from .event_store import utc_now
 
-PAPER_ENGINE_VERSION = "5.7.0"
+PAPER_ENGINE_VERSION = "5.8.0"
+# NEXORA_BUILD_5_8_ORDER_LIFECYCLE
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS paper_engine_orders (
  order_id TEXT PRIMARY KEY, idempotency_key TEXT NOT NULL UNIQUE, request_sha256 TEXT NOT NULL,
@@ -200,9 +201,24 @@ def submit_paper_order(
         "source_name": source_name,
     }
     request_hash = hashlib.sha256(json.dumps(request, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    # Check idempotency before touching the market-data adapter. This lets a
+    # retry replay its persisted result even after a source disconnects.
+    with db_session() as preflight_conn:
+        previous = preflight_conn.execute(
+            "SELECT * FROM paper_engine_orders WHERE idempotency_key=?", (idempotency_key,)
+        ).fetchone()
+        if previous:
+            if previous["request_sha256"] != request_hash:
+                raise ValueError("Idempotency key was already used with different order parameters.")
+            return {"order": dict(previous), "replayed": True, "simulated_only": True,
+                    "live_trading_enabled": False}
+
+    # Resolve the terminal/source lock before acquiring the SQLite write lock.
     preferred_source = _live_source() if mode == "LIVE_PAPER" else None
 
     with db_session() as conn:
+        # Serialize idempotency, exposure checks, reservation and order insertion.
+        conn.execute("BEGIN IMMEDIATE")
         previous = conn.execute(
             "SELECT * FROM paper_engine_orders WHERE idempotency_key=?", (idempotency_key,)
         ).fetchone()
@@ -266,6 +282,28 @@ def submit_paper_order(
                 raise ValueError("EXIT source must match the position's recorded source.")
             provider_id, broker_label = position["provider_id"], position["broker_label"]
 
+        if status == "ACCEPTED" and purpose == "EXIT":
+            reserved_row = conn.execute(
+                """SELECT COALESCE(SUM(requested_quantity-filled_quantity),0) AS quantity
+                   FROM paper_engine_orders
+                   WHERE position_id=? AND mode=? AND purpose='EXIT'
+                     AND status IN ('SUBMITTED','ACCEPTED','PARTIALLY_FILLED')""",
+                (position_id, mode),
+            ).fetchone()
+            reserved = max(0.0, float(reserved_row["quantity"] or 0))
+            open_row = conn.execute(
+                "SELECT open_quantity_units FROM paper_engine_positions WHERE position_id=? AND mode=?",
+                (position_id, mode),
+            ).fetchone()
+            available = max(0.0, float(open_row["open_quantity_units"] or 0) - reserved) if open_row else 0.0
+            if quantity > available + 1e-9:
+                reason = (f"Exit quantity exceeds unreserved open quantity ({available:g} available; "
+                          f"{reserved:g} already reserved).")
+                if mode == "LIVE_PAPER":
+                    status, rejection = "REJECTED", reason
+                else:
+                    raise ValueError(reason)
+
         order_id = str(uuid4())
         now = utc_now()
         payload = {
@@ -297,6 +335,69 @@ def submit_paper_order(
             "live_trading_enabled":False,"rejection_reason":rejection}
 
 
+def _fill_request_fingerprint(order: dict, quantity_units: float, quote: dict | None):
+    quantity = _number(quantity_units, "quantity_units", 1e-8, 1_000_000_000)
+    request = {"order_id": str(order["order_id"]), "mode": str(order["mode"]),
+               "quantity_units": quantity}
+    normalized_quote = None
+    if order["mode"] == "HISTORICAL_PAPER":
+        normalized_quote = _historical_quote(quote, order=order)
+        request["quote"] = normalized_quote
+    elif quote is not None:
+        raise ValueError("Live-Paper quotes are read from the connected market-data adapter, not caller input.")
+    digest = hashlib.sha256(json.dumps(request, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return quantity, digest, normalized_quote
+
+
+def _fill_replay_result(conn, prior_fill, request_sha256: str, quantity: float,
+                        normalized_quote: dict | None) -> dict:
+    fill = dict(prior_fill)
+    if fill["order_id"] == "":
+        raise ValueError("Fill idempotency key does not identify a valid order.")
+    try:
+        payload = json.loads(fill["payload_json"] or "{}")
+    except (TypeError, ValueError):
+        payload = {}
+    stored_hash = payload.get("request_sha256")
+    if stored_hash:
+        if stored_hash != request_sha256:
+            raise ValueError("Fill idempotency key was already used with different request parameters.")
+    else:
+        # Backward-compatible verification for fills written before Build 5.8.
+        if abs(float(fill["quantity_units"]) - quantity) > 1e-9:
+            raise ValueError("Fill idempotency key was already used with different request parameters.")
+        if normalized_quote is not None:
+            legacy_pairs = {
+                "bid": (float(fill["reference_bid"]), float(normalized_quote["bid"])),
+                "ask": (float(fill["reference_ask"]), float(normalized_quote["ask"])),
+            }
+            if any(abs(left-right) > 1e-12 for left, right in legacy_pairs.values()):
+                raise ValueError("Fill idempotency key was already used with a different historical quote.")
+            for old_key, new_key in (("quote_event_time", "event_time"),
+                                     ("quote_available_at", "available_at"),
+                                     ("provider_id", "provider_id"),
+                                     ("broker_label", "broker_label"),
+                                     ("source_name", "source_name"),
+                                     ("quote_id", "quote_id")):
+                if str(payload.get(old_key) or "") != str(normalized_quote.get(new_key) or ""):
+                    raise ValueError("Fill idempotency key was already used with a different historical quote.")
+
+    order_row = conn.execute(
+        "SELECT * FROM paper_engine_orders WHERE order_id=?", (fill["order_id"],)
+    ).fetchone()
+    position_row = conn.execute(
+        "SELECT * FROM paper_engine_positions WHERE position_id=?", (fill["position_id"],)
+    ).fetchone()
+    return {
+        "order": dict(order_row) if order_row else None,
+        "fill": fill,
+        "position": dict(position_row) if position_row else None,
+        "replayed": True,
+        "simulated_only": True,
+        "live_trading_enabled": False,
+    }
+
+
 def fill_paper_order(
     *, order_id: str, quantity_units: float, idempotency_key: str,
     quote: dict | None = None,
@@ -309,22 +410,38 @@ def fill_paper_order(
         current = read_conn.execute("SELECT * FROM paper_engine_orders WHERE order_id=?",(order_id,)).fetchone()
         if not current:
             raise ValueError("Paper order not found.")
-        mode, symbol = current["mode"], current["symbol"]
-        expected_provider, expected_broker = current["provider_id"], current["broker_label"]
+        current_order = dict(current)
+        mode, symbol = current_order["mode"], current_order["symbol"]
+        expected_provider, expected_broker = current_order["provider_id"], current_order["broker_label"]
+        normalized_quantity, request_sha256, normalized_quote = _fill_request_fingerprint(
+            current_order, quantity_units, quote
+        )
+        prior = read_conn.execute(
+            "SELECT * FROM paper_engine_fills WHERE idempotency_key=?", (idempotency_key,)
+        ).fetchone()
+        if prior:
+            if prior["order_id"] != order_id:
+                raise ValueError("Fill idempotency key was already used for another order.")
+            return _fill_replay_result(
+                read_conn, prior, request_sha256, normalized_quantity, normalized_quote
+            )
     source = _live_source() if mode == "LIVE_PAPER" else None
     if mode == "LIVE_PAPER" and current["purpose"] == "EXIT":
         from .paper_circuit_breakers import ensure_circuit_schema
         ensure_circuit_schema()
 
     with db_session() as conn:
+        # Prevent competing fills/cancellation from reading the same remaining quantity.
+        conn.execute("BEGIN IMMEDIATE")
         prior_fill = conn.execute(
             "SELECT * FROM paper_engine_fills WHERE idempotency_key=?", (idempotency_key,)
         ).fetchone()
         if prior_fill:
             if prior_fill["order_id"] != order_id:
                 raise ValueError("Fill idempotency key was already used for another order.")
-            return {"fill":dict(prior_fill),"replayed":True,"simulated_only":True,
-                    "live_trading_enabled":False}
+            return _fill_replay_result(
+                conn, prior_fill, request_sha256, normalized_quantity, normalized_quote
+            )
         raw = conn.execute("SELECT * FROM paper_engine_orders WHERE order_id=?",(order_id,)).fetchone()
         if not raw:
             raise ValueError("Paper order not found.")
@@ -447,6 +564,7 @@ def fill_paper_order(
             "quote_available_at":live_quote["available_at"],"provider_id":live_quote["provider_id"],
             "broker_label":live_quote["broker_label"],"source_name":live_quote["source_name"],
             "quote_id":live_quote["quote_id"],"quote_age_seconds":live_quote.get("quote_age_seconds"),
+            "request_sha256":request_sha256,
         }
         conn.execute(
             """INSERT INTO paper_engine_fills
@@ -509,9 +627,12 @@ def fill_paper_order(
 def cancel_paper_order(*, order_id: str, reason: str = "USER_CANCELLED") -> dict:
     _ensure_schema()
     with db_session() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT * FROM paper_engine_orders WHERE order_id=?",(order_id,)).fetchone()
         if not row:
             raise ValueError("Paper order not found.")
+        if row["status"] == "CANCELLED":
+            return {"order":dict(row),"replayed":True,"simulated_only":True,"live_trading_enabled":False}
         if row["status"] not in {"SUBMITTED","ACCEPTED","PARTIALLY_FILLED"}:
             raise ValueError(f"Order cannot be cancelled from status {row['status']}.")
         now=utc_now()
@@ -522,13 +643,14 @@ def cancel_paper_order(*, order_id: str, reason: str = "USER_CANCELLED") -> dict
                payload={"reason":str(reason)[:500],"filled_quantity":row["filled_quantity"],
                         "unfilled_quantity":max(0,float(row["requested_quantity"])-float(row["filled_quantity"]))})
         return {"order":dict(conn.execute("SELECT * FROM paper_engine_orders WHERE order_id=?",(order_id,)).fetchone()),
-                "simulated_only":True,"live_trading_enabled":False}
+                "replayed":False,"simulated_only":True,"live_trading_enabled":False}
 
 
 def protect_paper_position(*, position_id: str, stop_loss_price: float | None,
                            take_profit_price: float | None) -> dict:
     _ensure_schema()
     with db_session() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         row=conn.execute("SELECT * FROM paper_engine_positions WHERE position_id=?",(position_id,)).fetchone()
         if not row or row["status"]=="CLOSED":
             raise ValueError("Open paper position not found.")
@@ -553,36 +675,102 @@ def protect_paper_position(*, position_id: str, stop_loss_price: float | None,
                 "simulated_only":True,"live_trading_enabled":False}
 
 
+def _derived_close_keys(idempotency_key: str) -> tuple[str, str]:
+    raw = str(idempotency_key or "")
+    if not 8 <= len(raw) <= 128:
+        raise ValueError("idempotency_key must contain 8 to 128 characters")
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return f"close:{digest}:order", f"close:{digest}:fill"
+
+
 def close_paper_position(*, position_id: str, quantity_units: float | None = None,
                          idempotency_key: str, quote: dict | None = None,
                          slippage_bps_per_side: float = 0.5,
                          commission_bps_per_side: float = 2.0,
                          decision_time: str | None = None) -> dict:
     _ensure_schema()
+    order_key, fill_key = _derived_close_keys(idempotency_key)
+    # Retain compatibility with close commands written by 5.7 and earlier,
+    # whose derived keys used a truncated caller token.
+    legacy_order_key = str(idempotency_key)[:110] + ":order"
+    legacy_fill_key = str(idempotency_key)[:110] + ":fill"
+    active_fill_key = fill_key
     with db_session() as conn:
-        raw=conn.execute("SELECT * FROM paper_engine_positions WHERE position_id=?",(position_id,)).fetchone()
-    if not raw or raw["status"]=="CLOSED":
+        existing_row = conn.execute(
+            "SELECT * FROM paper_engine_orders WHERE idempotency_key=?", (order_key,)
+        ).fetchone()
+        if not existing_row and legacy_order_key != order_key:
+            legacy_row = conn.execute(
+                "SELECT * FROM paper_engine_orders WHERE idempotency_key=?", (legacy_order_key,)
+            ).fetchone()
+            # A pre-5.8 truncated key may belong to a different request that
+            # shared its first 110 characters. Only adopt it for the same position.
+            if legacy_row and legacy_row["position_id"] == position_id and legacy_row["purpose"] == "EXIT":
+                existing_row = legacy_row
+                order_key = legacy_order_key
+                active_fill_key = legacy_fill_key
+        existing_fill = conn.execute(
+            "SELECT * FROM paper_engine_fills WHERE idempotency_key=?", (active_fill_key,)
+        ).fetchone()
+        position_row = conn.execute(
+            "SELECT * FROM paper_engine_positions WHERE position_id=?", (position_id,)
+        ).fetchone()
+
+    if existing_row:
+        existing_order = dict(existing_row)
+        if existing_order["position_id"] != position_id or existing_order["purpose"] != "EXIT":
+            raise ValueError("Close idempotency key belongs to a different position or order purpose.")
+        requested = float(existing_order["requested_quantity"])
+        if quantity_units is not None:
+            supplied = _number(quantity_units, "quantity_units", 1e-8, 1_000_000_000)
+            if abs(supplied-requested) > 1e-9:
+                raise ValueError("Close idempotency key was already used with a different quantity.")
+        commission = _number(commission_bps_per_side, "commission_bps_per_side", 0, 1000)
+        slippage = _number(slippage_bps_per_side, "slippage_bps_per_side", 0, 1000)
+        if abs(float(existing_order["commission_bps_per_side"])-commission) > 1e-12:
+            raise ValueError("Close idempotency key was already used with different commission assumptions.")
+        if abs(float(existing_order["slippage_bps_per_side"])-slippage) > 1e-12:
+            raise ValueError("Close idempotency key was already used with different slippage assumptions.")
+        if decision_time is not None and _iso(_utc(decision_time, "decision_time")) != existing_order["decision_time"]:
+            raise ValueError("Close idempotency key was already used with a different decision time.")
+        if existing_fill:
+            replay_quantity = float(existing_fill["quantity_units"])
+            return fill_paper_order(
+                order_id=existing_order["order_id"], quantity_units=replay_quantity,
+                idempotency_key=active_fill_key, quote=quote,
+            )
+        if existing_order["status"] not in {"ACCEPTED", "PARTIALLY_FILLED"}:
+            raise ValueError(f"Close order cannot be resumed from status {existing_order['status']}.")
+        remaining = requested-float(existing_order["filled_quantity"])
+        if remaining <= 1e-9:
+            raise ValueError("Close order has no remaining quantity to fill.")
+        return fill_paper_order(
+            order_id=existing_order["order_id"], quantity_units=remaining,
+            idempotency_key=active_fill_key, quote=quote,
+        )
+
+    if not position_row or position_row["status"] == "CLOSED":
         raise ValueError("Open paper position not found.")
-    pos=dict(raw)
-    quantity=float(pos["open_quantity_units"]) if quantity_units is None else _number(
-        quantity_units,"quantity_units",1e-8,float(pos["open_quantity_units"])
+    pos = dict(position_row)
+    quantity = float(pos["open_quantity_units"]) if quantity_units is None else _number(
+        quantity_units, "quantity_units", 1e-8, float(pos["open_quantity_units"])
     )
-    side="SHORT" if pos["side"]=="LONG" else "LONG"
-    order_key=str(idempotency_key)[:110]+":order"
-    fill_key=str(idempotency_key)[:110]+":fill"
-    order=submit_paper_order(
-        mode=pos["mode"],symbol=pos["symbol"],side=side,quantity_units=quantity,
+    side = "SHORT" if pos["side"] == "LONG" else "LONG"
+    order = submit_paper_order(
+        mode=pos["mode"], symbol=pos["symbol"], side=side, quantity_units=quantity,
         idempotency_key=order_key,
         decision_time=decision_time or (quote or {}).get("event_time") or utc_now(),
-        strategy_id=pos["strategy_id"],purpose="EXIT",position_id=position_id,
+        strategy_id=pos["strategy_id"], purpose="EXIT", position_id=position_id,
         commission_bps_per_side=commission_bps_per_side,
         slippage_bps_per_side=slippage_bps_per_side,
-        source_name=pos["source_name"],portfolio_key=pos["portfolio_key"],
+        source_name=pos["source_name"], portfolio_key=pos["portfolio_key"],
     )
-    if order["order"]["status"]=="REJECTED":
+    if order["order"]["status"] == "REJECTED":
         raise ValueError(order.get("rejection_reason") or "Close order rejected.")
-    return fill_paper_order(order_id=order["order"]["order_id"],quantity_units=quantity,
-                            idempotency_key=fill_key,quote=quote)
+    return fill_paper_order(
+        order_id=order["order"]["order_id"], quantity_units=quantity,
+        idempotency_key=fill_key, quote=quote,
+    )
 
 
 def paper_engine_state(limit: int = 100) -> dict:
