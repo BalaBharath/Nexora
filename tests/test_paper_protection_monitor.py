@@ -3,6 +3,12 @@ import pytest
 from apps.api.app.services import paper_protection_monitor as monitor
 
 
+@pytest.fixture(autouse=True)
+def isolate_unified_protection_ledger(monkeypatch):
+    # Service-unit tests must not read or mutate the operator's local .data database.
+    monkeypatch.setattr(monitor, "_list_unified_protections", lambda: [])
+
+
 def test_batch_sweep_checks_only_active_protections(monkeypatch):
     monkeypatch.setattr(monitor, "list_protections", lambda: {"items": [
         {"position_id": "position-active", "symbol": "EURUSD", "protection_status": "ACTIVE"},

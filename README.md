@@ -329,3 +329,9 @@ Build 4.5.0 adds a read-only audit of local raw BI5, normalized tick Parquet and
 ## Builds 4.9.0–5.1.0 — Research foundation
 
 Adds a local provider-readiness inventory, strict quote/source provenance contract, five-year chronological development/out-of-sample planner (2 years + year 3 onward), and read-only multi-timeframe opportunity confluence. No data is downloaded and no orders are created. See `docs/BUILD_4.9_TO_5.1_RESEARCH_FOUNDATION.md`.
+
+<!-- NEXORA_BUILDS_5_5_TO_5_7 -->
+
+## Builds 5.5.0–5.7.0 — unified Live-Paper risk
+
+See `docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md` and `docs/DEVELOPMENT_WORKFLOW.md`.

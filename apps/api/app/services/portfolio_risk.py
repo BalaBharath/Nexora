@@ -86,6 +86,7 @@ def portfolio_risk_snapshot() -> dict[str, Any]:
     for item in active:
         symbol = str(item["symbol"]).upper()
         by_symbol[symbol] = by_symbol.get(symbol, 0) + 1
+    from .paper_currency_exposure import currency_exposure_snapshot
     return {
         "mode": "LIVE_PAPER_ONLY",
         "policy": {
@@ -100,9 +101,10 @@ def portfolio_risk_snapshot() -> dict[str, Any]:
         "positions_by_symbol": by_symbol,
         "open_positions": positions,
         "pending_entries": pending,
+        "currency_exposure": currency_exposure_snapshot(),
         "live_trading_enabled": False,
         "limitations": [
-            "Counts positions and unfilled entry orders; does not convert currency exposures into a common account currency.",
+            "Concentration counters count positions and unfilled entry orders; marked signed currency balances are reported separately in currency_exposure.",
             "Does not model leverage, margin, stop distance, daily loss, drawdown or financing.",
             "One open or pending entry per pair is a concentration guard, not a complete portfolio risk model.",
             "Only Live-Paper positions count; Historical-Paper replay books are isolated by run and excluded.",

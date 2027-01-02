@@ -17,7 +17,7 @@ from ..core.database import db_session
 from ..domain.instruments import get_instrument
 from .event_store import utc_now
 
-PAPER_ENGINE_VERSION = "5.4.0"
+PAPER_ENGINE_VERSION = "5.7.0"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS paper_engine_orders (
  order_id TEXT PRIMARY KEY, idempotency_key TEXT NOT NULL UNIQUE, request_sha256 TEXT NOT NULL,
@@ -312,6 +312,9 @@ def fill_paper_order(
         mode, symbol = current["mode"], current["symbol"]
         expected_provider, expected_broker = current["provider_id"], current["broker_label"]
     source = _live_source() if mode == "LIVE_PAPER" else None
+    if mode == "LIVE_PAPER" and current["purpose"] == "EXIT":
+        from .paper_circuit_breakers import ensure_circuit_schema
+        ensure_circuit_schema()
 
     with db_session() as conn:
         prior_fill = conn.execute(
@@ -364,6 +367,14 @@ def fill_paper_order(
 
         if order["purpose"] == "ENTRY":
             if position_id:
+                prior_exit = conn.execute(
+                    "SELECT fill_id FROM paper_engine_fills WHERE position_id=? AND fill_type='EXIT' LIMIT 1",
+                    (position_id,),
+                ).fetchone()
+                if prior_exit:
+                    raise ValueError(
+                        "A partially filled entry cannot receive additional fills after its position has been reduced; cancel the remaining entry quantity first."
+                    )
                 position = conn.execute(
                     "SELECT * FROM paper_engine_positions WHERE position_id=?",(position_id,)
                 ).fetchone()
@@ -450,6 +461,26 @@ def fill_paper_order(
              live_quote["broker_label"],live_quote["source_name"],live_quote["quote_id"],
              order["slippage_bps_per_side"],order["commission_bps_per_side"],json.dumps(payload,sort_keys=True)),
         )
+        if order["purpose"] == "EXIT" and order["mode"] == "LIVE_PAPER":
+            from .paper_circuit_breakers import record_unified_realized_fill
+            from .live_paper import _quote as read_live_quote
+            original_quantity = float(position["quantity_units"])
+            if original_quantity <= 0:
+                raise ValueError("Cannot allocate entry commission from a non-positive original quantity.")
+            allocated_entry_commission = float(position["entry_commission"]) * quantity / original_quantity
+            net_realized_quote = float(gross) - float(commission) - allocated_entry_commission
+            risk_close_quote = {**live_quote, "tick_id": live_quote.get("quote_id")}
+            record_unified_realized_fill(
+                conn=conn,
+                fill_id=fill_id,
+                position=dict(position),
+                net_pnl_quote=net_realized_quote,
+                close_quote=risk_close_quote,
+                quote_reader=lambda db_conn, conversion_symbol, provider_id, broker_label: read_live_quote(
+                    db_conn, conversion_symbol, provider_id, broker_label
+                ),
+            )
+
         conn.execute(
             """UPDATE paper_engine_orders SET filled_quantity=?,average_fill_price=?,status=?,
                updated_at=?,position_id=COALESCE(position_id,?) WHERE order_id=?""",
@@ -523,7 +554,10 @@ def protect_paper_position(*, position_id: str, stop_loss_price: float | None,
 
 
 def close_paper_position(*, position_id: str, quantity_units: float | None = None,
-                         idempotency_key: str, quote: dict | None = None) -> dict:
+                         idempotency_key: str, quote: dict | None = None,
+                         slippage_bps_per_side: float = 0.5,
+                         commission_bps_per_side: float = 2.0,
+                         decision_time: str | None = None) -> dict:
     _ensure_schema()
     with db_session() as conn:
         raw=conn.execute("SELECT * FROM paper_engine_positions WHERE position_id=?",(position_id,)).fetchone()
@@ -538,9 +572,11 @@ def close_paper_position(*, position_id: str, quantity_units: float | None = Non
     fill_key=str(idempotency_key)[:110]+":fill"
     order=submit_paper_order(
         mode=pos["mode"],symbol=pos["symbol"],side=side,quantity_units=quantity,
-        idempotency_key=order_key,decision_time=(quote or {}).get("event_time") or utc_now(),
+        idempotency_key=order_key,
+        decision_time=decision_time or (quote or {}).get("event_time") or utc_now(),
         strategy_id=pos["strategy_id"],purpose="EXIT",position_id=position_id,
-        commission_bps_per_side=2.0,slippage_bps_per_side=0.5,
+        commission_bps_per_side=commission_bps_per_side,
+        slippage_bps_per_side=slippage_bps_per_side,
         source_name=pos["source_name"],portfolio_key=pos["portfolio_key"],
     )
     if order["order"]["status"]=="REJECTED":

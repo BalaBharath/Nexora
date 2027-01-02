@@ -1,16 +1,16 @@
 {
-  "release": "Nexora Builds 5.2.0-5.4.0 Unified Algorithm, Replay and Paper Execution",
+  "release": "Nexora Builds 5.5.0-5.7.0 Unified Live-Paper Risk and Protection",
   "baseline_branch": "main",
-  "baseline_commit": "e8e9b4c8304effe4412f1681ce193244c388675d",
+  "baseline_commit": "29ac845e8543ea6ae03a96c5940cc4f92bbf7b0a",
   "files": {
     "apps/api/app/api/algorithm_engine.py": "bf2efd50a4cf1b0a59a4ec432b11ae3a3de779b9",
     "apps/api/app/api/paper_engine.py": "3db2bfe39dfde23221ef4368c6f384227698164d",
     "apps/api/app/api/live_research.py": "a360797b6e12b01abb642de05f801be4a82bca80",
     "apps/api/app/services/unified_algorithm.py": "88b5cf39d76f78965e433772934600186b77061a",
     "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
-    "apps/api/app/services/unified_paper.py": "70884ca603f2446870f561c4a95a8c4258d022c2",
-    "apps/api/app/services/portfolio_risk.py": "ea60782f6ef77aa1970d05962bc89c61a57d339c",
-    "apps/api/app/main.py": "6b3d64fc42c4cabd8cbd9b65b572af4691dbf672",
+    "apps/api/app/services/unified_paper.py": "5c40478e7bdd92a5aebb53dc98c87fbecb15eaec",
+    "apps/api/app/services/portfolio_risk.py": "c80d5aefa251092853d426d70a79e270cd56d8e2",
+    "apps/api/app/main.py": "9220dbb67b73caf85791fd5b9346310429bc69b6",
     "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
     "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
     "apps/dashboard/src/LivePaperPanel.tsx": "f60b85aad9a8093b7ff780ae2e60b56376393b6c",
@@ -20,12 +20,27 @@
     "tests/test_algorithm_replay.py": "61fecb86cc646fd441965a9d17c98b9551db680e",
     "tests/test_live_paper_unified_integration.py": "607c435faa1060b3c5cf084ae76c16b3dc09c902",
     "docs/BUILDS_5.2_TO_5.4_UNIFIED_ENGINE.md": "34a567956a2b08c7d7420a39e6d411864e61d395",
-    "README-BUILDS-5.2-5.4.txt": "7c058815f3dcbbfbd30b6554d644dc319c62dff5"
+    "README-BUILDS-5.2-5.4.txt": "7c058815f3dcbbfbd30b6554d644dc319c62dff5",
+    "apps/api/app/services/paper_currency_exposure.py": "d7503c8130f6386a8bd7bf71388c153702fd00ca",
+    "apps/api/app/services/unified_paper_risk.py": "a6b3c178029ee1b0ccacfe85f3b104fb4a0303d2",
+    "apps/api/app/services/paper_circuit_breakers.py": "229ac631cb3703989e11ae3d2858ade472bab729",
+    "apps/api/app/services/paper_protection_monitor.py": "6a077932438ea119a6b4811e3d4aa582dee6b8fb",
+    "tests/test_unified_paper_risk.py": "6230d41a7a3937237d6c5941816c82a03f694e51",
+    "tests/test_unified_realized_risk.py": "a5e98b5f956bd1e42007be54e25a4cfe05ba2882",
+    "tests/test_unified_protection_monitor.py": "65cca14e3ac8ac75a3cee169c2875d9d1d96a145",
+    "tests/test_paper_protection_monitor.py": "ac6c7133c51619a7f530036f2e00f048d79c6bf5",
+    "docs/DEVELOPMENT_WORKFLOW.md": "03852e030173a3a677a54e07fc63277f67db5c7e",
+    "docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md": "fba46e66c63bb3a0d2eae4ee37204ff09d88906d",
+    "README-BUILDS-5.5-5.7.txt": "266ce8e72682dd17bd3a0c7cddbcef52842b18d6",
+    "scripts/apply-build-5.5-to-5.7.py": "bbe2a40f2c16e9971a056226b30a83602a74a5c5",
+    "README.md": "bf5fd69d20c709e22391561192fc4a4610bd249c"
   },
   "validation": {
-    "focused_tests": "Fixing compatibility failures found in Build 5.4 CI run 25; next CI run pending",
-    "full_existing_project_suite": "GitHub Actions CI will run backend tests and dashboard build",
-    "local_runtime_test": "Not run in the packaging environment"
+    "overlay_python_syntax": "Passed by apply script before source writes",
+    "focused_tests": "Must be run locally after applying the overlay",
+    "full_existing_project_suite": "Must be run locally with scripts/run-tests.ps1 before approval",
+    "dashboard_production_build": "Included in scripts/run-tests.ps1; must pass locally before approval",
+    "local_runtime_test": "Not run by the packaging environment"
   },
   "safety": {
     "historical_downloads": 0,
@@ -41,7 +56,7 @@
     ".venv/",
     "node_modules/",
     "SQLite databases",
-    "AWS/FRED credentials",
+    "AWS/FRED/broker credentials",
     "downloaded market data"
   ]
 }

@@ -10,8 +10,11 @@ import threading
 from datetime import datetime, timezone
 from typing import Any
 
-from .live_paper import _current_source
-from .paper_protection import check_and_execute_protection, list_protections
+from pathlib import Path
+
+from ..core.database import db_session
+from .live_paper import _current_source, _quote
+from .paper_protection import check_and_execute_protection, list_protections, protection_trigger
 
 _SWEEP_LOCK = threading.Lock()
 
@@ -26,16 +29,133 @@ def _validate_cost(name: str, value: float) -> float:
     return parsed
 
 
+def _list_unified_protections() -> list[dict[str, Any]]:
+    """List open shared-ledger Live-Paper positions with protective levels."""
+    from ..core.config import DB_PATH
+
+    if not Path(DB_PATH).exists():
+        return []
+    from .unified_paper import _ensure_schema
+
+    _ensure_schema()
+    with db_session() as conn:
+        rows = conn.execute(
+            """SELECT position_id,symbol,side,open_quantity_units,provider_id,broker_label,
+                      stop_loss_price,take_profit_price,status
+               FROM paper_engine_positions
+               WHERE mode='LIVE_PAPER' AND status='PROTECTED' AND open_quantity_units>0
+                 AND (stop_loss_price IS NOT NULL OR take_profit_price IS NOT NULL)
+               ORDER BY opened_at,position_id"""
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def _close_unified_paper_position(*, position_id: str, idempotency_key: str,
+                                  slippage_bps: float,
+                                  commission_bps_per_side: float,
+                                  decision_time: str) -> dict[str, Any]:
+    from .unified_paper import close_paper_position
+
+    return close_paper_position(
+        position_id=position_id,
+        idempotency_key=idempotency_key,
+        slippage_bps_per_side=slippage_bps,
+        commission_bps_per_side=commission_bps_per_side,
+        decision_time=decision_time,
+    )
+
+
+def _record_unified_protection_event(*, order_id: str | None, position_id: str,
+                                     event_type: str, event_time: str,
+                                     payload: dict[str, Any]) -> None:
+    from .unified_paper import _event
+
+    with db_session() as conn:
+        _event(
+            conn, order_id=order_id, position_id=position_id, mode="LIVE_PAPER",
+            event_type=event_type, event_time=event_time, payload=payload,
+        )
+
+
+def _check_unified_protection(*, item: dict[str, Any], slippage_bps: float,
+                              commission_bps_per_side: float) -> dict[str, Any]:
+    source = _current_source()
+    if source is None:
+        raise ValueError("Connect the original MT5 broker before checking unified Live-Paper protection")
+    if (str(item.get("provider_id") or ""), str(item.get("broker_label") or "")) != source:
+        raise ValueError("Reconnect the original provider and broker source for this protected unified position")
+    with db_session() as conn:
+        quote = _quote(conn, str(item["symbol"]), *source)
+    trigger = protection_trigger(
+        side=str(item["side"]), bid=float(quote["bid"]), ask=float(quote["ask"]),
+        stop_loss_price=item.get("stop_loss_price"),
+        take_profit_price=item.get("take_profit_price"),
+    )
+    if not trigger["triggered"]:
+        return {
+            "triggered": False,
+            "reason": None,
+            "position_id": item["position_id"],
+            "executable_price": trigger["executable_price"],
+            "price_side": trigger["price_side"],
+            "quote_tick_id": quote.get("tick_id"),
+            "quote_age_seconds": quote.get("age_seconds"),
+            "live_trading_enabled": False,
+        }
+
+    decision_time = str(quote.get("event_time") or "")
+    if not decision_time:
+        raise ValueError("The protective trigger quote has no event timestamp; close was not submitted.")
+    import hashlib
+    reason = str(trigger["reason"])
+    key = "unified-protection-" + hashlib.sha256(
+        f"{item['position_id']}:{reason}".encode("utf-8")
+    ).hexdigest()[:48]
+    closed = _close_unified_paper_position(
+        position_id=str(item["position_id"]),
+        idempotency_key=key,
+        slippage_bps=slippage_bps,
+        commission_bps_per_side=commission_bps_per_side,
+        decision_time=decision_time,
+    )
+    _record_unified_protection_event(
+        order_id=(closed.get("order") or {}).get("order_id"),
+        position_id=str(item["position_id"]),
+        event_type=f"PROTECTION_{reason}",
+        event_time=str(quote.get("event_time") or datetime.now(timezone.utc).isoformat()),
+        payload={
+            "symbol": item["symbol"], "trigger_price": trigger["executable_price"],
+            "price_side": trigger["price_side"], "trigger_quote_tick_id": quote.get("tick_id"),
+            "slippage_bps": slippage_bps,
+            "commission_bps_per_side": commission_bps_per_side,
+            "fill_id": (closed.get("fill") or {}).get("fill_id"),
+        },
+    )
+    return {
+        "triggered": True,
+        "reason": reason,
+        "trigger_price": trigger["executable_price"],
+        "price_side": trigger["price_side"],
+        "trigger_quote_tick_id": quote.get("tick_id"),
+        "order": closed.get("order"),
+        "fill": closed.get("fill"),
+        "position": closed.get("position"),
+        "simulated_only": True,
+        "live_trading_enabled": False,
+    }
+
+
 def check_all_protections(*, slippage_bps: float,
                           commission_bps_per_side: float) -> dict[str, Any]:
-    """Check every ACTIVE protection once; close only triggered paper positions."""
+    """Check active legacy and unified Live-Paper protections once."""
     slip = _validate_cost("slippage_bps", slippage_bps)
     commission = _validate_cost("commission_bps_per_side", commission_bps_per_side)
     with _SWEEP_LOCK:
-        protections = list_protections().get("items", [])
-        active = [item for item in protections if item.get("protection_status") == "ACTIVE"]
+        legacy_active = [item for item in list_protections().get("items", [])
+                         if item.get("protection_status") == "ACTIVE"]
+        unified_active = _list_unified_protections()
         results: list[dict[str, Any]] = []
-        for item in active:
+        for item in legacy_active:
             position_id = str(item["position_id"])
             try:
                 result = check_and_execute_protection(
@@ -46,6 +166,7 @@ def check_all_protections(*, slippage_bps: float,
                 results.append({
                     "position_id": position_id,
                     "symbol": item.get("symbol"),
+                    "ledger": "LEGACY_LIVE_PAPER",
                     "status": "TRIGGERED" if result.get("triggered") else "CHECKED",
                     "result": result,
                 })
@@ -53,6 +174,30 @@ def check_all_protections(*, slippage_bps: float,
                 results.append({
                     "position_id": position_id,
                     "symbol": item.get("symbol"),
+                    "ledger": "LEGACY_LIVE_PAPER",
+                    "status": "ERROR",
+                    "error": str(exc)[:500],
+                })
+        for item in unified_active:
+            position_id = str(item["position_id"])
+            try:
+                result = _check_unified_protection(
+                    item=item,
+                    slippage_bps=slip,
+                    commission_bps_per_side=commission,
+                )
+                results.append({
+                    "position_id": position_id,
+                    "symbol": item.get("symbol"),
+                    "ledger": "UNIFIED_PAPER_ENGINE",
+                    "status": "TRIGGERED" if result.get("triggered") else "CHECKED",
+                    "result": result,
+                })
+            except Exception as exc:
+                results.append({
+                    "position_id": position_id,
+                    "symbol": item.get("symbol"),
+                    "ledger": "UNIFIED_PAPER_ENGINE",
                     "status": "ERROR",
                     "error": str(exc)[:500],
                 })
@@ -60,7 +205,9 @@ def check_all_protections(*, slippage_bps: float,
         errors = sum(row["status"] == "ERROR" for row in results)
         return {
             "status": "PARTIAL" if errors else "COMPLETE",
-            "protected_position_count": len(active),
+            "protected_position_count": len(legacy_active) + len(unified_active),
+            "legacy_protected_position_count": len(legacy_active),
+            "unified_protected_position_count": len(unified_active),
             "checked_count": len(results) - errors,
             "triggered_count": triggered,
             "error_count": errors,
@@ -127,7 +274,10 @@ class PaperProtectionMonitor:
         active = [item for item in list_protections().get("items", [])
                   if item.get("protection_status") == "ACTIVE"
                   and str(item.get("broker_label") or "") == source[1]]
-        if not active:
+        unified_active = [item for item in _list_unified_protections()
+                          if (str(item.get("provider_id") or ""),
+                              str(item.get("broker_label") or "")) == source]
+        if not active and not unified_active:
             raise ValueError("At least one open position with ACTIVE protection from the connected broker is required")
         with self._lock:
             if self._thread and self._thread.is_alive():

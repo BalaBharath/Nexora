@@ -47,6 +47,30 @@ CREATE TRIGGER IF NOT EXISTS live_paper_realized_risk_events_no_update
 CREATE TRIGGER IF NOT EXISTS live_paper_realized_risk_events_no_delete
     BEFORE DELETE ON live_paper_realized_risk_events
     BEGIN SELECT RAISE(ABORT, 'live_paper_realized_risk_events are append-only'); END;
+CREATE TABLE IF NOT EXISTS unified_live_paper_realized_risk_events (
+    event_id TEXT PRIMARY KEY,
+    fill_id TEXT NOT NULL UNIQUE,
+    position_id TEXT NOT NULL,
+    closed_at TEXT NOT NULL,
+    symbol TEXT NOT NULL,
+    quote_currency TEXT NOT NULL,
+    net_pnl_quote REAL NOT NULL,
+    quote_to_usd_rate REAL,
+    net_pnl_usd REAL,
+    conversion_status TEXT NOT NULL,
+    conversion_symbol TEXT,
+    conversion_tick_id TEXT,
+    conversion_event_time TEXT,
+    conversion_error TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_unified_live_paper_realized_risk_time
+    ON unified_live_paper_realized_risk_events(closed_at,position_id,fill_id);
+CREATE TRIGGER IF NOT EXISTS unified_live_paper_realized_risk_events_no_update
+    BEFORE UPDATE ON unified_live_paper_realized_risk_events
+    BEGIN SELECT RAISE(ABORT, 'unified_live_paper_realized_risk_events are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS unified_live_paper_realized_risk_events_no_delete
+    BEFORE DELETE ON unified_live_paper_realized_risk_events
+    BEGIN SELECT RAISE(ABORT, 'unified_live_paper_realized_risk_events are append-only'); END;
 """
 
 
@@ -177,6 +201,73 @@ def record_realized_close(*, conn, position, net_pnl_quote: float,
             "conversion_error": conversion_error}
 
 
+def record_unified_realized_fill(*, conn, fill_id: str, position,
+                                  net_pnl_quote: float, close_quote: dict[str, Any],
+                                  quote_reader: Callable[..., dict[str, Any]]) -> dict[str, Any]:
+    """Append realized USD P&L for one unified Live-Paper exit fill.
+
+    One event is stored per exit fill so partial reductions affect daily-loss and
+    drawdown checks immediately. The caller allocates entry commission to the
+    exited quantity before calling this function.
+    """
+    instrument = get_instrument(str(position["symbol"]))
+    if instrument is None:
+        quote_currency = "UNKNOWN"
+        conversion_status = "UNAVAILABLE"
+        conversion_error = "Unknown instrument"
+        conversion_symbol = None
+        rate = None
+        pnl_usd = None
+        conversion_tick_id = None
+        conversion_event_time = None
+    else:
+        quote_currency = str(instrument["quote"]).upper()
+        conversion_symbol = None if quote_currency == "USD" else f"USD{quote_currency}"
+        rate = 1.0
+        conversion_tick_id = None
+        conversion_event_time = None
+        conversion_status = "VALID"
+        conversion_error = None
+        try:
+            if conversion_symbol:
+                if conversion_symbol == str(position["symbol"]).upper():
+                    conversion_quote = close_quote
+                else:
+                    conversion_quote = quote_reader(
+                        conn, conversion_symbol, close_quote["provider_id"], close_quote["broker_label"]
+                    )
+                mid = (float(conversion_quote["bid"]) + float(conversion_quote["ask"])) / 2.0
+                if not math.isfinite(mid) or mid <= 0:
+                    raise ValueError("USD cross quote has an invalid mid-price")
+                rate = 1.0 / mid
+                conversion_tick_id = conversion_quote.get("tick_id")
+                conversion_event_time = conversion_quote.get("event_time")
+            pnl_usd = float(net_pnl_quote) * rate
+            if not math.isfinite(pnl_usd):
+                raise ValueError("Converted P&L is non-finite")
+        except Exception as exc:
+            conversion_status = "UNAVAILABLE"
+            conversion_error = str(exc)[:500]
+            rate = None
+            pnl_usd = None
+
+    closed_at = _iso()
+    conn.execute(
+        """INSERT INTO unified_live_paper_realized_risk_events
+           (event_id,fill_id,position_id,closed_at,symbol,quote_currency,net_pnl_quote,
+            quote_to_usd_rate,net_pnl_usd,conversion_status,conversion_symbol,
+            conversion_tick_id,conversion_event_time,conversion_error)
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (str(uuid4()), str(fill_id), str(position["position_id"]), closed_at,
+         str(position["symbol"]), quote_currency, float(net_pnl_quote), rate, pnl_usd,
+         conversion_status, conversion_symbol or "USD", conversion_tick_id,
+         conversion_event_time, conversion_error),
+    )
+    return {"fill_id": str(fill_id), "conversion_status": conversion_status,
+            "net_pnl_usd": pnl_usd, "quote_currency": quote_currency,
+            "quote_to_usd_rate": rate, "conversion_error": conversion_error}
+
+
 def _read_policy(conn) -> dict[str, Any] | None:
     row = conn.execute("SELECT * FROM live_paper_risk_policy WHERE policy_id=1").fetchone()
     return dict(row) if row else None
@@ -204,6 +295,10 @@ def evaluate_paper_circuit_breakers(*, conn=None) -> dict[str, Any]:
         "SELECT * FROM live_paper_realized_risk_events WHERE closed_at>=? ORDER BY closed_at,event_id",
         (policy["baseline_at"],),
     ).fetchall()]
+    events.extend(dict(row) for row in conn.execute(
+        "SELECT * FROM unified_live_paper_realized_risk_events WHERE closed_at>=? ORDER BY closed_at,event_id",
+        (policy["baseline_at"],),
+    ).fetchall())
     metrics = calculate_realized_risk_metrics(
         account_equity_usd=policy["account_equity_usd"],
         baseline_at=policy["baseline_at"], events=events,
@@ -275,6 +370,11 @@ def get_paper_circuit_breaker_snapshot() -> dict[str, Any]:
         recent = [dict(row) for row in conn.execute(
             "SELECT * FROM live_paper_realized_risk_events ORDER BY closed_at DESC LIMIT 30"
         ).fetchall()]
+        recent.extend(dict(row) for row in conn.execute(
+            "SELECT * FROM unified_live_paper_realized_risk_events ORDER BY closed_at DESC LIMIT 30"
+        ).fetchall())
+        recent = sorted(recent, key=lambda item: (str(item.get("closed_at") or ""),
+                                                   str(item.get("event_id") or "")), reverse=True)[:30]
         status = evaluate_paper_circuit_breakers(conn=conn)
     return {"configured": bool(policy), "policy": policy, "status": status,
             "recent_realized_closes": recent,
