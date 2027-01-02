@@ -1,17 +1,17 @@
 {
-  "release": "Nexora Builds 5.14\u20135.18 \u2014 Historical Archive Readiness Software",
+  "release": "Nexora Builds 5.19–5.21 — Historical-Paper Portfolio & Execution Journal",
   "baseline_branch": "main",
-  "baseline_commit": "a8d49c4f2c5e5d262b8bed9c5a3232c98f2d7e13",
+  "baseline_commit": "632afbb8e7a259c68e98cf82f1c798374a56de6e",
   "files": {
     "apps/api/app/api/algorithm_engine.py": "bf2efd50a4cf1b0a59a4ec432b11ae3a3de779b9",
     "apps/api/app/api/paper_engine.py": "6a93a8451dea832195da582365095e87d9bdcb1a",
     "apps/api/app/api/live_research.py": "a360797b6e12b01abb642de05f801be4a82bca80",
     "apps/api/app/services/unified_algorithm.py": "88b5cf39d76f78965e433772934600186b77061a",
-    "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
+    "apps/api/app/services/algorithm_replay.py": "0c57624c7097570a629758dbb42470b687940e47",
     "apps/api/app/services/unified_paper.py": "af5596dde47ad77584242c0348d7e7b346d3b184",
     "apps/api/app/services/portfolio_risk.py": "c80d5aefa251092853d426d70a79e270cd56d8e2",
-    "apps/api/app/main.py": "a515420fa9340dfe323acbc053d43b2d715af9fd",
-    "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
+    "apps/api/app/main.py": "ddf104ecf5073588d9a9ffc83a23f5d8d11ce4ea",
+    "apps/dashboard/src/AlgorithmEnginePanel.tsx": "5ef100488441462b5d3761deb0ad4e3092fa733e",
     "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
     "apps/dashboard/src/LivePaperPanel.tsx": "f60b85aad9a8093b7ff780ae2e60b56376393b6c",
     "tests/test_unified_algorithm.py": "ba009bcc2846a6ef35209ff5e89677a5907cfd2c",
@@ -33,7 +33,7 @@
     "docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md": "fba46e66c63bb3a0d2eae4ee37204ff09d88906d",
     "README-BUILDS-5.5-5.7.txt": "266ce8e72682dd17bd3a0c7cddbcef52842b18d6",
     "scripts/apply-build-5.5-to-5.7.py": "bbe2a40f2c16e9971a056226b30a83602a74a5c5",
-    "README.md": "1e04b58b886f43678e58d9992ef353aba8e56d27",
+    "README.md": "d2da6ce6e892dcb2f693e84791f7995b8d6d79c8",
     "tests/test_order_lifecycle_reliability.py": "b7092ab163de5b341e9801275d36e819bc1eb4ea",
     "docs/BUILDS_5.8_ORDER_LIFECYCLE.md": "0ff567e3189a7e7d568900b8a2b825a4def713b0",
     "README-BUILD-5.8.txt": "266774d4c2e1b6457461f00b866627bbdac1adbc",
@@ -61,27 +61,29 @@
     "docs/BUILDS_5.14_TO_5.18_ARCHIVE_READINESS.md": "5ff1aea8d18ef0f504500599d1273c838a75f9f2",
     "docs/SOFTWARE_COMPLETION_BEFORE_FINAL_DATA.md": "e4b405b672fae092ef5c165610453aa48c3ea521",
     "README-BUILDS-5.14-5.18.txt": "577398fcd569b6dfa2b82b5506ea9f64760a7572",
-    "scripts/apply-build-5.14-to-5.18.py": "7ccd0e63ec7817377bf671d66a247332bab14b18"
+    "scripts/apply-build-5.14-to-5.18.py": "7ccd0e63ec7817377bf671d66a247332bab14b18",
+    "tests/test_algorithm_replay_journal.py": "b5245930fd022b3b5a99a424c11f7847ccd9e2de",
+    "docs/BUILDS_5.19_TO_5.21_HISTORICAL_PAPER_JOURNAL.md": "9ce15e67a91429162fb8dd811b95e00cbe1b1c88",
+    "README-BUILDS-5.19-5.21.txt": "9626a127946a78e94fcce9d0ced08953a9d3a8ec",
+    "scripts/apply-build-5.19-to-5.21.py": "2bf82230114ef181cad77a31e3871d49266bbadd",
+    "scripts/audit-build-5.19-to-5.21.py": "b5867ac81d08bc3140a8117d431e7384348cce3e"
   },
   "validation": {
-    "overlay_python_syntax": "Passed before project source writes",
-    "build_5_14_planning_and_storage_tests": "Must pass locally before approval",
-    "build_5_16_long_range_read_only_audit_tests": "Must pass locally before approval",
-    "build_5_17_coverage_matrix_tests": "Must pass locally before approval",
-    "build_5_18_api_and_release_safety_tests": "Must pass locally before approval",
-    "source_manifest_audit": "Must pass locally before approval",
+    "build_5_19_run_wide_historical_portfolio_tests": "Must pass locally before approval",
+    "build_5_20_append_only_execution_journal_tests": "Must pass locally before approval",
+    "build_5_21_api_and_dashboard_inspection_tests": "Must pass locally before approval",
     "full_backend_pytest_suite": "Must pass scripts/run-tests.ps1 before approval",
-    "dashboard_production_build": "Must pass scripts/run-tests.ps1 before approval"
+    "dashboard_production_build": "Must pass scripts/run-tests.ps1 before approval",
+    "source_manifest_audit": "Must pass scripts/audit-build-5.19-to-5.21.py before approval"
   },
   "safety": {
     "provider_network_requests_during_apply": 0,
     "provider_network_requests_during_tests": 0,
     "historical_downloads": 0,
-    "archive_writes_during_apply": 0,
-    "archive_writes_during_read_only_audit": 0,
-    "database_writes_during_planning_or_audit": 0,
-    "paper_orders_created": 0,
-    "broker_orders_sent": 0,
+    "archive_writes_during_apply_or_tests": 0,
+    "paper_orders_created_during_apply": 0,
+    "paper_orders_in_tests": "Temporary pytest fixture database only",
+    "broker_orders_sent_during_apply_or_tests": 0,
     "live_trading_enabled": false
   },
   "excluded": [
@@ -94,6 +96,6 @@
     "downloaded market data",
     "Parquet archives",
     "MT5 terminal files",
-    "generated readiness reports"
+    "generated replay reports"
   ]
 }

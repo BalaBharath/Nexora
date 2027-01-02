@@ -25,6 +25,7 @@ type ReplayResult = {
   skipped_executions: Array<Record<string, any>>
   open_positions: Array<Record<string, any>>
   limitations: string[]
+  execution_journal?: Array<Record<string, any>>
 }
 type EngineState = {
   orders: Array<Record<string, any>>
@@ -46,6 +47,7 @@ export default function AlgorithmEnginePanel() {
   const [strategies, setStrategies] = useState<Strategy[]>([])
   const [state, setState] = useState<EngineState | null>(null)
   const [runs, setRuns] = useState<any[]>([])
+  const [selectedRun, setSelectedRun] = useState<any | null>(null)
   const [result, setResult] = useState<ReplayResult | null>(null)
   const [symbol, setSymbol] = useState('EURUSD')
   const [timeframe, setTimeframe] = useState('1h')
@@ -119,6 +121,19 @@ export default function AlgorithmEnginePanel() {
     finally { setBusy(false) }
   }
 
+  const inspectReplay = async (runId: string) => {
+    setBusy(true)
+    setError('')
+    try {
+      const detail = await api<any>(`/algorithm-engine/replays/${runId}`)
+      setSelectedRun(detail)
+    } catch (reason) {
+      setError((reason as Error).message || 'Unable to inspect replay journal')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return <>
     <section className="nx-panel">
       <div className="nx-panel-title">
@@ -141,7 +156,7 @@ export default function AlgorithmEnginePanel() {
 
     <section className="nx-panel">
       <div className="nx-panel-title">
-        <div><span className="nx-eyebrow">BUILD 5.3.0 / POINT-IN-TIME REPLAY</span><h2>Replay existing quote archive</h2></div>
+        <div><span className="nx-eyebrow">BUILDS 5.19–5.21 / HISTORICAL PAPER JOURNAL</span><h2>Replay existing quote archive</h2></div>
         <span className="nx-muted">Local archive only · no downloads</span>
       </div>
       <p className="data-footnote">The replay requires complete local bid/ask tick bars from one provider. It never fetches history. Each request is limited to 365 calendar days by the current archive reader, so five-year research must be run in audited, non-overlapping slices.</p>
@@ -193,6 +208,19 @@ export default function AlgorithmEnginePanel() {
           </table>
           {result.decisions.length > 100 && <p className="data-footnote">Showing the first 100 of {result.decisions.length} decisions. The full run remains available through the replay API.</p>}
         </div>
+        <div className="nx-panel-title"><div><span className="nx-eyebrow">APPEND-ONLY AUDIT</span><h3>Historical execution journal</h3></div><span className="nx-muted">{result.execution_journal?.length ?? 0} events</span></div>
+        <p className="data-footnote">Each ENTRY, EXIT or SKIPPED event links back to its decision ID, data snapshot hash and simulated paper ledger identifiers. This is a local simulation record, not a broker execution record.</p>
+        <div className="nx-table-wrap">
+          <table><thead><tr><th>Time (UTC)</th><th>Pair</th><th>Strategy</th><th>Action</th><th>Reason / fill model</th><th>Order / fill</th><th>Fill price</th></tr></thead>
+            <tbody>{(result.execution_journal || []).slice(0, 100).map((item, index) => <tr key={item.journal_id || index}>
+              <td>{item.decision_time}</td><td>{item.symbol}</td><td>{item.strategy_id}</td><td>{item.action}</td>
+              <td>{item.reason || item.fill_model || '—'}</td><td><code>{item.order_id || item.fill_id || '—'}</code></td>
+              <td>{item.fill_price == null ? '—' : fmt(item.fill_price, 6)}</td>
+            </tr>)}</tbody>
+          </table>
+          {(result.execution_journal || []).length > 100 && <p className="data-footnote">Showing the first 100 journal events. The complete immutable journal is available by inspecting the replay run.</p>}
+        </div>
+        <p className="data-footnote">Run portfolio: <code>{result.summary.portfolio_key || '—'}</code> · Shared across all selected pairs and strategies.</p>
         <p className="data-footnote">Profitability claim: {String(result.summary.profitability_claim)} · Live trading enabled: {String(result.summary.live_trading_enabled)}</p>
         {result.limitations.map((item, index) => <p className="data-footnote" key={index}>• {item}</p>)}
       </>}
@@ -231,16 +259,30 @@ export default function AlgorithmEnginePanel() {
     <section className="nx-panel">
       <div className="nx-panel-title"><div><span className="nx-eyebrow">REPLAY AUDIT</span><h2>Recent algorithm replays</h2></div></div>
       <div className="nx-table-wrap">
-        <table><thead><tr><th>Run</th><th>Created</th><th>Scope</th><th>Decisions</th><th>Simulated executions</th><th>Status</th></tr></thead>
+        <table><thead><tr><th>Run</th><th>Created</th><th>Scope</th><th>Decisions</th><th>Simulated executions</th><th>Status</th><th>Journal</th></tr></thead>
           <tbody>{runs.map(item => <tr key={item.run_id}>
             <td><code>{item.run_id}</code></td><td>{dateOnly(item.created_at)}</td>
             <td>{(item.config?.symbols || []).join(', ')} · {item.config?.timeframe}</td>
             <td>{fmt(item.summary?.decisions, 0)}</td><td>{fmt(item.summary?.simulated_executions, 0)}</td>
-            <td>{item.status}</td>
+            <td>{item.status}</td><td><button className="nx-secondary" onClick={() => void inspectReplay(item.run_id)} disabled={busy}>Inspect</button></td>
           </tr>)}</tbody>
         </table>
         {!runs.length && <div className="nx-empty"><b>No replay runs recorded</b><small>Runs will appear here after a replay finishes.</small></div>}
       </div>
     </section>
+    {selectedRun && <section className="nx-panel">
+      <div className="nx-panel-title"><div><span className="nx-eyebrow">SAVED REPLAY DETAIL</span><h2>Run execution journal</h2></div>
+        <button className="nx-secondary" onClick={() => setSelectedRun(null)}>Close</button></div>
+      <p className="data-footnote">{selectedRun.run_id} · {selectedRun.config?.portfolio_key || 'No portfolio key'} · {selectedRun.summary?.portfolio_risk_scope || 'Legacy replay scope'}</p>
+      <div className="nx-table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Pair</th><th>Strategy</th><th>Action</th><th>Reason / fill model</th><th>Order / fill</th><th>Fill price</th></tr></thead>
+        <tbody>{(selectedRun.execution_journal || []).map((item: any, index: number) => <tr key={item.journal_id || index}>
+          <td>{item.decision_time}</td><td>{item.symbol}</td><td>{item.strategy_id}</td><td>{item.action}</td>
+          <td>{item.reason || item.fill_model || '—'}</td><td><code>{item.order_id || item.fill_id || '—'}</code></td>
+          <td>{item.fill_price == null ? '—' : fmt(item.fill_price, 6)}</td>
+        </tr>)}</tbody></table>
+        {!(selectedRun.execution_journal || []).length && <div className="nx-empty"><b>No execution events</b><small>This run may contain only WAIT decisions or pre-journal history.</small></div>}
+      </div>
+      <p className="data-footnote">Decision records: {selectedRun.decisions?.length || 0} · Journal events: {selectedRun.execution_journal?.length || 0} · Live trading enabled: {String(selectedRun.live_trading_enabled)}</p>
+    </section>}
   </>
 }

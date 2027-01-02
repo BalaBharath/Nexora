@@ -1,8 +1,18 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Builds 5.14–5.18 — Historical Archive Readiness Software
+**Release:** Builds 5.19–5.21 — Historical-Paper Portfolio & Execution Journal
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
+
+## Nexora Builds 5.19–5.21 — Historical-Paper Portfolio & Execution Journal
+
+This release strengthens the existing bid/ask Historical-Paper algorithm replay. Every simulated ENTRY/EXIT and every skipped execution is persisted in an append-only journal linked to its strategy decision, point-in-time snapshot hash and shared paper-ledger IDs. All selected symbols and strategies in one replay now share one isolated Historical-Paper portfolio key, so the existing position-count and per-pair limits apply to the entire run rather than separate symbol/strategy sub-books.
+
+- **5.19:** One run-wide Historical-Paper risk book across selected pairs and strategies.
+- **5.20:** Append-only, decision-linked ENTRY/EXIT/SKIPPED execution journal with quote time, fill model and paper-ledger identifiers.
+- **5.21:** Replay detail API and Algorithm Engine UI inspection of current and previously saved execution journals.
+
+The release does not add strategies, claim a profitability edge, start data downloads, alter the live quote adapter or add a broker order path. Existing bar-level stop/target assumptions and paper-fill limitations remain. The full Trading Cockpit integration is a later milestone.
 
 ## Nexora Builds 5.14–5.18 — Historical Archive Readiness Software
 
