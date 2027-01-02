@@ -11,6 +11,7 @@ from ..services.paper_engine_reconciliation import (
     list_paper_engine_reconciliation_runs,
     get_paper_engine_reconciliation_run,
 )
+from ..services.paper_mode_risk import paper_mode_risk_snapshot
 router = APIRouter(prefix="/api/paper-engine", tags=["Unified paper execution"])
 class OrderRequest(BaseModel):
     mode: Literal["LIVE_PAPER", "HISTORICAL_PAPER"]
@@ -96,4 +97,12 @@ def reconciliation_run(run_id: str):
     if result is None:
         raise HTTPException(404, "Reconciliation run not found.")
     return result
+
+@router.get("/risk")
+def paper_mode_risk(mode: Literal["LIVE_PAPER", "HISTORICAL_PAPER"] = "LIVE_PAPER",
+                    portfolio_key: str = "default"):
+    try:
+        return paper_mode_risk_snapshot(mode=mode, portfolio_key=portfolio_key)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 

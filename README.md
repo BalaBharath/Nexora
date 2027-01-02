@@ -1,6 +1,6 @@
 # Nexora — Private Forex Research Platform
 
-**Release:** Build 5.9.0 — Paper Engine Recovery and Reconciliation
+**Release:** Build 5.10.0 — Mode-Aware Paper Risk Governance
 **Scope:** One private user; EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD, USDCHF and NZDUSD.
 **Execution:** Research, paper and optional read-only broker quote snapshots; real order execution remains hard-disabled.
 
@@ -343,3 +343,7 @@ Order-lifecycle reliability: serialized paper-order state transitions, strict fi
 ## Nexora Build 5.9.0
 
 Paper-engine recovery diagnostics: a full-ledger consistency scan, separate pending-order/open-position status, and append-only reconciliation reports. The original trade ledger is never automatically repaired or rewritten.
+
+## Nexora Build 5.10.0
+
+Mode-aware paper risk governance: Live-Paper keeps its account-wide concentration and realized-risk gates; Historical-Paper gains equivalent position-slot checks isolated to each portfolio book. The two modes remain separate and real broker execution remains disabled.

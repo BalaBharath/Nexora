@@ -1,16 +1,16 @@
 {
-  "release": "Nexora Build 5.9.0 Paper Engine Recovery and Reconciliation",
+  "release": "Nexora Build 5.10.0 Mode-Aware Paper Risk Governance",
   "baseline_branch": "main",
-  "baseline_commit": "918c6214e85d51e65c69c48caca3511c90e345d1",
+  "baseline_commit": "4b4d41ac074f7bb2de8b805e6c545c85eefc12e0",
   "files": {
     "apps/api/app/api/algorithm_engine.py": "bf2efd50a4cf1b0a59a4ec432b11ae3a3de779b9",
-    "apps/api/app/api/paper_engine.py": "098c9886b0e3b82570895b66e8c9cdcd3b67eced",
+    "apps/api/app/api/paper_engine.py": "6a93a8451dea832195da582365095e87d9bdcb1a",
     "apps/api/app/api/live_research.py": "a360797b6e12b01abb642de05f801be4a82bca80",
     "apps/api/app/services/unified_algorithm.py": "88b5cf39d76f78965e433772934600186b77061a",
     "apps/api/app/services/algorithm_replay.py": "19fb4daccfc29a787e2de4f41f4c626d2d8f0417",
-    "apps/api/app/services/unified_paper.py": "4922b5307a08bfe1144680b36ea13c9adcad2c95",
+    "apps/api/app/services/unified_paper.py": "af5596dde47ad77584242c0348d7e7b346d3b184",
     "apps/api/app/services/portfolio_risk.py": "c80d5aefa251092853d426d70a79e270cd56d8e2",
-    "apps/api/app/main.py": "cdc8192dd200dfbfd991c69fb68c1ec25756edad",
+    "apps/api/app/main.py": "757bec7a40755e4f19640e4fafa46ff809b46a26",
     "apps/dashboard/src/AlgorithmEnginePanel.tsx": "242dc949df30ea8b82edfa5ef71561762ff0f0a0",
     "apps/dashboard/src/App.tsx": "e35003802f56421daf7ad0b403f2333e1bd03a8f",
     "apps/dashboard/src/LivePaperPanel.tsx": "f60b85aad9a8093b7ff780ae2e60b56376393b6c",
@@ -33,7 +33,7 @@
     "docs/BUILDS_5.5_TO_5.7_PORTFOLIO_RISK.md": "fba46e66c63bb3a0d2eae4ee37204ff09d88906d",
     "README-BUILDS-5.5-5.7.txt": "266ce8e72682dd17bd3a0c7cddbcef52842b18d6",
     "scripts/apply-build-5.5-to-5.7.py": "bbe2a40f2c16e9971a056226b30a83602a74a5c5",
-    "README.md": "e8ee8301cfa05d542f093c3e4732b79d2f0bb5ef",
+    "README.md": "7af8a8a7dab926dd819318a81002068c249308e1",
     "tests/test_order_lifecycle_reliability.py": "b7092ab163de5b341e9801275d36e819bc1eb4ea",
     "docs/BUILDS_5.8_ORDER_LIFECYCLE.md": "0ff567e3189a7e7d568900b8a2b825a4def713b0",
     "README-BUILD-5.8.txt": "266774d4c2e1b6457461f00b866627bbdac1adbc",
@@ -42,22 +42,25 @@
     "tests/test_paper_engine_reconciliation.py": "b2996d402745aa5d1dfe7b3b4d40d98cfbcc897e",
     "docs/BUILD_5.9_PAPER_ENGINE_RECOVERY.md": "e7726644c55cf8edb69042117ead2dfa53cc1d22",
     "README-BUILD-5.9.txt": "7e03e42377bf951fbf139e6004f2c030221edaa3",
-    "scripts/apply-build-5.9.py": "313ef13b95d8fe42f3c803579511ea9bc42ddff0"
+    "scripts/apply-build-5.9.py": "313ef13b95d8fe42f3c803579511ea9bc42ddff0",
+    "apps/api/app/services/paper_mode_risk.py": "bd71e20ff0c1be1854c70ad57a0614ed07d45b6f",
+    "tests/test_paper_mode_risk.py": "de8bcfcab83443ccf11af4a04067203ecbd32d1f",
+    "docs/BUILDS_5.10_MODE_AWARE_RISK.md": "adbd632cf3a3050b856af11a80b48b553d225e93",
+    "README-BUILD-5.10.txt": "fb62f7fb87bb55e1a768e66a47035b64cab21607",
+    "scripts/apply-build-5.10.py": "e2b33fe806e8c37e3fc68529da0fb5c7fbdfdd4d"
   },
   "validation": {
     "overlay_python_syntax": "Passed before source writes",
-    "reconciliation_focused_tests": "Must pass locally before approval",
-    "order_lifecycle_regression_tests": "Must pass locally before approval",
+    "focused_mode_risk_tests": "Must pass locally before approval",
+    "live_and_historical_risk_regressions": "Must pass locally before approval",
     "full_project_suite": "Must pass scripts/run-tests.ps1 before approval",
-    "dashboard_production_build": "Must pass locally before approval",
-    "runtime_restart_review": "Operator must review persisted pending orders and open positions after restart"
+    "dashboard_production_build": "Must pass locally before approval"
   },
   "safety": {
     "provider_network_requests_during_apply": 0,
     "historical_downloads": 0,
     "archive_writes_during_apply": 0,
     "paper_orders_created_during_apply": 0,
-    "original_orders_fills_positions_events_modified_by_reconciliation": 0,
     "broker_orders_sent": 0,
     "live_trading_enabled": false
   },

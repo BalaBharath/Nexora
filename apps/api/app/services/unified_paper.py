@@ -17,7 +17,7 @@ from ..core.database import db_session
 from ..domain.instruments import get_instrument
 from .event_store import utc_now
 
-PAPER_ENGINE_VERSION = "5.8.0"
+PAPER_ENGINE_VERSION = "5.10.0"
 # NEXORA_BUILD_5_8_ORDER_LIFECYCLE
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS paper_engine_orders (
@@ -240,23 +240,13 @@ def submit_paper_order(
                     live_quote = _live_quote(conn, symbol, preferred_source)
                     provider_id, broker_label = live_quote["provider_id"], live_quote["broker_label"]
                     if purpose == "ENTRY":
-                        active = conn.execute(
-                            """SELECT COUNT(*) AS n FROM paper_engine_positions
-                               WHERE mode=? AND portfolio_key=? AND symbol=? AND status!='CLOSED'""",
-                            (mode, portfolio_key, symbol),
-                        ).fetchone()["n"]
-                        pending = conn.execute(
-                            """SELECT COUNT(*) AS n FROM paper_engine_orders
-                               WHERE mode=? AND portfolio_key=? AND symbol=? AND purpose='ENTRY'
-                               AND status IN ('SUBMITTED','ACCEPTED','PARTIALLY_FILLED')""",
-                            (mode, portfolio_key, symbol),
-                        ).fetchone()["n"]
-                        if int(active or 0) + int(pending or 0):
-                            raise ValueError("An open or pending paper entry already exists for this symbol and portfolio.")
-                        from .portfolio_risk import evaluate_paper_entry
-                        risk = evaluate_paper_entry(symbol=symbol, side=side, quantity_units=quantity, conn=conn)
+                        from .paper_mode_risk import evaluate_paper_entry_risk
+                        risk = evaluate_paper_entry_risk(
+                            mode=mode, symbol=symbol, side=side, quantity_units=quantity,
+                            portfolio_key=portfolio_key, conn=conn,
+                        )
                         if not risk["approved"]:
-                            raise ValueError("Portfolio risk governor rejected entry: " + "; ".join(risk["reasons"]))
+                            raise ValueError("Mode-aware portfolio risk governor rejected entry: " + "; ".join(risk["reasons"]))
                     else:
                         position = conn.execute(
                             "SELECT * FROM paper_engine_positions WHERE position_id=? AND mode=? AND portfolio_key=?",
@@ -269,6 +259,14 @@ def submit_paper_order(
                             raise ValueError("Live-Paper EXIT requires the original provider and broker source.")
                 except (ValueError, RuntimeError) as exc:
                     status, rejection = "REJECTED", str(exc)[:1000]
+        elif purpose == "ENTRY":
+            from .paper_mode_risk import evaluate_paper_entry_risk
+            risk = evaluate_paper_entry_risk(
+                mode=mode, symbol=symbol, side=side, quantity_units=quantity,
+                portfolio_key=portfolio_key, conn=conn,
+            )
+            if not risk["approved"]:
+                status, rejection = "REJECTED", "; ".join(risk["reasons"])
         elif purpose == "EXIT":
             position = conn.execute(
                 "SELECT * FROM paper_engine_positions WHERE position_id=? AND mode=? AND portfolio_key=?",
@@ -310,7 +308,7 @@ def submit_paper_order(
             "paper_engine_version": PAPER_ENGINE_VERSION, "mode": mode, "purpose": purpose,
             "decision_id": decision_id, "strategy_id": strategy_id, "portfolio_key": portfolio_key,
             "source_name": source_name or provider_id,
-            "risk_review": "LIVE_PORTFOLIO_GOVERNOR" if mode == "LIVE_PAPER" else "HISTORICAL_RESEARCH_SIMULATION",
+            "risk_review": "LIVE_PORTFOLIO_GOVERNOR" if mode == "LIVE_PAPER" else "HISTORICAL_BOOK_GOVERNOR",
             "real_execution": False,
         }
         conn.execute(
